@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.7
+﻿# syntax=docker/dockerfile:1.7
 # Local / self-hosted image. No secrets are baked in: Supabase and provider keys are injected at RUN time.
 #
 #   docker compose up --build        (see docker-compose.yml and docs/SETUP.md)
@@ -17,7 +17,6 @@ ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=1
 # Only non-secret, public build-time configuration. `next build` tolerates the absence of runtime secrets.
 ARG APP_ENV=production
 ARG TRUSTED_PROXY=cloudflare
-ARG MSG91_WIDGET_ENABLED=true
 ARG NEXT_PUBLIC_SITE_URL
 ARG CSP_EXTRA_SCRIPT_SRC=""
 ARG CSP_EXTRA_CONNECT_SRC=""
@@ -26,7 +25,6 @@ ARG CSP_EXTRA_IMG_SRC=""
 ENV APP_ENV=$APP_ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL TRUSTED_PROXY=$TRUSTED_PROXY \
     CSP_EXTRA_SCRIPT_SRC=$CSP_EXTRA_SCRIPT_SRC CSP_EXTRA_CONNECT_SRC=$CSP_EXTRA_CONNECT_SRC \
     CSP_EXTRA_FRAME_SRC=$CSP_EXTRA_FRAME_SRC CSP_EXTRA_IMG_SRC=$CSP_EXTRA_IMG_SRC
-ENV MSG91_WIDGET_ENABLED=$MSG91_WIDGET_ENABLED
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN node scripts/copy-swagger.mjs && npm run build

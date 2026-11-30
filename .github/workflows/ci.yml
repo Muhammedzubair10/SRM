@@ -1,4 +1,4 @@
-name: CI
+﻿name: CI
 
 on:
   push:
@@ -23,7 +23,7 @@ env:
 
 jobs:
   quality:
-    name: Lint · Types · Unit · Build · Audit
+    name: Lint Â· Types Â· Unit Â· Build Â· Audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

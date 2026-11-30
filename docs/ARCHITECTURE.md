@@ -71,7 +71,7 @@ Only the guest **wishlist** (a non-sensitive preference) stays in `localStorage`
 
 `lib/backend/` implements the REST contract inside the Next.js server: `core.ts` (routing, CSRF, rate limits, storage paths),
 `routes/storefront.ts` and `routes/admin.ts` (handlers), `data.ts` (mapping + cart pricing), `auth.ts` (sessions/roles),
-`integrations.ts` (Resend, Razorpay, MSG91). Server Components call it in-process; browsers use the same-origin proxy.
+`integrations.ts` (Resend, Razorpay). Server Components call it in-process; browsers use the same-origin proxy.
 Stock, orders and payments change only through Postgres functions in `supabase/migrations/0002_backend_features.sql`
 (row-locked, transactional). RLS is enabled with no policies, so only the server (service-role key) can touch data.
 See docs/SETUP.md and docs/API_TESTING.md.

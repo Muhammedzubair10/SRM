@@ -1,10 +1,9 @@
-services:
+﻿services:
   web:
     build:
       context: .
       args:
         APP_ENV: production
-        MSG91_WIDGET_ENABLED: 'true'
         NEXT_PUBLIC_SITE_URL: https://srm.store
         TRUSTED_PROXY: cloudflare
     image: srm-web:production

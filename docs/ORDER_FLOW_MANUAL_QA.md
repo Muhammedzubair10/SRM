@@ -1,6 +1,6 @@
 ﻿# Order flow â€” manual QA guide (COD + Mailpit, no client credentials needed)
 
-Everything here runs against the **staging Supabase project** with Cash on delivery and the local **Mailpit** inbox. Nothing is delivered to real customers, and no Resend / Razorpay / MSG91 keys are required.
+Everything here runs against the **staging Supabase project** with Cash on delivery and the local **Mailpit** inbox. Nothing is delivered to real customers, and no Resend / Razorpay keys are required.
 
 > **Migration 0005 first.** Cancellation by the customer, returns, refunds and the "Returnable product" switch need `supabase/migrations/0005_returns_cancellation.sql` (section 0). Until it is applied the app answers `503 migration_required` for those actions (nothing breaks, nothing is silently dropped). Everything else in this guide works without it.
 
@@ -144,7 +144,7 @@ Legend: **Pass** = behaved as expected Â· **Fail** = deviated (note what) Â·
 3. Resend â†’ Webhooks â†’ `https://<site>/api/webhooks/resend` (delivered, bounced, complained, failed).
 4. Place one COD order and check `email_log.status` moves `accepted` â†’ `delivered`. No code or template changes are needed.
 
-## Checkout requires sign-in (MSG91 OTP) â€” no guest checkout
+## Checkout requires sign-in (e-mailed one-time code) â€” no guest checkout
 
 Enforced twice: the `/checkout` page (server-side session check, redirect to `/login?returnTo=%2Fcheckout`) and the API (`POST /orders` and `POST /payments/:id/verify` answer 401 without a valid customer session, before touching the cart, stock, orders or payments). The cart lives in the `srm_cart` cookie, which signing in never touches, so it survives the login round trip. Razorpay's server-to-server webhook is unchanged (signature-verified, no customer session).
 

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { CheckoutPage } from '@/components/storefront/pages/checkout-page';
 import { requireCustomerPage } from '@/lib/auth/customer-guard';
 
@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Checkout', robots: { index: false, f
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  // Checkout is for signed-in customers only (MSG91 OTP). Guests are redirected to /login?returnTo=%2Fcheckout before anything renders.
+  // Checkout is for signed-in customers only (e-mailed one-time code). Guests are redirected to /login?returnTo=%2Fcheckout before anything renders.
   await requireCustomerPage('/checkout');
   return <CheckoutPage />;
 }

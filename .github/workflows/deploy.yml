@@ -1,4 +1,4 @@
-
+﻿
 name: One2Oneight Production CI/CD
 
 on:
@@ -48,7 +48,6 @@ jobs:
         env:
           APP_ENV: production
           TRUSTED_PROXY: cloudflare
-          MSG91_WIDGET_ENABLED: 'true'
           NEXT_PUBLIC_SITE_URL: https://srm.store
         run: npm run build
 
