@@ -1,0 +1,16 @@
+import type { Caller } from '@/lib/api/http';
+import { customerSchema, otpRequestResponseSchema, savedAddressListSchema, savedAddressSchema, sessionSchema, type SavedAddressInput } from '@/lib/api/schemas';
+
+export const authRepository = (call: Caller) => ({
+  /** Sends a numeric sign-in code to the address. Always accepted; unknown addresses simply create a customer after verification. */
+  requestOtp: (email: string) => call('/auth/otp/request', otpRequestResponseSchema, { method: 'POST', body: { email } }),
+  verifyOtp: (input: { requestId: string; email: string; code: string }) => call('/auth/otp/verify', sessionSchema, { method: 'POST', body: input }),
+  logout: () => call('/auth/logout', null, { method: 'POST' }),
+  /** Rejects with a 401 ApiError when nobody is signed in. */
+  me: (signal?: AbortSignal, options: { forwardCookies?: boolean } = {}) => call('/me', customerSchema, { signal, retries: 0, forwardCookies: options.forwardCookies, revalidate: false }),
+  addresses: {
+    list: () => call('/me/addresses', savedAddressListSchema, { retries: 0 }),
+    create: (address: SavedAddressInput) => call('/me/addresses', savedAddressSchema, { method: 'POST', body: address }),
+    remove: (id: string) => call(`/me/addresses/${encodeURIComponent(id)}`, null, { method: 'DELETE' }),
+  },
+});
