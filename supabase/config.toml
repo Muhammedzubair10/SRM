@@ -1,0 +1,36 @@
+﻿# Supabase CLI configuration for the SRM storefront.
+# Only the parts this repository needs are set explicitly; everything else uses the CLI defaults.
+# Docs: https://supabase.com/docs/guides/local-development/cli/config
+
+project_id = "lmjhawwcqwimdvjuofwh"
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[api]
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[studio]
+port = 54323
+
+[local_smtp]
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+jwt_expiry = 3600
+enable_signup = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"

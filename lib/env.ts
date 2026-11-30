@@ -129,6 +129,10 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
   if (env.TRUSTED_PROXY === 'cloudflare' && !env.TRUSTED_PROXY_SECRET && appEnv !== 'development' && !building) throw new EnvError('TRUSTED_PROXY=cloudflare needs TRUSTED_PROXY_SECRET (min 24 characters) outside development: without it a direct request to the origin could forge CF-Connecting-IP.');
   if (isProduction && env.TRUSTED_PROXY === 'none') throw new EnvError('TRUSTED_PROXY must name a supported trusted proxy (cloudflare or vercel) in production, so IP rate limits can use a verified client IP.');
   let siteUrl = env.NEXT_PUBLIC_SITE_URL;
+  // On Vercel the platform already knows the deployment's own host, so a white-label deploy does not have to be configured by hand.
+  // NEXT_PUBLIC_SITE_URL still wins when set, which is what a custom domain should use.
+  const platformHost = source.VERCEL_PROJECT_PRODUCTION_URL ?? source.VERCEL_URL;
+  if (!siteUrl && platformHost) siteUrl = `https://${platformHost.replace(/^https?:\/\//, '')}`;
   if (!siteUrl) {
     if (isProduction || appEnv === 'staging') throw new EnvError(`NEXT_PUBLIC_SITE_URL is required when APP_ENV=${appEnv} (used for canonical URLs, sitemap and structured data).`);
     siteUrl = 'http://localhost:3000';
