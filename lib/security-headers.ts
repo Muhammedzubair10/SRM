@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Security response headers. Pure so it can be unit-tested and imported from next.config.ts
  * (keep this file free of path aliases and runtime-only imports).
  *
@@ -14,10 +14,12 @@ const list = (value: string | undefined) => (value ?? '').split(/\s+/).map(item 
 export function buildCsp(env: Record<string, string | undefined>, isDev: boolean): string {
   // Razorpay Checkout is allowed only when the payment provider is actually configured.
   const razorpay = Boolean(env.RAZORPAY_KEY_ID);
-  const scriptSrc = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : []), ...(razorpay ? ['https://checkout.razorpay.com'] : []), ...list(env.CSP_EXTRA_SCRIPT_SRC)];
-  const connectSrc = ["'self'", ...(isDev ? ['ws:', 'wss:'] : []), ...(razorpay ? ['https://api.razorpay.com', 'https://lumberjack.razorpay.com'] : []), ...list(env.CSP_EXTRA_CONNECT_SRC)];
+  // Google Identity Services (the sign-in button and its popup) is allowed only when the client id is configured.
+  const google = Boolean(env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+  const scriptSrc = ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : []), ...(razorpay ? ['https://checkout.razorpay.com'] : []), ...(google ? ['https://accounts.google.com', 'https://accounts.google.com/gsi/client'] : []), ...list(env.CSP_EXTRA_SCRIPT_SRC)];
+  const connectSrc = ["'self'", ...(isDev ? ['ws:', 'wss:'] : []), ...(razorpay ? ['https://api.razorpay.com', 'https://lumberjack.razorpay.com'] : []), ...(google ? ['https://accounts.google.com'] : []), ...list(env.CSP_EXTRA_CONNECT_SRC)];
   const imgSrc = ["'self'", 'data:', 'blob:', 'https:', ...list(env.CSP_EXTRA_IMG_SRC)];
-  const frameSrc = [...(razorpay ? ['https://api.razorpay.com', 'https://checkout.razorpay.com'] : []), ...list(env.CSP_EXTRA_FRAME_SRC)];
+  const frameSrc = [...(razorpay ? ['https://api.razorpay.com', 'https://checkout.razorpay.com'] : []), ...(google ? ['https://accounts.google.com'] : []), ...list(env.CSP_EXTRA_FRAME_SRC)];
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc.join(' ')}`,

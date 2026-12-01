@@ -2,11 +2,11 @@
 import 'server-only';
 import {
   addCartItemSchema, applyCouponSchema, createOrderRequestSchema, createReviewRequestSchema, leadRequestSchema, newsletterRequestSchema, otpRequestSchema,
-  cancelOrderRequestSchema, createReturnRequestSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, verifyPaymentRequestSchema,
+  cancelOrderRequestSchema, createReturnRequestSchema, googleSignInSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, verifyPaymentRequestSchema,
 } from '@/lib/api/schemas';
 import { CUSTOMER_SESSION_SECONDS, currentCustomer, requireCustomer } from '@/lib/backend/auth';
 import {
-  COOKIES, HttpError, bannerVideoUrl, db, imageUrl, isUnique, isUuid, json, must, newToken, pageParams, rateLimit, route, safeEqual, sha256, trackingToken,
+  COOKIES, HttpError, bannerVideoUrl, db, imageUrl, isUnique, isUuid, json, must, newToken, pageParams, rateLimit, route, safeEqual, sha256, trackingToken, type Ctx,
 } from '@/lib/backend/core';
 import {
   MAX_LINE_QUANTITY, ORDER_SELECT, PRODUCT_SELECT, applyCoupon, sizeGuidesFor, availability, getSettingsRow, loadOrder, orderMailData, paymentMethods, priceCart, reviewStats, selectRelated,
@@ -14,6 +14,7 @@ import {
 } from '@/lib/backend/data';
 import { isCancellable, presentOrders, trackingUrl } from '@/lib/backend/returns';
 import { checkOtpRequest, generateOtpCode, hashOtpCode, logOtp, noteRateLimit, noteValidationFailure, otpCodeMatches, type OtpRequestRow } from '@/lib/backend/otp';
+import { verifyGoogleIdToken } from '@/lib/backend/google';
 import { shouldSendConfirmation } from '@/lib/backend/email/policy';
 import { createRazorpayOrder, sendLeadEmails, sendOtpEmail, sendOrderEmail, sendReturnEmail, verifyRazorpayPayment } from '@/lib/backend/integrations';
 import { getServerEnv } from '@/lib/env';
@@ -42,7 +43,7 @@ export const heroDto = (r: Row) => ({
   sortOrder: Number(r.sort_order ?? 0), updatedAt: r.updated_at ?? '',
 });
 
-// ───────────── health ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/health', () => ({ status: 'ok' }));
 route('GET', '/ready', async () => {
@@ -56,7 +57,7 @@ route('GET', '/csrf-token', ctx => {
   return { token };
 });
 
-// ───────────── catalogue ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ catalogue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/products', async ({ url }) => {
   const { page, pageSize } = pageParams(url);
@@ -144,7 +145,7 @@ route('POST', '/products/:slug/reviews', async ctx => {
   const review = must(await db().from('reviews').insert({
     product_id: product.id, customer_id: customer.id, author: customer.name || input.authorName, rating: input.rating, title: input.title, body: input.body, status: 'pending', verified_purchase: Boolean(purchased?.length),
   }).select('id').single(), 'create review') as Row;
-  return json({ id: review.id, status: 'pending', message: 'Thank you — your review will appear once it has been moderated.' }, 201);
+  return json({ id: review.id, status: 'pending', message: 'Thank you â€” your review will appear once it has been moderated.' }, 201);
 });
 
 route('GET', '/categories', async () => ({ items: (must(await db().from('categories').select('*').eq('active', true).order('sort_order'), 'categories') as Row[]).map(categoryDto) }));
@@ -170,7 +171,7 @@ route('GET', '/serviceability', async ({ url }) => {
   return { pincode: parsed.data, serviceable: true, codAvailable: rule.cod_available, estimatedDays: { min: rule.min_days, max: rule.max_days }, message: rule.message };
 });
 
-// ───────────── content ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/content/storefront', async () => {
   const [settings, slides, categories] = await Promise.all([
@@ -186,7 +187,7 @@ route('GET', '/content/pages/:slug', async ({ params }) => {
   return { slug: data.slug, title: data.title, body: data.body, updatedAt: data.updated_at };
 });
 
-// ───────────── cart ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ cart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 async function cartFor(ctx: { cookies: Record<string, string>; setCookie: (n: string, v: string, s?: number) => void }): Promise<string> {
   const existing = ctx.cookies[COOKIES.cart];
@@ -247,7 +248,7 @@ route('DELETE', '/cart/coupon', async ctx => {
   return (await priceCart(cartId)).cart;
 });
 
-// ───────────── orders & payments ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders & payments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const placeErrors: Record<string, [number, string, string]> = {
   out_of_stock: [409, 'out_of_stock', 'An item in your bag just sold out. Review your bag and try again.'],
@@ -441,7 +442,7 @@ route('GET', '/me/orders', async ctx => {
   return { items: await presentOrders((data ?? []) as Row[]), total: count ?? 0, page, pageSize };
 });
 
-// ───────────── customer account ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customer account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /**
  * Customer sign-in by an e-mailed numeric code.
@@ -472,6 +473,44 @@ route('POST', '/auth/otp/request', async ctx => {
   return { requestId, expiresInSeconds: ttlSeconds, resendAfterSeconds: 30 };
 });
 
+/**
+ * Finds or creates the customer for a verified address and starts a session. Shared by every sign-in method, so a customer who signs in with
+ * Google and later with an e-mailed code ends up in the same account.
+ */
+async function startCustomerSession(ctx: Ctx, email: string, name: string | null): Promise<{ customer: Row; existing: boolean }> {
+  const { data } = await db().from('customers').select('id, phone, name, email').eq('email', email).maybeSingle();
+  let customer = (data ?? null) as Row | null;
+  const existing = Boolean(customer);
+  const seenAt = new Date().toISOString();
+  if (!customer) {
+    customer = must(await db().from('customers').insert({ email, name, email_verified_at: seenAt }).select('id, phone, name, email').single(), 'customer') as Row;
+  } else {
+    // Never overwrite a name the customer set themselves; only fill a gap left by an earlier sign-in method.
+    const patch = customer.name ? { email_verified_at: seenAt } : { email_verified_at: seenAt, ...(name ? { name } : {}) };
+    must(await db().from('customers').update(patch).eq('id', customer.id), 'customer');
+    if (!customer.name && name) customer.name = name;
+  }
+  const token = newToken();
+  must(await db().from('customer_sessions').insert({ token_hash: sha256(token), customer_id: customer.id, expires_at: new Date(Date.now() + CUSTOMER_SESSION_SECONDS * 1000).toISOString() }), 'session');
+  ctx.setCookie(COOKIES.customer, token, CUSTOMER_SESSION_SECONDS);
+  return { customer, existing };
+}
+
+/**
+ * Sign in (or sign up) with Google.
+ *
+ * The browser posts the ID token that Google Identity Services handed it; this server verifies the signature against Google's JWKS and checks
+ * issuer, audience, expiry and the verified-e-mail claim before a session exists. A Google account that has never been here becomes a customer.
+ */
+route('POST', '/auth/google', async ctx => {
+  const { credential } = await ctx.body(googleSignInSchema);
+  await rateLimit(`google-ip:${ctx.ip}`, 30, 3600).catch(() => undefined);
+  const identity = await verifyGoogleIdToken(credential);
+  const { customer, existing } = await startCustomerSession(ctx, identity.email, identity.name);
+  logOtp('verified', { newCustomer: !existing, method: 'google' });
+  return { customer };
+});
+
 route('POST', '/auth/otp/verify', async ctx => {
   const input = await ctx.body(otpVerifySchema).catch(noteValidationFailure);
   const { data: request } = isUuid(input.requestId) ? await db().from('otp_requests').select('id, email, code_hash, expires_at, attempts').eq('id', input.requestId).maybeSingle() : { data: null };
@@ -484,14 +523,8 @@ route('POST', '/auth/otp/verify', async ctx => {
   }
   // A code signs in exactly once: the request row is consumed before a session exists.
   must(await db().from('otp_requests').delete().eq('id', row.id), 'otp consume');
-  let { data: customer } = await db().from('customers').select('id, phone, name, email').eq('email', input.email).maybeSingle();
-  const existing = Boolean(customer);
-  if (!customer) customer = must(await db().from('customers').insert({ email: input.email, email_verified_at: new Date().toISOString() }).select('id, phone, name, email').single(), 'customer') as Row as any;
-  else must(await db().from('customers').update({ email_verified_at: new Date().toISOString() }).eq('id', customer.id), 'customer');
-  const token = newToken();
-  must(await db().from('customer_sessions').insert({ token_hash: sha256(token), customer_id: customer!.id, expires_at: new Date(Date.now() + CUSTOMER_SESSION_SECONDS * 1000).toISOString() }), 'session');
-  ctx.setCookie(COOKIES.customer, token, CUSTOMER_SESSION_SECONDS);
-  logOtp('verified', { newCustomer: !existing });
+  const { customer, existing } = await startCustomerSession(ctx, input.email, null);
+  logOtp('verified', { newCustomer: !existing, method: 'email' });
   return { customer };
 });
 
@@ -541,7 +574,7 @@ route('DELETE', '/me/addresses/:id', async ctx => {
   return null;
 });
 
-// ───────────── newsletter & leads ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ newsletter & leads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('POST', '/newsletter/subscriptions', async ctx => {
   const { email } = await ctx.body(newsletterRequestSchema);

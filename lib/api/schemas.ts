@@ -290,6 +290,9 @@ export const otpRequestSchema = z.object({ email: emailSchema });
 export const otpCodeSchema = z.string().regex(/^\d{4,8}$/, 'Enter the code from the email');
 export const otpRequestResponseSchema = z.object({ requestId: id, expiresInSeconds: z.number().int().positive(), resendAfterSeconds: z.number().int().nonnegative() });
 export const otpVerifySchema = z.object({ requestId: id, email: emailSchema, code: otpCodeSchema });
+/** The ID token Google Identity Services hands the browser. Only ever trusted after the server verifies its signature. */
+export const googleSignInSchema = z.object({ credential: z.string().min(20).max(8192) });
+
 export const sessionSchema = z.object({ customer: customerSchema });
 export type OtpRequestResponse = z.infer<typeof otpRequestResponseSchema>;
 

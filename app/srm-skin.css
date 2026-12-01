@@ -1,0 +1,742 @@
+﻿/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   SRM MODA â€” 2026 visual system.
+
+   Loaded after globals.css, so these rules win at equal specificity. The job is
+   a different brand world, not a different product: warmth instead of black/gold,
+   a serif display voice, pill actions, hairlines instead of heavy shadows, and
+   press/enter feedback that feels immediate. No markup changes are required for
+   anything in this file except the auth screen at the end.
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+   Palette â€” one accent only, no pure black, neutrals kept on a warm axis.
+     Bone canvas   #F2EDE4   page
+     Bone deep     #E8E0D3   alternate sections
+     Paper white   #FFFDF9   cards, plates
+     Espresso ink  #191410   text, primary buttons
+     Clay          #C0492B   the single accent
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+:root {
+  --paper: #f2ede4;
+  --paper-2: #e8e0d3;
+  --white: #fffdf9;
+  --ink: #191410;
+  --ink-2: #2b241d;
+  --muted: #6f6559;
+  --line: #d8cfc0;
+  --line-dark: #3a3128;
+  --accent: #c0492b;
+  --accent-light: #f0d9ce;
+  --success: #4a7a5c;
+  --danger: #a63a2c;
+  --burgundy: #7d2b1f;
+  --burgundy-hover: #66231a;
+
+  --radius: 4px;
+  --radius-pill: 999px;
+  --radius-card: 18px;
+
+  --font-body: var(--font-outfit), 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-instrument), 'Instrument Serif', Georgia, serif;
+
+  /* Motion: strong curves, short durations. Enter fast, exit faster. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --dur-press: 120ms;
+  --dur-ui: 200ms;
+  --dur-enter: 260ms;
+
+  --shadow-plate: 0 24px 60px -40px rgba(25, 20, 16, .5);
+  --ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
+}
+
+/* â”€â”€ Typography â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  letter-spacing: .005em;
+}
+
+h1,
+h2,
+.hero-content h1,
+.section-heading h2,
+.collection-title-row h1,
+.product-detail-panel h1,
+.login-panel h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -.012em;
+  line-height: 1.02;
+}
+
+/* The old wordmark leaned on a heavy geometric face; a serif wordmark is the
+   single most recognisable change of identity. */
+.brand-mark,
+.brand-mark span {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: .12em;
+  text-transform: none;
+}
+
+.brand-mark span {
+  background-image: linear-gradient(100deg, #191410 0%, #6f5a45 46%, #c0492b 70%, #191410 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-mark i {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+.eyebrow {
+  font-size: 9.5px;
+  letter-spacing: .22em;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Pill geometry is the second big identity shift; the press state is 1:1 with
+   the pointer-down (never wait for click), and exits are faster than enters. */
+
+.button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out),
+    border-color var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out),
+    box-shadow var(--dur-ui) var(--ease-out);
+}
+
+.button:active,
+.btn:active {
+  transform: scale(.97);
+  transition-duration: var(--dur-press);
+}
+
+.button-dark,
+.btn-primary {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.button-dark:hover,
+.btn-primary:hover {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--ink);
+  background: var(--white);
+}
+
+.button-outline,
+.button-ivory {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.button-outline:hover,
+.button-ivory:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.button svg,
+.btn svg {
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.button:hover svg,
+.btn:hover svg {
+  transform: translateX(3px);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: var(--radius);
+}
+
+/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Light, translucent chrome instead of the old solid black bar: the page now
+   scrolls underneath a bone material. */
+
+.site-header {
+  height: 68px;
+  background: rgba(242, 237, 228, .82);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(25, 20, 16, .09);
+  color: var(--ink);
+}
+
+.site-header .icon-button,
+.site-header a,
+.site-header button {
+  color: var(--ink);
+}
+
+.site-header .icon-button:hover {
+  background: rgba(25, 20, 16, .06);
+  color: var(--ink);
+}
+
+.site-header .brand-mark span {
+  background-image: linear-gradient(100deg, #191410 0%, #191410 55%, #c0492b 100%);
+}
+
+.announcement-bar,
+.site-announcement {
+  background: var(--ink);
+  color: var(--paper);
+  letter-spacing: .2em;
+  font-size: 9.5px;
+}
+
+/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   The copy now sits on a warm wash rather than a dark gradient, so the first
+   screen reads as printed matter instead of a night-mode campaign. */
+
+.hero-section {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.hero-slide {
+  height: min(620px, calc(100svh - 96px));
+  min-height: 460px;
+}
+
+.hero-picture .smart-image img {
+  filter: saturate(.92) contrast(1.02) sepia(.08);
+  object-position: center 30%;
+}
+
+.hero-gradient {
+  background:
+    linear-gradient(95deg, rgba(242, 237, 228, .97) 0%, rgba(242, 237, 228, .88) 32%, rgba(242, 237, 228, .16) 58%, rgba(242, 237, 228, 0) 72%),
+    linear-gradient(0deg, rgba(25, 20, 16, .22), transparent 38%);
+}
+
+.hero-content {
+  color: var(--ink);
+}
+
+.hero-kicker {
+  color: var(--accent);
+  font-size: 9.5px;
+  letter-spacing: .22em;
+  font-weight: 600;
+}
+
+.hero-kicker i {
+  background: var(--accent);
+}
+
+.hero-content h1 {
+  font-size: clamp(44px, 5.6vw, 82px);
+  letter-spacing: -.022em;
+  line-height: .98;
+}
+
+.hero-content p {
+  color: #4a4038;
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 40ch;
+}
+
+.hero-cta {
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+  border-color: transparent;
+}
+
+.hero-cta:hover {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.hero-caption {
+  color: rgba(25, 20, 16, .6);
+  letter-spacing: .18em;
+}
+
+.hero-arrow {
+  border-radius: var(--radius-pill);
+  border-color: rgba(25, 20, 16, .16);
+  background: rgba(255, 253, 249, .82);
+  color: var(--ink);
+  backdrop-filter: blur(10px);
+}
+
+.hero-arrow:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.hero-dots button span {
+  background: rgba(25, 20, 16, .28);
+}
+
+.hero-dots button.active span {
+  background: var(--accent);
+}
+
+/* â”€â”€ Sections, cards, product grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.section-heading h2 {
+  font-size: clamp(30px, 3.6vw, 48px);
+}
+
+.section-heading .eyebrow {
+  color: var(--muted);
+}
+
+.product-card {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-card);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+
+.product-card-media {
+  background: var(--paper-2);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.product-card-media img {
+  transition: transform 520ms var(--ease-out), filter var(--dur-ui) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .product-card:hover .product-card-media img {
+    transform: scale(1.03);
+  }
+}
+
+.product-card h3,
+.product-card .product-name {
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: .002em;
+}
+
+.product-card .price,
+.product-card strong {
+  font-feature-settings: 'tnum' 1;
+}
+
+.product-card-media .badge,
+.product-badge {
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  letter-spacing: .1em;
+}
+
+/* â”€â”€ Collection + product detail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.collection-masthead {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.collection-title-row h1 {
+  font-size: clamp(38px, 5vw, 66px);
+}
+
+.collection-category-chips a {
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  padding: 8px 16px;
+  transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out), border-color var(--dur-ui) var(--ease-out);
+}
+
+.collection-category-chips a:hover,
+.collection-category-chips a.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+
+.product-detail-panel h1 {
+  font-size: clamp(30px, 3.4vw, 46px);
+}
+
+.detail-price-row strong {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.detail-label-row .eyebrow {
+  color: var(--accent);
+}
+
+.size-option,
+.variant-option,
+.swatch-option {
+  border-radius: var(--radius-pill);
+}
+
+/* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Espresso, not black; the wordmark is the serif one. */
+
+.site-footer {
+  background: var(--ink);
+  color: #e7ded1;
+}
+
+.site-footer .brand-mark span {
+  background-image: linear-gradient(100deg, #fffdf9 0%, #f2ede4 52%, var(--accent) 100%);
+}
+
+.site-footer h3,
+.site-footer .footer-column h3 {
+  color: #b9ac9d;
+  letter-spacing: .2em;
+}
+
+.site-footer a:hover {
+  color: var(--white);
+}
+
+/* â”€â”€ Bags, checkout, account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.bag-page .bag-summary,
+.checkout-page .checkout-summary,
+.account-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--white);
+  box-shadow: none;
+}
+
+.bag-page h1,
+.checkout-page h1,
+.account-page h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+/* â”€â”€ Reduced motion: keep the meaning, drop the movement â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .product-card:hover {
+    transform: none;
+  }
+
+}
+
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   Auth screen â€” a split editorial page: statement on bone, sign-in plate on
+   white. Deliberately not the old full-bleed photo hero with a floating form.
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  min-height: calc(100dvh - 68px);
+  background: var(--paper);
+}
+
+.auth-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: clamp(22px, 3.4vw, 48px) clamp(22px, 4.2vw, 64px) clamp(28px, 3.6vw, 56px);
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 6% 4%, #fffdf9 0%, rgba(255, 253, 249, 0) 58%),
+    var(--paper);
+}
+
+.auth-story-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-brand {
+  text-decoration: none;
+  color: inherit;
+}
+
+.auth-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--dur-ui) var(--ease-out);
+}
+
+.auth-browse:hover {
+  color: var(--accent);
+}
+
+.auth-story-copy {
+  max-width: 17ch;
+}
+
+.auth-eyebrow {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: .22em;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.auth-story-copy h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(42px, 5.4vw, 76px);
+  line-height: .96;
+  letter-spacing: -.024em;
+  margin: 0 0 22px;
+}
+
+.auth-story-copy h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.auth-story-copy p {
+  margin: 0;
+  max-width: 34ch;
+  color: #4a4038;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+.auth-perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.auth-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.auth-perks svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.auth-perks strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--paper-2);
+}
+
+.auth-card {
+  width: min(392px, 100%);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(26px, 3vw, 38px);
+  box-shadow: var(--shadow-plate);
+  animation: authRise var(--dur-enter) var(--ease-out) both;
+}
+
+@keyframes authRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.995);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.06;
+  letter-spacing: -.018em;
+  margin: 0 0 8px;
+}
+
+.auth-lede {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.auth-google {
+  display: flex;
+  justify-content: center;
+  min-height: 46px;
+  margin-bottom: 6px;
+}
+
+.auth-google[data-ready='false'] {
+  opacity: .4;
+}
+
+.auth-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  letter-spacing: .03em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.auth-terms {
+  margin: 18px 0 0;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #8b8074;
+  text-align: center;
+}
+
+.auth-terms a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.auth-security svg {
+  color: var(--success);
+}
+
+.auth-done {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.auth-check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-light);
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.auth-done p {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .auth-story {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    gap: 28px;
+    padding-bottom: 30px;
+  }
+
+  .auth-story-copy {
+    max-width: none;
+  }
+
+  .auth-story-copy h1 {
+    font-size: clamp(34px, 8.6vw, 48px);
+  }
+
+  .auth-perks {
+    display: none;
+  }
+
+  .auth-panel {
+    padding: 26px 18px 44px;
+  }
+}
