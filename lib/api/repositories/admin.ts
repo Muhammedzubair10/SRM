@@ -9,6 +9,7 @@ import {
   type AdminProductInput, type CreateCustomPrintOption, type StoreSettings, type UpdateOrderStatus,
   returnListSchema, returnSchema, type UpdateReturn, heroVideoUploadResultSchema, heroVideoAcceptedSchema, heroVideoSessionSchema, heroVideoJobSchema, adminHeroOrderResultSchema, type HeroSlideInput,
   customPrintOptionListSchema, customPrintOptionSchema, adminPendingPaymentsSchema, adminVerifyPaymentResultSchema,
+  adminCustomerListSchema, adminCustomerSummarySchema,
 } from '@/lib/api/schemas';
 
 const ADMIN_PAGE = { page: 1, pageSize: 200 };
@@ -135,6 +136,10 @@ export const adminRepository = (call: Caller) => ({
     pendingPayments: (params?: ListParams) => call('/admin/payments', adminPendingPaymentsSchema, { query: paged(params) }),
     verifyPayment: (id: string, decision: 'approve' | 'reject', note?: string) =>
       call(`/admin/payments/${encodeURIComponent(id)}/verify`, adminVerifyPaymentResultSchema, { method: 'POST', body: { decision, note } }),
+  },
+  customers: {
+    list: (params?: ListParams) => call('/admin/customers', adminCustomerListSchema, { query: paged(params) }),
+    summary: () => call('/admin/customers/summary', adminCustomerSummarySchema),
   },
   reviews: {
     list: (params?: ListParams) => call('/admin/reviews', adminReviewListSchema, { query: paged(params) }),

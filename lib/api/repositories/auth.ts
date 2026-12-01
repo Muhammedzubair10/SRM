@@ -1,7 +1,11 @@
-import type { Caller } from '@/lib/api/http';
-import { customerSchema, otpRequestResponseSchema, savedAddressListSchema, savedAddressSchema, sessionSchema, type SavedAddressInput } from '@/lib/api/schemas';
+﻿import type { Caller } from '@/lib/api/http';
+import { accountSchema, customerSchema, otpRequestResponseSchema, savedAddressListSchema, savedAddressSchema, sessionSchema, type SavedAddressInput } from '@/lib/api/schemas';
 
 export const authRepository = (call: Caller) => ({
+  /** Creates an account with a name, address and password, and signs in. */
+  signup: (input: { name: string; email: string; password: string }) => call('/auth/signup', accountSchema, { method: 'POST', body: input }),
+  /** Signs in with an address and password. */
+  login: (input: { email: string; password: string }) => call('/auth/login', accountSchema, { method: 'POST', body: input }),
   /** Verifies the Google ID token server-side and starts (or creates) the customer session. */
   googleSignIn: (credential: string) => call('/auth/google', sessionSchema, { method: 'POST', body: { credential } }),
   /** Sends a numeric sign-in code to the address. Always accepted; unknown addresses simply create a customer after verification. */

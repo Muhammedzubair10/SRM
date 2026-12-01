@@ -1,8 +1,8 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, ShieldCheck, Truck, Undo2 } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { RouteLink } from '@/components/ui/route-link';
 import { useUi } from '@/components/providers/app-providers';
@@ -11,68 +11,86 @@ import { api } from '@/lib/api/client';
 import { errorMessage, isUnauthorized } from '@/lib/api/errors';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+type Mode = 'signin' | 'signup';
 
 type GoogleAccounts = {
-  accounts: {
-    id: {
-      initialize: (config: { client_id: string; callback: (response: { credential?: string }) => void; ux_mode?: 'popup' | 'redirect'; auto_select?: boolean }) => void;
-      renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void;
-      cancel: () => void;
-    };
-  };
+  accounts: { id: { initialize: (config: Record<string, unknown>) => void; renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void; cancel: () => void } };
 };
 const google = () => (window as unknown as { google?: GoogleAccounts }).google;
 
 export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
-  // `returnTo` was validated on the server (lib/return-to.ts): a same-site path that is never /login.
   const destination = returnTo ?? '/account';
   const { transition: onTransition, notify } = useUi();
   const router = useRouter();
   const { customer, setCustomer } = useCustomer();
+  const [mode, setMode] = useState<Mode>('signin');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [reveal, setReveal] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [authError, setAuthError] = useState('');
-  const [verified, setVerified] = useState(false);
-  const [ready, setReady] = useState(false);
-  const buttonHost = useRef<HTMLDivElement | null>(null);
+  const [error, setError] = useState('');
+  const [created, setCreated] = useState<string | null>(null);
+  const [googleReady, setGoogleReady] = useState(false);
+  const googleHost = useRef<HTMLDivElement | null>(null);
   const inFlight = useRef(false);
 
-  // Already signed in → go straight to the account area. The cached customer can be stale, so confirm with the server first.
+  // Already signed in â†’ straight to the account area, after the server confirms the cached customer is still valid.
   useEffect(() => {
-    if (!customer || verified) return;
+    if (!customer || created) return;
     let live = true;
-    api.auth.me().then(() => { if (live) router.replace(destination); }).catch(error => { if (live && isUnauthorized(error)) setCustomer(null); });
+    api.auth.me().then(() => { if (live) router.replace(destination); }).catch(failure => { if (live && isUnauthorized(failure)) setCustomer(null); });
     return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customer, verified, router, destination]);
+  }, [customer, created, router, destination, setCustomer]);
 
-  const signIn = useCallback(async (credential: string) => {
+  const finish = useCallback((customerName: string | null, isNew: boolean) => {
+    setCreated(customerName || email.split('@')[0]);
+    notify(isNew ? 'Account created. Welcome to SRM.' : 'Signed in.');
+    if (returnTo) router.replace(returnTo);
+  }, [email, notify, returnTo, router]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (inFlight.current) return;
-    inFlight.current = true;
-    setBusy(true); setAuthError('');
+    setError('');
+    if (mode === 'signup' && name.trim().length < 2) { setError('Please enter your name.'); return; }
+    if (mode === 'signup' && password.length < 8) { setError('Use at least 8 characters for your password.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError('Enter a valid email address.'); return; }
+    if (!password) { setError('Enter your password.'); return; }
+    inFlight.current = true; setBusy(true);
+    try {
+      const result = mode === 'signup'
+        ? await api.auth.signup({ name: name.trim(), email: email.trim(), password })
+        : await api.auth.login({ email: email.trim(), password });
+      setCustomer(result.customer);
+      finish(result.customer.name ?? null, mode === 'signup');
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      inFlight.current = false; setBusy(false);
+    }
+  };
+
+  const signInWithGoogle = useCallback(async (credential: string) => {
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setError('');
     try {
       const session = await api.auth.googleSignIn(credential);
       setCustomer(session.customer);
-      setVerified(true);
-      notify('Signed in.');
-      if (returnTo) router.replace(returnTo);
-    } catch (error) {
-      setAuthError(errorMessage(error));
-    } finally {
-      inFlight.current = false;
-      setBusy(false);
-    }
-  }, [notify, returnTo, router, setCustomer]);
+      finish(session.customer.name ?? null, false);
+    } catch (failure) { setError(errorMessage(failure)); }
+    finally { inFlight.current = false; setBusy(false); }
+  }, [finish, setCustomer]);
 
-  /** Google Identity Services: load the SDK, then render the official button and (once) the One Tap prompt. */
   useEffect(() => {
-    if (!CLIENT_ID) { setAuthError('Google sign-in is not configured for this store yet.'); return; }
+    if (!CLIENT_ID) return;
     let live = true;
     const start = () => {
       const sdk = google();
-      if (!live || !sdk || !buttonHost.current) return false;
-      sdk.accounts.id.initialize({ client_id: CLIENT_ID, callback: response => { if (response.credential) void signIn(response.credential); }, ux_mode: 'popup', auto_select: false });
-      sdk.accounts.id.renderButton(buttonHost.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: 320 });
-      setReady(true);
+      if (!live || !sdk || !googleHost.current) return false;
+      sdk.accounts.id.initialize({ client_id: CLIENT_ID, callback: (response: { credential?: string }) => { if (response.credential) void signInWithGoogle(response.credential); }, ux_mode: 'popup', auto_select: false });
+      sdk.accounts.id.renderButton(googleHost.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: 320 });
+      setGoogleReady(true);
       return true;
     };
     if (start()) return () => { google()?.accounts.id.cancel(); };
@@ -80,10 +98,11 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.onload = () => { if (live) start(); };
-    script.onerror = () => { if (live) setAuthError('Google sign-in could not load. Check your connection and try again.'); };
     document.head.appendChild(script);
     return () => { live = false; google()?.accounts.id.cancel(); };
-  }, [signIn]);
+  }, [signInWithGoogle]);
+
+  const switchMode = (next: Mode) => { setMode(next); setError(''); };
 
   return (
     <main className="auth-shell">
@@ -94,45 +113,74 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
         </div>
 
         <div className="auth-story-copy">
-          <span className="auth-eyebrow">MEMBERS’ ENTRY</span>
+          <span className="auth-eyebrow">MEMBERSâ€™ ACCOUNT</span>
           <h1>Your wardrobe,<br /><em>remembered.</em></h1>
-          <p>One sign-in keeps your orders, saved pieces and delivery details together — on every device, every visit.</p>
+          <p>One account keeps your orders, saved pieces and delivery details together â€” on every device, every visit.</p>
         </div>
 
         <ul className="auth-perks">
-          <li><Truck size={16} /><span><strong>Order tracking</strong> that follows the parcel, not your inbox.</span></li>
-          <li><Undo2 size={16} /><span><strong>Returns in one tap</strong> from your order history.</span></li>
+          <li><Check size={16} /><span><strong>Order tracking</strong> that follows the parcel, not your inbox.</span></li>
+          <li><Check size={16} /><span><strong>Faster checkout</strong> with your details saved.</span></li>
           <li><Check size={16} /><span><strong>Saved favourites</strong> waiting where you left them.</span></li>
         </ul>
       </section>
 
       <section className="auth-panel">
         <div className="auth-card">
-          {verified ? (
+          {created ? (
             <div className="auth-done">
               <span className="auth-check"><Check size={22} /></span>
-              <span className="auth-eyebrow">YOU’RE IN</span>
-              <h2>Welcome to SRM.</h2>
-              <p>Your orders and saved details are ready in your account.</p>
+              <span className="auth-eyebrow">YOUâ€™RE IN</span>
+              <h2>Welcome, {created}.</h2>
+              <p>Your account is ready. Orders, saved pieces and delivery details will stay here.</p>
               <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>START BROWSING <ArrowRight size={16} /></RouteLink>
             </div>
           ) : (
             <>
-              <span className="auth-eyebrow">SIGN IN OR CREATE ACCOUNT</span>
-              <h2>Continue with Google</h2>
-              <p className="auth-lede">No passwords to remember. We only receive your name and e-mail address.</p>
+              <div className="auth-tabs" role="tablist" aria-label="Account">
+                <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => switchMode('signin')}>Sign in</button>
+                <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => switchMode('signup')}>Create account</button>
+              </div>
 
-              <div className="auth-google" ref={buttonHost} data-ready={ready} aria-busy={!ready} />
+              <h2>{mode === 'signin' ? 'Welcome back' : 'Create your account'}</h2>
+              <p className="auth-lede">{mode === 'signin' ? 'Sign in to see your orders and saved pieces.' : 'It takes a moment. You only need a name, an email and a password.'}</p>
 
-              {!ready && !authError && <p className="auth-hint" role="status">Preparing secure sign-in…</p>}
-              {authError && <p className="form-error-banner" role="alert">{authError}</p>}
-              {busy && <p className="auth-hint" role="status">Signing you in…</p>}
+              <form className="auth-form" onSubmit={submit} noValidate>
+                {mode === 'signup' && (
+                  <label className="auth-field">
+                    <span>Your name</span>
+                    <input value={name} onChange={event => setName(event.target.value)} autoComplete="name" maxLength={120} placeholder="e.g. Asha Rao" />
+                  </label>
+                )}
+                <label className="auth-field">
+                  <span>Email address</span>
+                  <input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} placeholder="you@example.com" />
+                </label>
+                <label className="auth-field">
+                  <span>Password</span>
+                  <span className="auth-password">
+                    <input type={reveal ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} maxLength={72} placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'} />
+                    <button type="button" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Hide password' : 'Show password'}>{reveal ? <EyeOff size={16} /> : <Eye size={16} />}</button>
+                  </span>
+                </label>
 
-              <p className="auth-terms">By continuing you agree to our <RouteLink href="/policies/terms" onClick={onTransition}>terms</RouteLink> and <RouteLink href="/policies/privacy" onClick={onTransition}>privacy policy</RouteLink>.</p>
+                {error && <p className="form-error-banner" role="alert">{error}</p>}
+
+                <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
+                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : mode === 'signin' ? <>SIGN IN <ArrowRight size={15} /></> : <>CREATE ACCOUNT <ArrowRight size={15} /></>}
+                </button>
+              </form>
+
+              <div className="auth-divider"><span>or</span></div>
+              <div className="auth-google" ref={googleHost} data-ready={googleReady} aria-busy={!googleReady} />
+              {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-inâ€¦</p>}
+
+              <p className="auth-terms">
+                {mode === 'signup' ? 'By creating an account you agree to our ' : 'By signing in you agree to our '}
+                <RouteLink href="/policies/terms" onClick={onTransition}>terms</RouteLink> and <RouteLink href="/policies/privacy" onClick={onTransition}>privacy policy</RouteLink>.
+              </p>
             </>
           )}
-
-          <div className="auth-security"><ShieldCheck size={15} /><span>Google verifies you; SRM never sees a password.</span></div>
         </div>
       </section>
     </main>

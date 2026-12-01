@@ -1050,3 +1050,299 @@ h2,
   .upi-queue-row { grid-template-columns: 1fr auto; }
   .upi-queue-actions { grid-column: 1 / -1; }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Account screen — email/password tabs with Google as the secondary path.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 22px;
+  background: var(--paper-2);
+  border-radius: var(--radius-pill);
+}
+
+.auth-tabs button {
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  padding: 9px 12px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+}
+
+.auth-tabs button.active {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 2px 10px -6px rgba(25, 20, 16, .5);
+}
+
+.auth-form { display: grid; gap: 14px; margin-top: 4px; }
+
+.auth-field { display: grid; gap: 6px; }
+
+.auth-field > span:first-child {
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.auth-field input {
+  height: 46px;
+  width: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+  transition: border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+
+.auth-field input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.auth-password { position: relative; display: block; }
+
+.auth-password input { padding-right: 46px; }
+
+.auth-password button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.auth-password button:hover { background: var(--paper-2); color: var(--ink); }
+
+.auth-submit { width: 100%; margin-top: 4px; }
+
+.auth-divider {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 14px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: .16em;
+}
+
+.auth-divider::before,
+.auth-divider::after { content: ''; height: 1px; background: var(--line); }
+
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Admin — Payments, Customers and a friendlier Home.
+   Bigger numbers, plainer words, fewer boxes.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.home-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.home-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'icon number arrow' 'icon label arrow' 'icon hint arrow';
+  align-items: center;
+  column-gap: 12px;
+  text-align: left;
+  padding: 18px 18px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+}
+
+.home-tile:hover { border-color: var(--ink); }
+.home-tile:active { transform: scale(.985); }
+
+.home-tile > svg { grid-area: arrow; color: var(--muted); }
+.home-tile-icon { grid-area: icon; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--paper-2); color: var(--ink); }
+.home-tile strong { grid-area: number; font-family: var(--font-display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: -.02em; }
+.home-tile b { grid-area: label; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.home-tile small { grid-area: hint; font-size: 11px; color: var(--muted); }
+
+.home-tile.needs-you { border-color: var(--accent); background: linear-gradient(180deg, #fffdf9, #fdf1ec); }
+.home-tile.needs-you .home-tile-icon { background: var(--accent-light); color: var(--accent); }
+.home-tile.needs-you strong { color: var(--accent); }
+
+.home-money { font-family: var(--font-display); font-size: 30px; }
+
+.home-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.home-checklist li { display: flex; align-items: center; gap: 9px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.home-checklist li.todo { color: var(--ink); font-weight: 500; }
+.home-checklist li.done svg { color: var(--success); flex: none; }
+.home-checklist li.todo::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+
+.home-links { display: grid; gap: 2px; }
+.home-links button { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; border-top: 1px solid var(--line); background: transparent; padding: 12px 2px; font-size: 12.5px; color: var(--ink); cursor: pointer; text-align: left; }
+.home-links button:first-of-type { border-top: 0; }
+.home-links button:hover { color: var(--accent); }
+
+/* Payments page */
+.pay-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.pay-toolbar > span { font-size: 11.5px; color: var(--muted); }
+.pay-filters { display: flex; gap: 4px; padding: 4px; background: var(--paper-2); border-radius: var(--radius-pill); }
+.pay-filters button { border: 0; background: transparent; border-radius: var(--radius-pill); padding: 8px 14px; font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--muted); cursor: pointer; }
+.pay-filters button.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 10px -6px rgba(25, 20, 16, .5); }
+
+.pay-list { list-style: none; margin: 0; padding: 0; }
+.pay-list > li { border-top: 1px solid var(--line); padding: 2px 0; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 14px 2px; }
+.pay-main { display: grid; gap: 3px; }
+.pay-main strong { font-size: 13px; letter-spacing: .03em; }
+.pay-main span { font-size: 11.5px; color: var(--muted); }
+.pay-utr b { letter-spacing: .1em; color: var(--ink); }
+.pay-amount { font-family: var(--font-display); font-size: 22px; }
+.pay-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pay-meta { margin: 0 0 12px; font-size: 11px; color: var(--muted); }
+.pay-help { display: flex; gap: 14px; align-items: flex-start; margin-top: 16px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: 14px; background: var(--paper-2); }
+.pay-help svg { color: var(--accent); flex: none; margin-top: 2px; }
+.pay-help strong { display: block; font-size: 12.5px; margin-bottom: 3px; }
+.pay-help p { margin: 0; font-size: 12px; line-height: 1.6; color: #4a4038; }
+
+/* Customers page */
+.cust-bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding: 10px 2px 0; }
+.cust-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.cust-bar span { display: block; width: 100%; background: linear-gradient(180deg, var(--accent), #e08b71); border-radius: 4px 4px 2px 2px; min-height: 4px; transition: height var(--dur-ui) var(--ease-out); }
+.cust-bar em { font-size: 9px; color: var(--muted); font-style: normal; }
+.cust-chart-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 5px 11px; }
+
+@media (max-width: 760px) {
+  .pay-row { grid-template-columns: 1fr; }
+  .pay-actions { flex-wrap: wrap; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Bigger identity moves: the hero becomes a two-column editorial page rather
+   than a photo with text floating on it, sections are numbered, the wordmark
+   gets the space it deserves, and the canvas carries a paper grain.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(255, 253, 249, .8), transparent 42%),
+    radial-gradient(circle at 88% 0%, rgba(232, 224, 211, .55), transparent 38%);
+}
+
+/* Hero: copy on bone, picture beside it. No overlay, no gradient wash. */
+.hero-section { background: var(--paper); }
+
+.hero-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+  align-items: stretch;
+  height: min(640px, calc(100svh - 96px));
+  min-height: 480px;
+  overflow: hidden;
+}
+
+.hero-picture {
+  position: relative;
+  inset: auto;
+  grid-column: 2;
+  grid-row: 1;
+  background: var(--paper-2);
+}
+
+.hero-picture .smart-image,
+.hero-picture .smart-image img { height: 100%; }
+
+.hero-picture .smart-image img { object-fit: cover; object-position: center 32%; }
+
+.hero-gradient { display: none; }
+
+.hero-content {
+  position: relative;
+  inset: auto;
+  transform: none;
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  align-self: center;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 3.6vw, 56px) clamp(28px, 4vw, 56px) var(--page-pad);
+  border-right: 1px solid var(--line);
+}
+
+.hero-content h1 { font-size: clamp(40px, 4.6vw, 72px); line-height: .95; letter-spacing: -.015em; }
+
+.hero-caption { position: absolute; bottom: 16px; left: var(--page-pad); right: 54%; color: var(--muted); }
+
+.hero-controls { position: absolute; bottom: 14px; right: 18px; z-index: 3; }
+
+/* Numbered sections — a magazine index, and an unmistakable change of rhythm. */
+.home-main { counter-reset: section; }
+
+.home-main .section-heading { counter-increment: section; }
+
+.home-main .section-heading .eyebrow::before {
+  content: counter(section, decimal-leading-zero) '  ·  ';
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.section-heading {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.section-heading h2 { letter-spacing: -.02em; }
+
+/* Wordmark: more presence in the header, still quiet. */
+.site-header .brand-mark { font-size: 21px; }
+.site-header .brand-mark i { width: 46px; }
+
+/* Product cards: price and name on one line, sizes below — reads like a label, not a poster. */
+.product-card .product-card-body,
+.product-card .product-meta { padding-top: 12px; }
+
+.product-card h3 { font-size: 13.5px; }
+
+/* Footer: three calm columns with a serif sign-off. */
+.site-footer { background: #171310; }
+
+@media (max-width: 900px) {
+  .hero-slide {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 58%) minmax(0, 42%);
+    height: auto;
+    min-height: 0;
+  }
+
+  .hero-picture { grid-column: 1; grid-row: 1; min-height: 46svh; }
+  .hero-content { grid-column: 1; grid-row: 2; border-right: 0; border-top: 1px solid var(--line); padding: 24px var(--page-pad); }
+  .hero-content h1 { font-size: clamp(30px, 8.4vw, 42px); }
+  .hero-caption { display: none; }
+  .hero-controls { bottom: auto; top: calc(46svh - 48px); }
+}

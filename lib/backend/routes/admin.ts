@@ -48,7 +48,7 @@ async function removeIfUnreferenced(released: string[]) {
 
 const categoryDto = (r: Row) => ({ id: r.id, name: r.name, slug: r.slug, image: imageUrl(r.image), active: r.active });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ auth â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ auth Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('POST', '/admin/auth/login', async ctx => {
   const { email, password } = await ctx.body(adminLoginRequestSchema);
@@ -75,7 +75,7 @@ route('POST', '/admin/auth/logout', async ctx => {
 });
 route('GET', '/admin/auth/me', async ctx => ({ admin: await requireAdmin(ctx) }));
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ dashboard Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/admin/dashboard/summary', async ctx => {
   await requireAdmin(ctx, 'dashboard');
@@ -84,15 +84,22 @@ route('GET', '/admin/dashboard/summary', async ctx => {
   const lowRows = must(await db().from('product_variants').select('sku, size, stock, products!inner(id, name, status)').eq('active', true).eq('products.status', 'active').gt('stock', 0).lte('stock', settings.low_stock_threshold), 'low stock') as Row[];
   const lowStock = summarizeLowStock(lowRows.map(row => ({ productId: row.products.id, name: row.products.name, size: row.size, sku: row.sku, stock: row.stock })), settings.low_stock_threshold);
   const recent = must(await db().from('orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(5), 'recent orders') as Row[];
+  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const [toVerify, customerTotal, customerNew] = await Promise.all([
+    db().from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending_verification'),
+    db().from('customers').select('id', { count: 'exact', head: true }),
+    db().from('customers').select('id', { count: 'exact', head: true }).gte('created_at', monthStart.toISOString()),
+  ]);
   return {
     orderCount: stats.order_count, grossRevenue: Number(stats.gross_revenue), productCount: stats.product_count, lowStockCount: lowStock.count, lowStockItems: lowStock.items,
     newArrivalCount: stats.new_arrival_count, newLeadCount: stats.new_lead_count, pendingReviewCount: stats.pending_review_count,
     orderCountDeltaPercent: stats.order_delta === null ? null : Number(stats.order_delta), revenueDeltaPercent: stats.revenue_delta === null ? null : Number(stats.revenue_delta),
     revenueSeries: (stats.series as Row[]).map(point => ({ date: point.date, amount: Number(point.amount) })), recentOrders: recent.map(toOrder),
+    paymentsToVerify: toVerify.count ?? 0, customerCount: customerTotal.count ?? 0, newCustomersThisMonth: customerNew.count ?? 0,
   };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ products Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 
 async function adminProductById(id: string) {
@@ -220,7 +227,7 @@ route('DELETE', '/admin/products/:id', async ctx => {
   return null;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ categories Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/admin/categories', async ctx => {
   await requireAdmin(ctx, 'catalog');
@@ -262,17 +269,17 @@ route('DELETE', '/admin/categories/:id', async ctx => {
   if (!category) throw new HttpError(404, 'not_found', 'Category not found.');
   // Never cascade: products (any status) and banners that still point here must be moved first.
   const { count: products } = await db().from('products').select('id', { count: 'exact', head: true }).eq('category_id', category.id);
-  if (products) throw new HttpError(409, 'category_in_use', `â€œ${category.name}â€ still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
+  if (products) throw new HttpError(409, 'category_in_use', `Ã¢â‚¬Å“${category.name}Ã¢â‚¬Â still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
   const { data: banners } = await db().from('hero_slides').select('title').ilike('href', `%/collections/${category.slug}%`);
-  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (â€œ${banners[0].title}â€) still links to this category. Change its destination first.`);
+  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (Ã¢â‚¬Å“${banners[0].title}Ã¢â‚¬Â) still links to this category. Change its destination first.`);
   const { error } = await db().from('categories').delete().eq('id', category.id);
-  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `â€œ${category.name}â€ is still referenced by products.`);
+  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `Ã¢â‚¬Å“${category.name}Ã¢â‚¬Â is still referenced by products.`);
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   await removeIfUnreferenced([category.image]);
   return null;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ print options â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ print options Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const isPrintOptionsTableMissing = (error: { code?: string; message?: string } | null | undefined) =>
   Boolean(error && (error.code === '42P01' || error.code === 'PGRST205' || /product_print_options/.test(error.message ?? '') && /does not exist|not find/i.test(error.message ?? '')));
@@ -345,7 +352,7 @@ route('POST', '/admin/print-options', async ctx => {
   }, 201);
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ orders Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/admin/orders/export.csv', async ctx => {
   await requireAdmin(ctx, 'orders');
@@ -365,7 +372,7 @@ route('GET', '/admin/orders', async ctx => {
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   return { items: await presentOrders((data ?? []) as Row[]), total: count ?? 0, page, pageSize };
 });
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ UPI payments awaiting manual verification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ UPI payments awaiting manual verification Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 /**
  * The queue behind scan-and-pay. Every row is a customer's claim that money was sent: the reference, the amount, when it was submitted and,
@@ -374,14 +381,37 @@ route('GET', '/admin/orders', async ctx => {
 route('GET', '/admin/payments', async ctx => {
   await requireAdmin(ctx, 'orders');
   const { page, pageSize } = pageParams(ctx.url, 25);
-  const { data, error, count } = await db().from('payments')
-    .select('id, order_id, amount, utr, proof_path, submitted_at, created_at, orders(number, contact)', { count: 'exact' })
-    .eq('status', 'pending_verification')
-    .order('submitted_at', { ascending: true })
+  const filter = ctx.url.searchParams.get('status') ?? 'pending_verification';
+  const allowed = ['pending_verification', 'captured', 'failed', 'all'];
+  const status = allowed.includes(filter) ? filter : 'pending_verification';
+
+  const monthStart = new Date();
+  monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
+
+  const [queue, captured, failed, verified] = await Promise.all([
+    db().from('payments').select('id', { count: 'exact', head: true }).eq('status', 'pending_verification'),
+    db().from('payments').select('amount').eq('status', 'captured').gte('verified_at', monthStart.toISOString()),
+    db().from('payments').select('id', { count: 'exact', head: true }).eq('status', 'failed').gte('verified_at', thirtyDaysAgo),
+    db().from('payments').select('id', { count: 'exact', head: true }).eq('status', 'captured').gte('verified_at', monthStart.toISOString()),
+  ]);
+  const summary = {
+    toVerify: queue.count ?? 0,
+    collectedThisMonth: ((captured.data ?? []) as Row[]).reduce((sum, row) => sum + Number(row.amount), 0),
+    verifiedThisMonth: verified.count ?? 0,
+    failedLast30Days: failed.count ?? 0,
+  };
+
+  let list = db().from('payments')
+    .select('id, order_id, amount, status, utr, proof_path, submitted_at, created_at, verified_at, verification_note, orders(number, contact)', { count: 'exact' });
+  if (status !== 'all') list = list.eq('status', status);
+  const { data, error, count } = await list
+    // The queue runs oldest-first (the oldest money is the most overdue); history reads newest-first.
+    .order(status === 'pending_verification' ? 'submitted_at' : 'created_at', { ascending: status === 'pending_verification' })
+    .order('id')
     .range((page - 1) * pageSize, page * pageSize - 1);
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
-  const rows = (data ?? []) as Row[];
-  const items = await Promise.all(rows.map(async row => {
+  const items = await Promise.all(((data ?? []) as Row[]).map(async row => {
     const order = (row.orders ?? {}) as Row;
     const contact = (order.contact ?? {}) as Row;
     return {
@@ -389,14 +419,101 @@ route('GET', '/admin/payments', async ctx => {
       amount: Number(row.amount), utr: row.utr ?? null, submittedAt: row.submitted_at ?? null,
       proofUrl: await paymentProofUrl(row.proof_path ? String(row.proof_path) : null),
       customerName: contact.name ?? null, customerEmail: contact.email ?? null, createdAt: String(row.created_at),
+      status: (row.status ?? 'pending') as 'pending_verification' | 'captured' | 'failed' | 'pending',
+      verifiedAt: row.verified_at ?? null, note: row.verification_note ?? null,
     };
   }));
-  return { items, total: count ?? 0 };
+  return { items, total: count ?? 0, summary };
 });
+
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+/** How the shop is growing: how many people made an account, when, and whether they bought something. */
+route('GET', '/admin/customers/summary', async ctx => {
+  await requireAdmin(ctx, 'leads');
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const seriesStart = new Date(Date.now() - 13 * 86_400_000);
+  seriesStart.setHours(0, 0, 0, 0);
+
+  const [total, thisMonth, lastMonth, recent, latest, orders] = await Promise.all([
+    db().from('customers').select('id', { count: 'exact', head: true }),
+    db().from('customers').select('id', { count: 'exact', head: true }).gte('created_at', monthStart.toISOString()),
+    db().from('customers').select('id', { count: 'exact', head: true }).gte('created_at', lastMonthStart.toISOString()).lt('created_at', monthStart.toISOString()),
+    db().from('customers').select('created_at').gte('created_at', seriesStart.toISOString()),
+    db().from('customers').select('id, name, email, phone, created_at, last_login_at, password_hash').order('created_at', { ascending: false }).limit(5),
+    db().from('orders').select('customer_id').not('customer_id', 'is', null),
+  ]);
+
+  const buyers = new Set(((orders.data ?? []) as Row[]).map(row => String(row.customer_id)));
+  const withOrders = buyers.size;
+  const orderTotal = ((orders.data ?? []) as Row[]).length;
+  const days: Array<{ date: string; count: number }> = [];
+  for (let index = 13; index >= 0; index -= 1) {
+    const day = new Date(Date.now() - index * 86_400_000);
+    days.push({ date: day.toISOString().slice(0, 10), count: 0 });
+  }
+  for (const row of (recent.data ?? []) as Row[]) {
+    const key = String(row.created_at).slice(0, 10);
+    const slot = days.find(entry => entry.date === key);
+    if (slot) slot.count += 1;
+  }
+  return {
+    total: total.count ?? 0,
+    joinedThisMonth: thisMonth.count ?? 0,
+    joinedLastMonth: lastMonth.count ?? 0,
+    withOrders,
+    averageOrders: withOrders ? Math.round((orderTotal / withOrders) * 10) / 10 : 0,
+    signupSeries: days,
+    latest: ((latest.data ?? []) as Row[]).map(row => ({
+      id: String(row.id), name: row.name ?? null, email: String(row.email), phone: row.phone ?? null,
+      createdAt: String(row.created_at), lastLoginAt: row.last_login_at ?? null,
+      orderCount: 0, totalSpent: 0, hasPassword: Boolean(row.password_hash),
+      via: row.password_hash ? 'password' as const : 'google' as const,
+    })),
+  };
+});
+
+route('GET', '/admin/customers', async ctx => {
+  await requireAdmin(ctx, 'leads');
+  const { page, pageSize } = pageParams(ctx.url, 25);
+  const q = (ctx.url.searchParams.get('q') ?? '').replace(/[^\p{L}\p{N}@. -]/gu, '').trim();
+  let query = db().from('customers').select('id, name, email, phone, created_at, last_login_at, password_hash', { count: 'exact' });
+  if (q) query = query.or(`email.ilike.%${q}%,name.ilike.%${q}%,phone.ilike.%${q}%`);
+  const { data, error, count } = await query.order('created_at', { ascending: false }).order('id').range((page - 1) * pageSize, page * pageSize - 1);
+  if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
+  const rows = (data ?? []) as Row[];
+  const ids = rows.map(row => String(row.id));
+  const ordersByCustomer = new Map<string, { count: number; spent: number }>();
+  if (ids.length) {
+    const { data: orders } = await db().from('orders').select('customer_id, total, status').in('customer_id', ids);
+    for (const order of (orders ?? []) as Row[]) {
+      const key = String(order.customer_id);
+      const slot = ordersByCustomer.get(key) ?? { count: 0, spent: 0 };
+      slot.count += 1;
+      if (!['cancelled', 'refunded'].includes(String(order.status))) slot.spent += Number(order.total);
+      ordersByCustomer.set(key, slot);
+    }
+  }
+  return {
+    items: rows.map(row => {
+      const stats = ordersByCustomer.get(String(row.id)) ?? { count: 0, spent: 0 };
+      return {
+        id: String(row.id), name: row.name ?? null, email: String(row.email), phone: row.phone ?? null,
+        createdAt: String(row.created_at), lastLoginAt: row.last_login_at ?? null,
+        orderCount: stats.count, totalSpent: stats.spent, hasPassword: Boolean(row.password_hash),
+        via: row.password_hash ? 'password' : 'google',
+      };
+    }),
+    total: count ?? 0, page, pageSize,
+  };
+});
+
 
 /**
  * Approving is what marks the money as received: it is a bank-statement decision, never the browser's. The database function is idempotent and
- * moves pending_payment â†’ confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
+ * moves pending_payment Ã¢â€ â€™ confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
  * (a fresh attempt simply replaces the reference).
  */
 route('POST', '/admin/payments/:id/verify', async ctx => {
@@ -438,7 +555,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Order not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' â†’ ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' Ã¢â€ â€™ ')}).`);
     console.error('[backend] transition_order', message);
     throw new HttpError(500, 'server_error', 'Something went wrong.');
   }
@@ -447,7 +564,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   return order;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ returns â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ returns Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const RETURN_SELECT = '*, return_items(order_item_id, quantity), orders(*, order_items(*), order_status_history(to_status, created_at, note, actor_type))';
 route('GET', '/admin/returns', async ctx => {
@@ -471,7 +588,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Return not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' â†’ ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' Ã¢â€ â€™ ')}).`);
     if (message.includes('refund_reference_required')) throw new HttpError(422, 'refund_reference_required', 'Enter the refund reference (bank/UPI/provider ID) to confirm the money was actually refunded.', { refundReference: ['Required'] });
     if (message.includes('refund_exceeds_paid')) throw new HttpError(409, 'refund_exceeds_paid', 'This refund would exceed the amount paid for the order.');
     console.error('[backend] process_return', message);
@@ -485,7 +602,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   return dto;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ reviews â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ reviews Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const reviewDto = (r: Row) => ({ id: r.id, productId: r.product_id, productName: r.products?.name ?? 'Removed product', author: r.author, rating: r.rating, title: r.title, body: r.body, status: r.status, createdAt: r.created_at, verifiedPurchase: r.verified_purchase });
 route('GET', '/admin/reviews', async ctx => {
@@ -507,7 +624,7 @@ route('PATCH', '/admin/reviews/:id', async ctx => {
   return reviewDto(data);
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ leads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ leads Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const leadDto = (r: Row) => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, type: r.type, quantity: r.quantity, message: r.message, status: r.status, createdAt: r.created_at });
 route('GET', '/admin/leads/export.csv', async ctx => {
@@ -537,7 +654,7 @@ route('PATCH', '/admin/leads/:id', async ctx => {
   return leadDto(data);
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ content / settings / pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ content / settings / pages Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/admin/content', async ctx => {
   await requireAdmin(ctx, 'content');
@@ -603,7 +720,7 @@ route('DELETE', '/admin/pages/:slug', async ctx => {
   return null;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ image uploads (Supabase Storage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ image uploads (Supabase Storage) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const MAX_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 

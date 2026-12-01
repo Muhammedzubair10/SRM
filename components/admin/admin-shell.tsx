@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { createContext, useContext, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -11,13 +11,14 @@ import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import type { AdminUser } from '@/lib/api/schemas';
 
-/** One place that maps CMS tabs to isolated /admin/* routes – so the area can later be lifted into its own app. */
+/** One place that maps CMS tabs to isolated /admin/* routes â€“ so the area can later be lifted into its own app. */
 export const ADMIN_TABS = {
-  overview: '/admin', products: '/admin/products', collections: '/admin/categories', orders: '/admin/orders',
-  content: '/admin/content', reviews: '/admin/reviews', leads: '/admin/leads', settings: '/admin/settings',
+  overview: '/admin', payments: '/admin/payments', orders: '/admin/orders', customers: '/admin/customers',
+  products: '/admin/products', collections: '/admin/categories', content: '/admin/content',
+  reviews: '/admin/reviews', leads: '/admin/leads', settings: '/admin/settings',
 } as const;
 export type AdminTab = keyof typeof ADMIN_TABS;
-const TITLES: Record<AdminTab, string> = { overview: 'Dashboard', products: 'Products', collections: 'Categories & edits', orders: 'Orders', content: 'Homepage & banners', reviews: 'Reviews', leads: 'Bulk enquiries', settings: 'Store & SEO' };
+const TITLES: Record<AdminTab, string> = { overview: 'Home', payments: 'Payments', orders: 'Orders', customers: 'Customers', products: 'Products', collections: 'Categories', content: 'Banners & text', reviews: 'Reviews', leads: 'Enquiries', settings: 'Settings' };
 
 const AdminContext = createContext<{ admin: AdminUser; go: (tab: string) => void } | null>(null);
 export function useAdmin() {
@@ -64,7 +65,7 @@ export function AdminShell({ admin, children }: { admin: AdminUser; children: Re
             <div className="admin-topbar-right"><span className="admin-live-dot" /> <span>Storefront: <strong>Live</strong></span><RouteLink href="/" target="_blank" className="admin-view-store"><ArrowUpRight size={15} /> View store</RouteLink><span className="admin-topbar-avatar" title={admin.email}>{(admin.name || admin.email).charAt(0).toUpperCase()}</span></div>
           </header>
           {children}
-          <footer className="admin-app-footer"><span>SRM / COMMERCE STUDIO</span><span>ADMIN CONSOLE</span><span>© {new Date().getFullYear()}</span></footer>
+          <footer className="admin-app-footer"><span>SRM / COMMERCE STUDIO</span><span>ADMIN CONSOLE</span><span>Â© {new Date().getFullYear()}</span></footer>
         </section>
       </main>
     </ConfirmProvider></AdminContext.Provider>

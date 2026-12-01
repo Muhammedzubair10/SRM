@@ -374,6 +374,48 @@ paths:
       responses:
         '200': { description: Decision recorded }
         '409': { $ref: '#/components/responses/Error' }
+  /auth/signup:
+    post:
+      tags: [Customer auth]
+      operationId: signup
+      summary: Create an account with a name, an e-mail address and a password (scrypt hash); sets the customer session cookie
+      security: [{ csrf: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/SignupRequest' } } } }
+      responses:
+        '200': { description: Account created and signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Account' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      tags: [Customer auth]
+      operationId: login
+      summary: Sign in with an e-mail address and password; the same 401 answers an unknown address and a wrong password
+      security: [{ csrf: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } } }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { $ref: '#/components/schemas/Account' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /admin/customers:
+    get:
+      tags: [Admin]
+      operationId: adminCustomers
+      summary: Accounts with their order count and lifetime spend
+      security: [{ adminSession: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Customers, content: { application/json: { schema: { $ref: '#/components/schemas/AdminCustomerList' } } } }
+  /admin/customers/summary:
+    get:
+      tags: [Admin]
+      operationId: adminCustomerSummary
+      summary: Account totals, this month vs last month, buyers, and the last 14 days of sign-ups
+      security: [{ adminSession: [] }]
+      responses:
+        '200': { description: Summary, content: { application/json: { schema: { $ref: '#/components/schemas/AdminCustomerSummary' } } } }
   /auth/google:
     post:
       tags: [Customer auth]
@@ -1350,6 +1392,58 @@ components:
       properties:
         decision: { type: string, enum: [approve, reject] }
         note: { type: [string, 'null'] }
+    SignupRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, maxLength: 72 }
+    Account:
+      type: object
+      required: [customer, created]
+      properties:
+        customer: { $ref: '#/components/schemas/Customer' }
+        created: { type: boolean, description: 'true when this call created the account' }
+    AdminCustomer:
+      type: object
+      required: [id, email, createdAt, orderCount, totalSpent, hasPassword, via]
+      properties:
+        id: { type: string }
+        name: { type: [string, 'null'] }
+        email: { type: string }
+        phone: { type: [string, 'null'] }
+        createdAt: { type: string }
+        lastLoginAt: { type: [string, 'null'] }
+        orderCount: { type: integer }
+        totalSpent: { type: number }
+        hasPassword: { type: boolean }
+        via: { type: string, enum: [password, google, both] }
+    AdminCustomerList:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminCustomer' } }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    AdminCustomerSummary:
+      type: object
+      required: [total, joinedThisMonth, joinedLastMonth, withOrders, averageOrders, signupSeries, latest]
+      properties:
+        total: { type: integer }
+        joinedThisMonth: { type: integer }
+        joinedLastMonth: { type: integer }
+        withOrders: { type: integer }
+        averageOrders: { type: number }
+        signupSeries: { type: array, items: { type: object, properties: { date: { type: string }, count: { type: integer } } } }
+        latest: { type: array, items: { $ref: '#/components/schemas/AdminCustomer' } }
     GoogleSignInRequest:
       type: object
       required: [credential]

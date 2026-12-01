@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { googleSignInSchema, otpCodeSchema, otpRequestSchema, otpVerifySchema } from '@/lib/api/schemas';
 
@@ -53,7 +53,7 @@ describe('login page wiring (source guards)', () => {
   });
 
   it('reports the API error as written so the shopper can act on it', () => {
-    expect(page).toContain('setAuthError(errorMessage(error))');
+    expect(page).toContain('setError(errorMessage(failure))');
   });
 
   it('confirms the session with the server before bouncing an already-signed-in visitor to the account area', () => {
