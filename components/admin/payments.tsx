@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import { Pagination } from '@/components/admin/pagination';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
 import { money } from '@/lib/format';
+import { UpiSettings } from '@/components/admin/upi-settings';
 
 const FILTERS = [
   { id: 'pending_verification', label: 'To verify' },
@@ -77,6 +78,8 @@ export function AdminPayments() {
             <small>{summary?.failedLast30Days ? 'Customers were asked to pay again' : 'No failed claims'}</small>
           </div>
         </div>
+
+        <UpiSettings />
 
         <section className="admin-card pay-card">
           <div className="pay-toolbar">
