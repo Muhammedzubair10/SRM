@@ -155,7 +155,7 @@ describe('Zod validation schemas for contact settings', () => {
       returnPolicy: '7-day easy returns',
       seoTitle: 'SRM | Elevated Everyday Menswear',
       seoDescription: 'Thoughtfully crafted menswear.',
-      upiEnabled: false, upiVpa: '', upiPayeeName: '',
+      upiEnabled: false, upiVpa: '', upiPayeeName: '', upiQrUrl: '',
       contactEmail: 'support@srm.store',
       contactPhone: '+91 9344301218',
       whatsappNumber: '919344301218',
@@ -331,7 +331,7 @@ describe('End-to-end controlled test sequence (18-step verification scenario)', 
     // Step 18: Restore the approved official contact values through the Admin UI
     const restoredSettings = storeSettingsSchema.parse({
       ...refreshedSettings,
-      upiEnabled: false, upiVpa: '', upiPayeeName: '',
+      upiEnabled: false, upiVpa: '', upiPayeeName: '', upiQrUrl: '',
       contactEmail: 'support@srm.store',
       contactPhone: '+91 9344301218',
       whatsappNumber: '919344301218',

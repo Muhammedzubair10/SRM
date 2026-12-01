@@ -2,6 +2,7 @@
 import { Instrument_Serif, Outfit } from 'next/font/google';
 import './globals.css';
 import './srm-skin.css';
+import './admin-skin.css';
 import { AppProviders } from '@/components/providers/app-providers';
 import { getServerEnv } from '@/lib/env';
 import { BRAND_NAME } from '@/lib/site';

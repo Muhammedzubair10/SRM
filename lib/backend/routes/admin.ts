@@ -669,7 +669,7 @@ route('PUT', '/admin/content/settings', async ctx => {
     shipping_fee: s.shippingFee, low_stock_threshold: s.lowStockThreshold, return_policy: s.returnPolicy, seo_title: s.seoTitle, seo_description: s.seoDescription,
     contact_email: s.contactEmail, contact_phone: s.contactPhone, instagram_url: s.instagramUrl ?? null, whatsapp_number: s.whatsappNumber ?? null,
     product_offer_code: s.productOfferCode ?? null, product_offer_text: s.productOfferText ?? null,
-    upi_enabled: s.upiEnabled, upi_vpa: s.upiVpa.trim(), upi_payee_name: s.upiPayeeName.trim(), updated_at: new Date().toISOString(),
+    upi_enabled: s.upiEnabled, upi_vpa: s.upiVpa.trim(), upi_payee_name: s.upiPayeeName.trim(), upi_qr_url: s.upiQrUrl.trim(), updated_at: new Date().toISOString(),
   }).eq('id', 1).select('*').single(), 'settings') as Row;
   return toSettings(row);
 });

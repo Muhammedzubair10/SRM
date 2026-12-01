@@ -72,7 +72,7 @@ describe('frontend repositories â‡„ OpenAPI', () => {
       contact: { name: 'Asha', phone: '9876543210', email: 'a@b.co' }, shippingAddress: { line1: '1 St', city: 'C', state: 'S', pincode: '560001' }, paymentMethod: 'cod' as const, acceptedTerms: true as const,
     };
     const product = { name: 'n', slug: 's', categoryId: 'c', price: 1, compareAt: 0, color: 'c', colorHex: '#000000', images: ['/a'], fit: 'f', material: 'm', description: 'd', bestSeller: false, newArrival: false, luxe: false, status: 'active' as const, stockMessage: 'Limited drop', variants: [{ size: 'M', stock: 1 }] };
-    const settings = { brandName: 'b', brandLine: '', promoText: '', announcementEnabled: true, freeShippingThreshold: 1, shippingFee: 79, lowStockThreshold: 5, returnPolicy: '', seoTitle: '', seoDescription: '', contactEmail: 'a@b.co', contactPhone: '1', upiEnabled: false, upiVpa: '', upiPayeeName: '' };
+    const settings = { brandName: 'b', brandLine: '', promoText: '', announcementEnabled: true, freeShippingThreshold: 1, shippingFee: 79, lowStockThreshold: 5, returnPolicy: '', seoTitle: '', seoDescription: '', contactEmail: 'a@b.co', contactPhone: '1', upiEnabled: false, upiVpa: '', upiPayeeName: '', upiQrUrl: '' };
     await Promise.all([
       api.catalog.listProducts({ q: 'x' }), api.catalog.getProduct('slug'), api.catalog.related('slug'), api.catalog.listCategories(), api.catalog.listCollections(), api.catalog.availability(['v1']), api.catalog.serviceability('560001'),
       api.cart.get(), api.cart.addItem('v1', 1), api.cart.updateItem('l1', 2), api.cart.removeItem('l1'), api.cart.applyCoupon('X'), api.cart.removeCoupon(),
