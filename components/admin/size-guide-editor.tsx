@@ -97,7 +97,7 @@ export function SizeGuideEditor({ guide, savedExists, removed, category, onEdit,
       </div>
       <small>Up to {SIZE_GUIDE_LIMITS.columns} columns and {SIZE_GUIDE_LIMITS.rows} rows. Ranges such as 38–40 are fine.</small>
       {problems.length > 0 && <ul className="admin-size-guide-problems" role="status">{problems.map(problem => <li key={problem}>{problem}</li>)}</ul>}
-      {preview && problems.length === 0 && <div className="admin-size-guide-preview" aria-label="Customer preview"><span className="eyebrow">CUSTOMER PREVIEW</span><div className="size-guide-table-wrap"><SizeGuideTable guide={guide} /></div></div>}
+      {preview && problems.length === 0 && <div className="admin-size-guide-preview" aria-label="Customer preview"><span className="eyebrow">Customer preview</span><div className="size-guide-table-wrap"><SizeGuideTable guide={guide} /></div></div>}
     </>}
   </fieldset>;
 }

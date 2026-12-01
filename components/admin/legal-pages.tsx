@@ -47,7 +47,7 @@ export function LegalPagesEditor() {
   };
 
   return <section className="admin-card admin-settings-card legal-page-editor">
-    <div className="admin-card-heading"><div><span className="eyebrow">LEGAL & POLICY PAGES</span><h2>Terms, privacy and more</h2><p>Published pages appear at /policies/&lt;name&gt; and in the footer. Terms and privacy are linked from checkout.</p></div></div>
+    <div className="admin-card-heading"><div><span className="eyebrow">Legal & policy pages</span><h2>Terms, privacy and more</h2><p>Published pages appear at /policies/&lt;name&gt; and in the footer. Terms and privacy are linked from checkout.</p></div></div>
     <div className="admin-feature-flags"><legend>Edit</legend>{[...new Set([...SUGGESTED, ...pages.map(page => page.slug)])].map(name => <button type="button" className="admin-secondary-btn" key={name} onClick={() => edit(name)}>{name}{pages.find(page => page.slug === name)?.published ? '' : ' (not published)'}</button>)}</div>
     <form className="admin-edit-form" onSubmit={submit}>
       <div className="admin-form-two"><label>URL name<input value={slug} onChange={e => setSlug(slugify(e.target.value))} placeholder="terms" maxLength={60} /></label><label>Title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={160} placeholder="Terms & Conditions" /></label></div>

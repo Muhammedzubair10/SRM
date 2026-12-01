@@ -147,7 +147,7 @@ describe('Zod validation schemas for contact settings', () => {
     const validBase: StoreSettings = {
       brandName: 'SRM',
       brandLine: 'Elevated everyday menswear',
-      promoText: 'Complimentary shipping over â‚¹1,499',
+      promoText: 'Complimentary shipping over ₹1,499',
       announcementEnabled: true,
       freeShippingThreshold: 1499,
       shippingFee: 79,

@@ -11,7 +11,7 @@ export const ordersRepository = (call: Caller) => ({
   /** Reads an order using the lookup token returned by `create` (guest checkout) or the customer session. */
   get: (orderId: string, lookupToken?: string) =>
     call(`/orders/${encodeURIComponent(orderId)}`, orderSchema, { query: { token: lookupToken }, revalidate: false }),
-  /** Completes SDK-based payments. The server verifies the signature with the provider â€“ never trust the browser. */
+  /** Completes SDK-based payments. The server verifies the signature with the provider – never trust the browser. */
   verifyPayment: (paymentId: string, payload: Record<string, unknown>) =>
     call(`/payments/${encodeURIComponent(paymentId)}/verify`, paymentSchema, { method: 'POST', body: { payload } }),
   /** Customer/guest cancellation (before shipping). `lookupToken` authorises guests. */

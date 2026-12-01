@@ -29,7 +29,7 @@ export function AdminCustomers() {
       <div className="admin-tab-content">
         <div className="admin-page-heading">
           <div>
-            <span className="eyebrow">PEOPLE</span>
+            <span className="eyebrow">People</span>
             <h1>Customers</h1>
             <p>Everyone who created an account. These are the people you can email about new pieces.</p>
           </div>
@@ -63,7 +63,7 @@ export function AdminCustomers() {
         <section className="admin-card cust-chart-card">
           <div className="admin-card-heading">
             <div>
-              <span className="eyebrow">LAST 14 DAYS</span>
+              <span className="eyebrow">Last 14 days</span>
               <h2>New accounts each day</h2>
             </div>
             <span className="cust-chart-badge"><UserPlus size={14} /> {data?.joinedThisMonth ?? 0} this month</span>

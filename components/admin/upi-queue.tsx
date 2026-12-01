@@ -38,7 +38,7 @@ export function UpiQueue() {
     <section className="admin-card upi-queue" aria-labelledby="upi-queue-title">
       <div className="admin-card-heading">
         <div>
-          <span className="eyebrow">MONEY / BANK CHECK</span>
+          <span className="eyebrow">Money / bank check</span>
           <h2 id="upi-queue-title">Payments to verify <span className="admin-count-chip">{query.data?.total ?? items.length}</span></h2>
           <p>These customers say they paid by UPI. Match the reference and amount against your bank statement before approving.</p>
         </div>

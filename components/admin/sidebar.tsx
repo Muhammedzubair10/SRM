@@ -9,18 +9,18 @@ import { BrandMark } from '@/components/ui/brand-mark';
  */
 const GROUPS = [
   {
-    title: 'START HERE',
+    title: 'Start here',
     items: [{ id: 'overview', label: 'Home', icon: 'home', hint: 'What happened today' }],
   },
   {
-    title: 'MONEY & ORDERS',
+    title: 'Money & orders',
     items: [
       { id: 'payments', label: 'Payments', icon: 'payments', hint: 'Check money you received' },
       { id: 'orders', label: 'Orders', icon: 'orders', hint: 'What people bought' },
     ],
   },
   {
-    title: 'PEOPLE',
+    title: 'People',
     items: [
       { id: 'customers', label: 'Customers', icon: 'customers', hint: 'Accounts and buyers' },
       { id: 'leads', label: 'Enquiries', icon: 'leads', hint: 'Bulk and custom requests' },
@@ -28,14 +28,14 @@ const GROUPS = [
     ],
   },
   {
-    title: 'THINGS YOU SELL',
+    title: 'Things you sell',
     items: [
       { id: 'products', label: 'Products', icon: 'products', hint: 'T-shirts and sizes' },
       { id: 'collections', label: 'Categories', icon: 'collections', hint: 'How the shop is sorted' },
     ],
   },
   {
-    title: 'YOUR STORE',
+    title: 'Your store',
     items: [
       { id: 'content', label: 'Banners & text', icon: 'content', hint: 'Pictures and words on the site' },
       { id: 'settings', label: 'Settings', icon: 'settings', hint: 'Name, UPI, contact' },

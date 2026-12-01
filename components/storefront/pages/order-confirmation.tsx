@@ -36,7 +36,7 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
   if (!orderId || (query.isError && isApiError(query.error) && query.error.status === 404)) {
     return <><main className="order-confirmation"><div className="confirmation-mark"><X size={35} /></div><span className="eyebrow">ORDER NOT FOUND</span><h1>We couldn't find<br /><em>that order.</em></h1><p>The link may be incomplete or has expired. If you just placed an order, contact us at {settings.contactEmail} with your order number.</p><div className="confirmation-actions"><RouteLink href="/" className="button button-dark" onClick={onTransition}>BACK HOME <ArrowRight size={16} /></RouteLink></div></main><Footer /></>;
   }
-  if (query.isLoading) return <><main className="order-confirmation"><div className="loading-state" role="status"><Clock3 size={28} />Loading your orderâ€¦</div></main><Footer /></>;
+  if (query.isLoading) return <><main className="order-confirmation"><div className="loading-state" role="status"><Clock3 size={28} />Loading your order…</div></main><Footer /></>;
   if (query.isError || !order) {
     return <><main className="order-confirmation"><div className="error-state" role="alert"><p>{errorMessage(query.error)}</p><button className="button button-dark" onClick={() => query.refetch()}>TRY AGAIN</button></div></main><Footer /></>;
   }
@@ -59,7 +59,7 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
         : awaiting
           ? `Thanks, ${firstName}. We haven't received confirmation from your payment provider yet. This page updates automatically.`
           : `This order is ${order.status.replace(/_/g, ' ')}.`}</p>
-    <div className="confirmation-receipt"><div><span>ORDER NUMBER</span><strong>{order.number}</strong></div><div><span>ORDER TOTAL</span><strong>{money(order.totals.total)}</strong></div><div><span>PAYMENT</span><strong>{METHOD_LABEL[order.paymentMethod]} Â· {PAYMENT_LABEL[order.paymentStatus]}</strong></div></div>
+    <div className="confirmation-receipt"><div><span>ORDER NUMBER</span><strong>{order.number}</strong></div><div><span>ORDER TOTAL</span><strong>{money(order.totals.total)}</strong></div><div><span>PAYMENT</span><strong>{METHOD_LABEL[order.paymentMethod]} · {PAYMENT_LABEL[order.paymentStatus]}</strong></div></div>
     <div className="confirmation-next"><PackageCheck size={20} /><div><strong>{placed ? "You're all set." : 'Need a hand?'}</strong><span>We'll email you automatically each time your order status changes.</span></div></div>
 
     {manualUpi && (awaiting || verifying) && <UpiPayment orderId={order.id} token={token} onSubmitted={() => void query.refetch()} />}

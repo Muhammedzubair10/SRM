@@ -6,37 +6,37 @@
 app/
   layout.tsx                 root: next/font, validated env, providers, indexing policy
   (storefront)/              public shop; layout fetches CMS data once, renders header/footer/splash shell
-    page.tsx Â· collections/[slug] Â· products/[slug] Â· bag Â· wishlist Â· search Â· login Â· account
-    checkout Â· order-confirmation Â· policies/returns Â· policies/[slug] (CMS legal pages) Â· size-guide
+    page.tsx · collections/[slug] · products/[slug] · bag · wishlist · search · login · account
+    checkout · order-confirmation · policies/returns · policies/[slug] (CMS legal pages) · size-guide
     [...rest] + not-found.tsx  real HTTP 404 inside the branded shell
   admin/                     ISOLATED admin area (own layout, never indexed)
     login/                   public sign-in
     (console)/               server-guarded: layout asks the backend to validate the session
   api/v1/[...path]/route.ts  same-origin proxy to the backend (+ uploads/, openapi.json)
-  api/health Â· api/revalidate
-  sitemap.ts Â· robots.ts     generated from live API data / environment
-components/ ui Â· storefront (+ pages/) Â· admin Â· providers
+  api/health · api/revalidate
+  sitemap.ts · robots.ts     generated from live API data / environment
+components/ ui · storefront (+ pages/) · admin · providers
 lib/
   env.ts                     validated server config (fails fast on unsafe combos)
-  api/                       schemas.ts (Zod contract) Â· http.ts (caller) Â· *-transport.ts Â· repositories/ Â· client.ts Â· server.ts
-  hooks/ Â· catalog.ts Â· payments.ts Â· site.ts Â· security-headers.ts Â· admin-gate.ts
+  api/                       schemas.ts (Zod contract) · http.ts (caller) · *-transport.ts · repositories/ · client.ts · server.ts
+  hooks/ · catalog.ts · payments.ts · site.ts · security-headers.ts · admin-gate.ts
 lib/backend/                 Supabase-backed implementation of the contract
 openapi/openapi.yaml         the contract for the backend team
 middleware.ts                /admin edge gate (cookie present?) + noindex/no-store
-tests/unit Â· tests/e2e
+tests/unit · tests/e2e
 ```
 
 ## Data flow
 
 * **Server Components** (`lib/api/server.ts`) call the backend directly using `API_BASE_URL`. Catalogue/content
-  reads are cached by Next's data cache (`revalidate` 60â€“3600 s) with tags (`products`, `product:<slug>`,
+  reads are cached by Next's data cache (`revalidate` 60–3600 s) with tags (`products`, `product:<slug>`,
   `reviews:<slug>`, `content`, `page:<slug>`). The backend purges them via `POST /api/revalidate`.
 * **Client Components** (`lib/api/client.ts`) call `/api/v1/*`. The proxy validates the path, enforces
   same-origin for writes, limits body size, forwards only an allow-list of headers, passes `Set-Cookie` through,
   maps upstream failures to safe JSON errors and always responds `no-store`.
 * Every response is parsed with the Zod schema for that endpoint (`lib/api/schemas.ts`); a contract mismatch is an
   error, not silently-wrong UI.
-* GETs retry (2Ã—, linear backoff) on network/5xx; writes are **never** retried automatically.
+* GETs retry (2×, linear backoff) on network/5xx; writes are **never** retried automatically.
 * Storefront layouts use `connection()` so `next build` never needs the backend; data caching still applies per fetch.
 
 ## What is server-authoritative (and therefore removed from the browser)

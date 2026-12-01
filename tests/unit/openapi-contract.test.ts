@@ -51,7 +51,7 @@ describe('OpenAPI document', () => {
   });
 });
 
-describe('implemented backend â‡„ OpenAPI', () => {
+describe('implemented backend ⇄ OpenAPI', () => {
   it('implements exactly the documented operations (no undocumented or missing routes)', () => {
     const implemented = new Set(backendRoutes().map(route => `${route.method} ${toTemplate(route.path)}`));
     const documented = new Set(operations.map(item => `${item.method.toUpperCase()} ${item.route}`));
@@ -60,7 +60,7 @@ describe('implemented backend â‡„ OpenAPI', () => {
   });
 });
 
-describe('frontend repositories â‡„ OpenAPI', () => {
+describe('frontend repositories ⇄ OpenAPI', () => {
   it('only calls endpoints that are documented in the contract', async () => {
     const seen: TransportRequest[] = [];
     const api = createApi(createCaller(async request => {

@@ -23,7 +23,7 @@ const instrument = Instrument_Serif({
   display: 'swap',
 });
 
-// Fails fast on unsafe configuration (placeholder domain, missing Supabase keysâ€¦).
+// Fails fast on unsafe configuration (placeholder domain, missing Supabase keys…).
 const env = getServerEnv();
 
 export const metadata: Metadata = {

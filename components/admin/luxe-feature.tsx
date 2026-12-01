@@ -57,7 +57,7 @@ export function LuxeFeatureEditor({ fallbackImage }: { fallbackImage: string }) 
 
   return <section className="admin-card hb-editor lf-editor" aria-label="Private Edit homepage section">
     <div className="hb-editor-head">
-      <div><span className="eyebrow">HOME / LUXE FEATURE BAND</span><h3>The Private Edit section</h3>
+      <div><span className="eyebrow">Homepage feature</span><h3>The Private Edit section</h3>
         <p className="hb-hint">The full-width “SRM LUXE” band below the best-seller rail. Edit its picture, optional description and button, check the preview, then save.</p></div>
       <label className="admin-toggle"><input type="checkbox" checked={draft.enabled} onChange={event => set({ enabled: event.target.checked })} aria-label="Show this section on the homepage" /><span /></label>
     </div>

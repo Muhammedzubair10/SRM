@@ -9,12 +9,12 @@ atomic order placement, order lifecycle + tracking, leads, reviews moderation, s
 ## Needs your accounts / decisions (nothing is faked in the meantime)
 | Item | Status without it | Steps |
 | --- | --- | --- |
-| Supabase keys + schema applied | App cannot start | docs/SETUP.md Â§1 |
-| Resend (domain, API key, webhook) | Orders/leads save; emails logged `skipped_unconfigured` | docs/SETUP.md Â§3 |
-| Razorpay keys + webhook | Only Cash on delivery offered | docs/SETUP.md Â§3 |
-| Resend sender (sign-in codes) | No customer sign-in, so nobody can check out (checkout, wishlist, reviews and account all need sign-in) | docs/SETUP.md Â§3 |
-| Legal pages, seller/GSTIN details | Terms/privacy links hidden until published | Admin â†’ Store & SEO |
-| Real catalogue and approved size charts | Empty store; size-guide table is the prototype's illustrative one | Admin â†’ Products |
+| Supabase keys + schema applied | App cannot start | docs/SETUP.md §1 |
+| Resend (domain, API key, webhook) | Orders/leads save; emails logged `skipped_unconfigured` | docs/SETUP.md §3 |
+| Razorpay keys + webhook | Only Cash on delivery offered | docs/SETUP.md §3 |
+| Resend sender (sign-in codes) | No customer sign-in, so nobody can check out (checkout, wishlist, reviews and account all need sign-in) | docs/SETUP.md §3 |
+| Legal pages, seller/GSTIN details | Terms/privacy links hidden until published | Admin → Store & SEO |
+| Real catalogue and approved size charts | Empty store; size-guide table is the prototype's illustrative one | Admin → Products |
 | Courier integration (AWB, live tracking) | Admin enters carrier + tracking number by hand | later |
 | Refunds | Admin can mark an order `refunded` (records only); money is returned in the Razorpay dashboard | later |
 

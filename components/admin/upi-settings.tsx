@@ -72,7 +72,7 @@ export function UpiSettings() {
     <section className="admin-card ucard" aria-labelledby="upi-settings-title">
       <div className="ucard-head">
         <div>
-          <span className="eyebrow">YOUR UPI</span>
+          <span className="eyebrow">Your UPI</span>
           <h2 id="upi-settings-title">Where customers pay you</h2>
           <p>Turn UPI on, add your UPI ID, and upload your own QR if your bank gave you one.</p>
         </div>

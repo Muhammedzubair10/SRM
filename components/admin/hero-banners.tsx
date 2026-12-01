@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -140,7 +140,7 @@ function BannerEditor({ initial, onClose, onSaved }: { initial: Draft; onClose: 
 
   return <section className="admin-card hb-editor" ref={top} aria-label={isNew ? 'New banner' : 'Edit banner'}>
     <div className="hb-editor-head">
-      <div><span className="eyebrow">{isNew ? 'NEW BANNER' : 'EDIT BANNER'}</span><h3>{isNew ? 'Add a hero banner' : headline(initial.title)}</h3></div>
+      <div><span className="eyebrow">{isNew ? 'New banner' : 'Edit banner'}</span><h3>{isNew ? 'Add a hero banner' : headline(initial.title)}</h3></div>
       <button type="button" className="admin-secondary-btn" onClick={onClose} disabled={saving}><X size={14} /> Close</button>
     </div>
 
@@ -229,7 +229,7 @@ export function HeroBanners({ slides }: { slides: HeroSlide[] }) {
 
   return <>
     <div className="admin-content-section-head hb-head">
-      <div><span className="eyebrow">HOME / CAMPAIGN CAROUSEL</span><h2>Hero slides <span>{live} live</span></h2>
+      <div><span className="eyebrow">Homepage banners</span><h2>Hero slides <span>{live} live</span></h2>
         <p>Slides move gently every 5.4 seconds. Each banner has its own desktop and mobile media (image or video), and there is no limit on how many you add.</p></div>
       <button type="button" className="admin-primary-btn hb-add" onClick={() => setEditing(blankDraft())} disabled={busy !== ''}><Plus size={15} /> Add New Banner</button>
     </div>

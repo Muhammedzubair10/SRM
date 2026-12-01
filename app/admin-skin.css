@@ -1,109 +1,435 @@
 /* ─────────────────────────────────────────────────────────────────────────────
-   Admin readability pass + the redesigned Payments page.
+   SRM admin — unslopped.
 
-   The complaint was literal: the admin type was small and tight. So the scale
-   goes up, the line height opens, uppercase labels get real tracking and room,
-   headings switch from the serif display face to the UI face (a serif at 20px
-   in a table header reads as cramped), and every card gets more air.
+   Direction
+     Product     The console of a small menswear shop: money that came in, what sold,
+                 and the catalogue behind it.
+     Character   plain, unhurried, accountable — a shop's ledger, not a startup dashboard.
+     World       A ledger book and a stockroom: warm paper, ruled lines, ink figures,
+                 one terracotta stamp borrowed from the storefront.
+     Moments     The money figure set large in tabular figures; the revenue line as a
+                 single stroke on a ruled grid; the UPI QR presented as a real card.
+     Signature   A hairline rule under every section label, and every amount set in
+                 monospace and right-aligned. Used only there.
+
+   Loaded after globals.css and srm-skin.css. Every value is on the 4px scale, the
+   palette is one warm ramp, and there is exactly one accent.
    ───────────────────────────────────────────────────────────────────────────── */
 
 .admin-app {
-  --admin-fs-body: 15px;
-  --admin-fs-nav: 15px;
-  --admin-fs-input: 15px;
-  --admin-fs-label: 13.5px;
-  --admin-fs-meta: 13px;
-  --admin-fs-micro: 12.5px;
-  --admin-muted: #5a5348;
+  /* One warm ramp. Surfaces never read as a colour on their own. */
+  --a-paper: #f7f4ee;
+  --a-card: #fdfbf7;
+  --a-raised: #efe9df;
+  --a-ink: #1f1b16;
+  --a-ink-2: #5e554a;
+  --a-ink-3: #7b7266;
+  --a-line: rgba(31, 27, 22, .10);
+  --a-line-soft: rgba(31, 27, 22, .06);
+  --a-accent: #a63f22;
+  --a-accent-soft: #f4ded4;
+  --a-positive: #2f6b3f;
+  --a-negative: #a33a2b;
+
+  --a-radius-card: 14px;
+  --a-radius-control: 8px;
+  --a-radius-chip: 6px;
+
+  --a-ease: cubic-bezier(.22, 1, .36, 1);
+  --a-fast: 140ms;
+  --a-mid: 180ms;
+
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Type scale, mirrored from the tokens. */
+  --admin-fs-body: 14px;
+  --admin-fs-nav: 14px;
+  --admin-fs-input: 14px;
+  --admin-fs-label: 12.5px;
+  --admin-fs-meta: 12.5px;
+  --admin-fs-micro: 12px;
+  --admin-muted: var(--a-ink-3);
+
+  font-family: var(--font-body);
   font-size: var(--admin-fs-body);
-  line-height: 1.65;
-  letter-spacing: .004em;
+  line-height: 20px;
+  letter-spacing: 0;
+  color: var(--a-ink);
+  background: var(--a-paper);
 }
 
-/* Headings: the UI face, not the editorial serif. The serif belongs to the shop, not the console. */
+/* ── Shell ───────────────────────────────────────────────────────────────── */
+
+.admin-app .admin-sidebar {
+  background: var(--a-card);
+  border-right: 1px solid var(--a-line);
+  padding: 20px 16px;
+}
+
+.admin-app .admin-sidebar-brand { padding: 0 4px 20px; }
+.admin-app .admin-sidebar-store {
+  margin: 0 0 8px;
+  padding: 12px;
+  border: 1px solid var(--a-line-soft);
+  border-radius: var(--a-radius-control);
+  background: var(--a-paper);
+}
+.admin-app .admin-sidebar-store strong { font-weight: 500; }
+.admin-app .admin-sidebar-store span { color: var(--a-ink-3); }
+
+.admin-app .admin-sidebar nav { display: grid; gap: 2px; }
+
+/* A section label sits closer to its own items (8) than to the section above (24). */
+.admin-app .admin-nav-label {
+  display: block;
+  margin: 24px 0 8px;
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--a-ink-3);
+}
+
+.admin-app .admin-sidebar nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: var(--a-radius-control);
+  color: var(--a-ink-2);
+  font-size: var(--admin-fs-nav);
+  font-weight: 400;
+  letter-spacing: 0;
+  transition: background var(--a-fast) var(--a-ease), color var(--a-fast) var(--a-ease);
+}
+
+.admin-app .admin-sidebar nav button svg { width: 16px; height: 16px; flex: none; color: var(--a-ink-3); }
+
+.admin-app .admin-sidebar nav button:hover { background: var(--a-raised); color: var(--a-ink); }
+
+.admin-app .admin-sidebar nav button.active {
+  background: var(--a-raised);
+  color: var(--a-ink);
+  font-weight: 500;
+  box-shadow: inset 2px 0 0 var(--a-accent);
+}
+
+.admin-app .admin-sidebar nav button.active svg { color: var(--a-accent); }
+
+.admin-app .admin-sidebar-bottom { border-top: 1px solid var(--a-line-soft); padding-top: 12px; }
+
+.admin-app .admin-topbar {
+  height: 60px;
+  border-bottom: 1px solid var(--a-line);
+  background: var(--a-paper);
+}
+
+.admin-app .admin-topbar-breadcrumb { font-size: 13px; color: var(--a-ink-3); }
+.admin-app .admin-topbar-breadcrumb strong { font-weight: 500; color: var(--a-ink); }
+
+.admin-app .admin-main { background: var(--a-paper); }
+.admin-app .admin-tab-content { max-width: 1360px; padding: 28px 32px 48px; gap: 24px; }
+
+.admin-app .admin-app-footer { border-top: 1px solid var(--a-line-soft); color: var(--a-ink-3); font-size: 12px; }
+
+/* ── Type ────────────────────────────────────────────────────────────────── */
+
 .admin-app h1,
 .admin-app h2,
 .admin-app h3,
 .admin-app .admin-page-heading h1,
-.admin-app .admin-card-heading h2,
-.admin-app .admin-content-section-head h2 {
+.admin-app .admin-card-heading h2 {
   font-family: var(--font-body);
-  font-weight: 600;
-  letter-spacing: -.012em;
-  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  color: var(--a-ink);
 }
 
-.admin-app .admin-page-heading h1 { font-size: 34px; margin: 6px 0 8px; }
-.admin-app .admin-card-heading h2 { font-size: 20px; margin: 4px 0 6px; }
-.admin-app .admin-page-heading p { max-width: 70ch; line-height: 1.7; }
+.admin-app .admin-page-heading h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.015em; }
+.admin-app .admin-card-heading h2 { font-size: 17px; margin: 0 0 4px; }
+.admin-app .admin-page-heading p { font-size: 14px; line-height: 21px; color: var(--a-ink-2); max-width: 64ch; }
 
-/* Uppercase labels: more tracking, more room beneath. */
-.admin-app .eyebrow,
-.admin-app .admin-nav-label {
-  letter-spacing: .16em;
-  font-size: 11px;
-  font-weight: 700;
+/* The signature: every section label is a ruled heading. */
+.admin-app .eyebrow {
+  display: block;
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--a-line);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--a-ink-3);
 }
 
-.admin-app .eyebrow { margin-bottom: 8px; }
-.admin-app .admin-nav-label { margin: 22px 0 8px; }
+.admin-app .admin-page-heading .eyebrow { max-width: 100%; }
 
-/* Cards breathe. */
-.admin-app .admin-card { padding: 24px; border-radius: 16px; }
-.admin-app .admin-card-heading { margin-bottom: 18px; }
-.admin-app .admin-tab-content { display: grid; gap: 20px; }
-.admin-app .admin-table th { letter-spacing: .09em; padding: 12px 14px; }
-.admin-app .admin-table td { padding: 14px; }
-.admin-app .admin-table td small,
-.admin-app .admin-table td em { display: block; margin-top: 2px; line-height: 1.5; }
+/* Figures: monospace, tabular, right where they belong. */
+.admin-app .admin-metric-card strong,
+.admin-app .pay-stat strong,
+.admin-app .pay-item-amount,
+.admin-app .home-tile strong,
+.admin-app .home-money,
+.admin-app .revenue-total strong,
+.admin-app .admin-count-chip {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
 
-/* Sidebar: bigger words, clear rhythm. */
-.admin-app .admin-sidebar nav button { padding: 11px 14px; border-radius: 10px; letter-spacing: .01em; }
-.admin-app .admin-sidebar nav button svg { flex: none; }
-.admin-app .admin-sidebar nav button span { letter-spacing: .01em; }
+/* ── Surfaces ────────────────────────────────────────────────────────────── */
 
-/* Buttons: comfortable height and readable size. */
+.admin-app .admin-card {
+  background: var(--a-card);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-card);
+  padding: 24px;
+  box-shadow: none;
+}
+
+.admin-app .admin-card-heading { margin-bottom: 20px; }
+
+.admin-app .admin-metric-grid { gap: 16px; }
+
+.admin-app .admin-metric-card {
+  background: var(--a-card);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-card);
+  padding: 20px;
+  box-shadow: none;
+}
+
+.admin-app .admin-metric-card > span {
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--a-ink-3);
+}
+
+.admin-app .admin-metric-card strong { font-size: 30px; font-weight: 500; line-height: 32px; }
+.admin-app .admin-metric-card small,
+.admin-app .admin-metric-card em { font-size: 12.5px; font-style: normal; color: var(--a-ink-3); }
+
+/* Counts are quiet text, not glowing pills. */
+.admin-app .admin-count-chip {
+  display: inline;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--a-ink-3);
+}
+
+/* Status is a dot and a word. */
+.admin-app .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--a-ink-2);
+}
+
+.admin-app .status-pill::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--a-ink-3);
+  flex: none;
+}
+
+.admin-app .status-confirmed::before,
+.admin-app .status-delivered::before,
+.admin-app .status-active::before { background: var(--a-positive); }
+.admin-app .status-cancelled::before,
+.admin-app .status-failed::before,
+.admin-app .status-rejected::before { background: var(--a-negative); }
+.admin-app .status-pending_payment::before,
+.admin-app .status-pending_verification::before,
+.admin-app .status-pending::before { background: var(--a-accent); }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+
 .admin-app .admin-primary-btn,
 .admin-app .admin-secondary-btn,
 .admin-app .admin-quiet-btn,
-.admin-app .admin-danger-quiet {
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  letter-spacing: .02em;
+.admin-app .admin-danger-quiet,
+.admin-app .admin-text-button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--a-radius-control);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: background var(--a-fast) var(--a-ease), border-color var(--a-fast) var(--a-ease),
+    color var(--a-fast) var(--a-ease), transform 120ms var(--a-ease);
 }
 
-/* Metric cards: bigger numbers, more space. */
-.admin-app .admin-metric-card { padding: 20px 22px; border-radius: 16px; }
-.admin-app .admin-metric-card strong { font-size: 34px; line-height: 1.1; letter-spacing: -.02em; }
+.admin-app .admin-primary-btn { background: var(--a-ink); color: #fff; border: 1px solid var(--a-ink); }
+.admin-app .admin-primary-btn:hover { background: #3a332b; border-color: #3a332b; }
+.admin-app .admin-primary-btn:active { transform: scale(.98); }
 
-/* ── Payments page ───────────────────────────────────────────────────────── */
+.admin-app .admin-secondary-btn { background: var(--a-card); border: 1px solid var(--a-line); color: var(--a-ink); }
+.admin-app .admin-secondary-btn:hover { background: var(--a-raised); }
 
-.pay { gap: 22px; }
+.admin-app .admin-danger-quiet { border: 1px solid var(--a-line); background: var(--a-card); color: var(--a-negative); }
+.admin-app .admin-danger-quiet:hover { border-color: var(--a-negative); background: #fbeeec; }
 
-.pay-stats {
+.admin-app .admin-quiet-btn { background: none; border: 0; color: var(--a-ink-2); padding: 0 4px; }
+.admin-app .admin-quiet-btn:hover { color: var(--a-ink); }
+
+.admin-app input:not([type='checkbox']):not([type='radio']),
+.admin-app select,
+.admin-app textarea {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-control);
+  background: var(--a-card);
+  font-size: 14px;
+  color: var(--a-ink);
+}
+
+.admin-app input:focus-visible,
+.admin-app select:focus-visible,
+.admin-app textarea:focus-visible,
+.admin-app button:focus-visible,
+.admin-app a:focus-visible {
+  outline: 2px solid var(--a-accent);
+  outline-offset: 2px;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+
+.admin-app .admin-table th {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--a-ink-3);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.admin-app .admin-table td {
+  padding: 12px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--a-line-soft);
+  vertical-align: middle;
+}
+
+.admin-app .admin-table td strong { font-weight: 500; }
+.admin-app .admin-table td small { display: block; margin-top: 2px; font-size: 12px; color: var(--a-ink-3); }
+
+/* ── Icons: one size, one stroke ─────────────────────────────────────────── */
+
+.admin-app svg.lucide { stroke-width: 1.5; }
+.admin-app .admin-sidebar nav svg.lucide,
+.admin-app .admin-primary-btn svg.lucide,
+.admin-app .admin-secondary-btn svg.lucide,
+.admin-app .admin-quiet-btn svg.lucide,
+.admin-app .admin-danger-quiet svg.lucide,
+.admin-app .pay-yes svg.lucide,
+.admin-app .pay-no svg.lucide,
+.admin-app .ucard-chip svg.lucide,
+.admin-app .admin-table svg.lucide { width: 16px; height: 16px; }
+
+/* ── Home ────────────────────────────────────────────────────────────────── */
+
+.home-tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
+
+.home-tile {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'label' 'number' 'hint';
+  align-content: start;
+  gap: 6px;
+  padding: 20px;
+  min-height: 132px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-card);
+  background: var(--a-card);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--a-fast) var(--a-ease), background var(--a-fast) var(--a-ease);
+}
+
+.home-tile:hover { border-color: var(--a-ink-3); }
+.home-tile:active { transform: scale(.995); }
+
+.home-tile > svg { display: none; }
+.home-tile-icon { display: none; }
+.home-tile b { grid-area: label; font-size: 13px; font-weight: 400; color: var(--a-ink-3); }
+.home-tile strong { grid-area: number; font-size: 32px; font-weight: 500; line-height: 36px; }
+.home-tile small { grid-area: hint; font-size: 12.5px; color: var(--a-ink-3); }
+
+.home-tile.needs-you { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.home-tile.needs-you strong { color: var(--a-accent); }
+.home-tile.needs-you b { color: var(--a-accent); }
+
+.home-money { font-size: 28px; font-weight: 500; }
+
+.home-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.home-checklist li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 20px; color: var(--a-ink-2); }
+.home-checklist li.done svg { color: var(--a-positive); flex: none; margin-top: 2px; }
+.home-checklist li.todo::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--a-accent); flex: none; margin-top: 7px; }
+
+.home-links { display: grid; gap: 0; }
+.home-links button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--a-line-soft);
+  background: none;
+  font-size: 13px;
+  color: var(--a-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--a-fast) var(--a-ease);
+}
+.home-links button:first-of-type { border-top: 0; }
+.home-links button:hover { color: var(--a-accent); }
+.home-links button svg.lucide { width: 16px; height: 16px; color: var(--a-ink-3); }
+
+/* ── Payments ────────────────────────────────────────────────────────────── */
+
+.pay { gap: 24px; }
+
+/* Vary the widths: the one that needs a person is the one that matters. */
+.pay-stats { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 16px; }
 
 .pay-stat {
   display: grid;
   gap: 4px;
-  padding: 20px 22px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--white);
+  padding: 20px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-card);
+  background: var(--a-card);
 }
 
-.pay-stat > span { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
-.pay-stat strong { font-family: var(--font-body); font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -.02em; }
-.pay-stat small { font-size: 12.5px; color: var(--muted); }
-.pay-stat.warn { border-color: var(--accent); background: linear-gradient(180deg, #fffdf9, #fdf1ec); }
-.pay-stat.warn strong { color: var(--accent); }
+.pay-stat > span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--a-ink-3); }
+.pay-stat strong { font-size: 30px; font-weight: 500; line-height: 34px; }
+.pay-stat small { font-size: 12.5px; color: var(--a-ink-3); }
+.pay-stat.warn { border-color: var(--a-accent); background: var(--a-accent-soft); }
+.pay-stat.warn strong, .pay-stat.warn > span { color: var(--a-accent); }
 
-/* UPI card */
 .ucard { padding: 0; overflow: hidden; }
 
 .ucard-head {
@@ -111,71 +437,54 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 22px 24px 18px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, #fffdf9, #f7f2e9);
+  padding: 24px;
+  border-bottom: 1px solid var(--a-line);
+  background: var(--a-card);
 }
 
-.ucard-head h2 { font-size: 22px; margin: 4px 0 6px; }
-.ucard-head p { margin: 0; max-width: 62ch; font-size: 13px; line-height: 1.65; color: var(--muted); }
+.ucard-head h2 { font-size: 17px; margin: 0 0 4px; }
+.ucard-head p { margin: 0; max-width: 62ch; font-size: 13px; line-height: 20px; color: var(--a-ink-2); }
 
 .ucard-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex: none;
-  border-radius: 999px;
-  padding: 7px 13px;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: .04em;
+  border-radius: var(--a-radius-chip);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--a-ink-3);
+  border: 1px solid var(--a-line);
+  background: var(--a-paper);
 }
 
-.ucard-chip.on { background: #e6f0e6; color: #2f6b3f; }
-.ucard-chip.off { background: var(--paper-2); color: var(--muted); }
-
-.ucard-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: 28px;
-  padding: 22px 24px;
-}
-
+.ucard-chip.on { color: var(--a-positive); border-color: rgba(47, 107, 63, .3); }
+.ucard-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; padding: 24px; }
 .ucard-fields { display: grid; gap: 16px; align-content: start; }
 
-.upi-toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 0; color: var(--ink); }
+.upi-toggle { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; color: var(--a-ink); }
 
-.ufield { display: grid; gap: 7px; }
-.ufield > span { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
-.ufield input {
-  height: 46px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  font-family: var(--font-body);
-  font-size: 15px;
-  color: var(--ink);
-}
-.ufield input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
-.ufield input[aria-invalid='true'] { border-color: var(--danger); }
-.ufield small { font-size: 12px; line-height: 1.55; color: var(--muted); }
-.ufield small.is-bad { color: var(--danger); }
+.ufield { display: grid; gap: 6px; }
+.ufield > span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; color: var(--a-ink-3); }
+.ufield input { height: 36px; }
+.ufield small { font-size: 12px; line-height: 18px; color: var(--a-ink-3); }
+.ufield small.is-bad { color: var(--a-negative); }
 
 .ucard-qr {
   display: grid;
   gap: 12px;
   align-content: start;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-control);
+  background: var(--a-paper);
 }
 
-.ucard-qr-frame { display: grid; place-items: center; min-height: 200px; border-radius: 12px; background: #fff; }
-.ucard-qr-frame img { width: 100%; max-width: 200px; height: auto; border-radius: 8px; }
-.ucard-qr-empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 20px 10px; }
-.ucard-qr > p { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; }
+.ucard-qr-frame { display: grid; place-items: center; min-height: 180px; }
+.ucard-qr-frame img { width: 100%; max-width: 180px; height: auto; border-radius: 4px; background: #fff; }
+.ucard-qr-empty { font-size: 12px; color: var(--a-ink-3); text-align: center; padding: 16px 8px; }
+.ucard-qr > p { margin: 0; font-size: 12px; line-height: 18px; color: var(--a-ink-3); text-align: center; }
 .ucard-qr-actions { display: flex; justify-content: center; }
 
 .ucard-foot {
@@ -184,11 +493,10 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 16px 24px;
-  border-top: 1px solid var(--line);
-  background: #fbf8f2;
+  border-top: 1px solid var(--a-line);
+  background: var(--a-paper);
 }
 
-/* Queue */
 .pay-queue { padding: 0; overflow: hidden; }
 
 .pay-queue-head {
@@ -198,84 +506,275 @@
   gap: 16px;
   flex-wrap: wrap;
   padding: 20px 24px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--a-line);
 }
 
-.pay-queue-head h2 { font-size: 20px; margin: 2px 0 0; }
+.pay-queue-head h2 { font-size: 17px; margin: 0; }
 
-.pay-tabs { display: flex; gap: 4px; padding: 4px; background: var(--paper-2); border-radius: 999px; }
-.pay-tabs button { border: 0; background: transparent; border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; transition: background 160ms ease-out, color 160ms ease-out; }
-.pay-tabs button.active { background: var(--white); color: var(--ink); box-shadow: 0 2px 10px -6px rgba(25, 20, 16, .5); }
+/* Tabs are a segmented control: 8px radius, not a pill. */
+.pay-tabs { display: flex; gap: 4px; padding: 4px; background: var(--a-raised); border-radius: var(--a-radius-control); }
+.pay-tabs button {
+  border: 0;
+  background: none;
+  border-radius: var(--a-radius-chip);
+  padding: 6px 12px;
+  min-height: 28px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--a-ink-3);
+  cursor: pointer;
+  transition: background var(--a-fast) var(--a-ease), color var(--a-fast) var(--a-ease);
+}
+.pay-tabs button.active { background: var(--a-card); color: var(--a-ink); font-weight: 500; }
+.pay-tabs button:hover { color: var(--a-ink); }
 
 .pay-items { list-style: none; margin: 0; padding: 0; }
-.pay-items > li { border-top: 1px solid var(--line); }
+.pay-items > li { border-top: 1px solid var(--a-line-soft); }
 .pay-items > li:first-child { border-top: 0; }
 
 .pay-item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 20px;
+  gap: 24px;
   align-items: center;
+  min-height: 68px;
   padding: 16px 24px;
 }
 
-.pay-item-main { display: grid; gap: 4px; }
-.pay-item-main strong { font-size: 14.5px; letter-spacing: .02em; }
-.pay-item-main > span { font-size: 12.5px; color: var(--muted); }
-.pay-ref b { letter-spacing: .1em; color: var(--ink); font-weight: 600; }
-.pay-item-amount { font-size: 24px; font-weight: 600; letter-spacing: -.02em; }
-.pay-item-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.pay-item-main { display: grid; gap: 2px; }
+.pay-item-main strong { font-family: var(--font-mono); font-size: 13px; font-weight: 500; letter-spacing: .02em; }
+.pay-item-main > span { font-size: 12.5px; color: var(--a-ink-2); }
+.pay-ref { color: var(--a-ink-3); }
+.pay-ref b { font-family: var(--font-mono); font-weight: 400; letter-spacing: .04em; color: var(--a-ink); }
+.pay-item-amount { font-size: 22px; font-weight: 500; text-align: right; min-width: 96px; }
+.pay-item-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
 .pay-yes,
 .pay-no {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 13px;
-  font-weight: 600;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--a-radius-control);
+  font-size: 12.5px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 160ms ease-out, color 160ms ease-out, transform 120ms ease-out;
+  transition: background var(--a-fast) var(--a-ease), border-color var(--a-fast) var(--a-ease), transform 120ms var(--a-ease);
 }
 
-.pay-yes { background: #2f6b3f; color: #fff; }
-.pay-yes:hover { background: #275a35; }
-.pay-no { background: #fff; border-color: var(--line); color: var(--danger); }
-.pay-no:hover { background: #fdf1ec; border-color: var(--danger); }
+.pay-yes { background: var(--a-ink); color: #fff; border: 1px solid var(--a-ink); }
+.pay-yes:hover { background: #3a332b; border-color: #3a332b; }
+.pay-no { background: var(--a-card); border: 1px solid var(--a-line); color: var(--a-ink-2); }
+.pay-no:hover { border-color: var(--a-negative); color: var(--a-negative); }
 .pay-yes:active, .pay-no:active { transform: scale(.97); }
-.pay-yes:disabled, .pay-no:disabled { opacity: .5; cursor: default; }
+.pay-yes:disabled, .pay-no:disabled { opacity: .45; cursor: default; }
 
-.pay-state { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 6px 12px; }
-.pay-state.ok { background: #e6f0e6; color: #2f6b3f; }
-.pay-state.bad { background: #fdeceb; color: #a63a2c; }
+.pay-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--a-ink-2); }
+.pay-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--a-ink-3); }
+.pay-state.ok::before { background: var(--a-positive); }
+.pay-state.bad::before { background: var(--a-negative); }
 
-.pay-when { margin: 0; padding: 0 24px 14px; font-size: 12px; color: var(--muted); }
+.pay-when { margin: 0; padding: 0 24px 16px; font-size: 12px; color: var(--a-ink-3); }
 
-.pay-empty { display: grid; justify-items: center; gap: 6px; padding: 44px 20px; text-align: center; color: var(--muted); }
-.pay-empty strong { font-size: 15px; color: var(--ink); }
-.pay-empty p { margin: 0; font-size: 13px; max-width: 46ch; line-height: 1.6; }
-.pay-empty svg { color: var(--line); }
+.pay-empty { display: grid; justify-items: center; gap: 8px; padding: 56px 24px; text-align: center; }
+.pay-empty svg.lucide { width: 20px; height: 20px; color: var(--a-ink-3); }
+.pay-empty strong { font-size: 14px; font-weight: 500; color: var(--a-ink); }
+.pay-empty p { margin: 0; font-size: 13px; line-height: 20px; color: var(--a-ink-3); max-width: 46ch; }
 
 .pay-help {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 18px 20px;
-  border: 1px dashed var(--line);
-  border-radius: 16px;
-  background: var(--paper-2);
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 16px 20px;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-radius-card);
+  background: var(--a-card);
 }
 
-.pay-help svg { color: var(--accent); flex: none; margin-top: 3px; }
-.pay-help strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
-.pay-help p { margin: 0; font-size: 13px; line-height: 1.65; color: #4a4038; }
+.pay-help svg.lucide { width: 16px; height: 16px; color: var(--a-ink-3); margin-top: 2px; }
+.pay-help strong { display: block; font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.pay-help p { margin: 0; font-size: 13px; line-height: 20px; color: var(--a-ink-2); }
 
-@media (max-width: 900px) {
+/* ── Customers ───────────────────────────────────────────────────────────── */
+
+.cust-bars { display: flex; align-items: flex-end; gap: 4px; height: 112px; padding: 12px 0 0; border-bottom: 1px solid var(--a-line); }
+.cust-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; height: 100%; }
+.cust-bar span { display: block; width: 100%; min-height: 4px; background: var(--a-raised); border-radius: 2px 2px 0 0; transition: height var(--a-mid) var(--a-ease); }
+.cust-bar:last-child span { background: var(--a-accent); }
+.cust-bar em { font-family: var(--font-mono); font-size: 10px; font-style: normal; color: var(--a-ink-3); }
+
+.cust-chart-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--a-ink-3);
+  border: 0;
+  padding: 0;
+}
+
+/* ── Charts ──────────────────────────────────────────────────────────────── */
+
+.admin-app .revenue-chart { position: relative; }
+.admin-app .revenue-chart svg { width: 100%; height: auto; }
+.admin-app .chart-x-labels span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .02em; color: var(--a-ink-3); text-transform: none; }
+.admin-app .chart-y-labels span { font-family: var(--font-mono); font-size: 10px; color: var(--a-ink-3); }
+.admin-app .revenue-total span { font-size: 12.5px; color: var(--a-ink-3); }
+
+/* ── Login ───────────────────────────────────────────────────────────────── */
+
+.admin-app .admin-login-page { background: var(--a-paper); }
+
+/* ── Motion: one curve, no loops ─────────────────────────────────────────── */
+
+.admin-app *,
+.admin-app *::before,
+.admin-app *::after { transition-timing-function: var(--a-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-app *,
+  .admin-app *::before,
+  .admin-app *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pay-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .admin-app .admin-tab-content { padding: 20px 16px 40px; }
+  .home-tiles { grid-template-columns: 1fr; }
   .ucard-body { grid-template-columns: 1fr; }
   .pay-item { grid-template-columns: 1fr; gap: 12px; }
+  .pay-item-amount { text-align: left; }
   .pay-item-actions { justify-content: flex-start; }
+}
+
+/* ── Admin sign-in ───────────────────────────────────────────────────────── */
+
+.admin-app .admin-login-page,
+.admin-login-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f7f4ee;
+}
+
+.admin-login-page .admin-login-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px;
+  border-right: 1px solid rgba(31, 27, 22, .10);
+  background: #fdfbf7;
+}
+
+.admin-login-page .admin-login-logo { padding: 0; }
+.admin-login-page .admin-aside-copy { max-width: 30ch; }
+.admin-login-page .admin-aside-copy .eyebrow { border: 0; padding: 0; margin-bottom: 16px; color: #7b7266; }
+.admin-login-page .admin-aside-copy h1 {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 34px;
+  line-height: 1.18;
+  letter-spacing: -.015em;
+  color: #1f1b16;
+  margin: 0 0 16px;
+}
+.admin-login-page .admin-aside-copy h1 em { font-style: normal; }
+.admin-login-page .admin-aside-copy p { margin: 0; font-size: 14px; line-height: 21px; color: #5e554a; }
+.admin-login-page .admin-aside-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(31, 27, 22, .08);
+  font-size: 12px;
+  color: #7b7266;
+}
+
+.admin-login-page .admin-login-form-wrap {
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: #f7f4ee;
+}
+
+.admin-login-page .admin-login-form { width: min(360px, 100%); }
+.admin-login-page .admin-login-form .eyebrow { border: 0; padding: 0; margin-bottom: 12px; color: #7b7266; }
+.admin-login-page .admin-login-form h2 {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 24px;
+  letter-spacing: -.01em;
+  color: #1f1b16;
+  margin: 0 0 6px;
+}
+.admin-login-page .admin-login-form > p { margin: 0 0 24px; font-size: 13.5px; line-height: 20px; color: #5e554a; }
+.admin-login-page .admin-login-form form { display: grid; gap: 16px; }
+
+.admin-login-page .admin-login-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #5e554a;
+}
+
+.admin-login-page .admin-login-form input {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(31, 27, 22, .12);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: #1f1b16;
+}
+
+.admin-login-page .admin-login-form input:focus-visible { outline: 2px solid #a63f22; outline-offset: 2px; }
+
+.admin-login-page .password-input { position: relative; }
+.admin-login-page .password-input input { width: 100%; padding-right: 64px; }
+.admin-login-page .password-input button {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+  color: #7b7266;
+  cursor: pointer;
+}
+.admin-login-page .password-input button:hover { background: #efe9df; color: #1f1b16; }
+
+.admin-login-page .admin-login-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; width: 100%; }
+
+.admin-login-page .admin-login-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(163, 58, 43, .3);
+  border-radius: 8px;
+  background: #fbeeec;
+  font-size: 13px;
+  color: #a33a2b;
+}
+
+@media (max-width: 900px) {
+  .admin-login-page { grid-template-columns: 1fr; min-height: 0; }
+  .admin-login-page .admin-login-aside { border-right: 0; border-bottom: 1px solid rgba(31, 27, 22, .10); padding: 28px 20px; gap: 20px; }
+  .admin-login-page .admin-aside-copy h1 { font-size: 26px; }
+  .admin-login-page .admin-aside-foot { display: none; }
+  .admin-login-page .admin-login-form-wrap { padding: 28px 20px 48px; }
 }

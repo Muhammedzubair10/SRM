@@ -56,7 +56,7 @@ export function AdminPayments() {
       <div className="admin-tab-content pay">
         <div className="admin-page-heading">
           <div>
-            <span className="eyebrow">MONEY</span>
+            <span className="eyebrow">Money</span>
             <h1>Payments</h1>
             <p>Customers pay by UPI, then tell us the reference. Match it with your bank, and confirm.</p>
           </div>
@@ -85,7 +85,7 @@ export function AdminPayments() {
         <section className="admin-card pay-queue">
           <div className="pay-queue-head">
             <div>
-              <span className="eyebrow">CLAIMS</span>
+              <span className="eyebrow">Claims</span>
               <h2>{filter === 'pending_verification' ? 'Waiting for your check' : FILTERS.find(entry => entry.id === filter)?.label}</h2>
             </div>
             <div className="pay-tabs" role="tablist" aria-label="Payment filters">

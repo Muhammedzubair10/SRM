@@ -1,14 +1,14 @@
-﻿-- SRM â€” initial CMS content (NOT sample orders/customers/reviews).
+﻿-- SRM — initial CMS content (NOT sample orders/customers/reviews).
 -- Run AFTER 0001_init.sql. Safe to re-run: it only inserts what is missing and never overwrites your edits.
 -- Everything here can be changed later in /admin (Store & SEO, Homepage & banners, Categories).
 
 insert into public.store_settings (id, brand_name, brand_line, promo_text, announcement_enabled, free_shipping_threshold, shipping_fee,
   low_stock_threshold, return_policy, seo_title, seo_description, contact_email, contact_phone)
 values (1, 'SRM', 'Wear your own standard.',
-  'COMPLIMENTARY SHIPPING OVER â‚¹1,499   â€¢   7-DAY EASY RETURNS',
+  'COMPLIMENTARY SHIPPING OVER ₹1,499   •   7-DAY EASY RETURNS',
   true, 1499, 79, 5,
   'Easy returns within 7 days of delivery. Items must be unworn, unwashed and in their original packaging. Final-sale products are excluded.',
-  'SRM â€” Elevated everyday menswear',
+  'SRM — Elevated everyday menswear',
   'Discover premium everyday menswear: T-shirts, drop shoulders, sweatshirts, hoodies, polos, track pants and joggers, designed with comfort and considered detail.',
   'support@srm.store', '')
 on conflict (id) do nothing;
@@ -32,7 +32,7 @@ select * from (values
 ) as v(kicker, title, body, desktop_image, mobile_image, cta, href, active, sort_order)
 where not exists (select 1 from public.hero_slides);
 
--- Delivery: every pincode is serviceable, COD allowed, 3â€“7 days. Add longer prefixes (e.g. '9') to restrict areas.
+-- Delivery: every pincode is serviceable, COD allowed, 3–7 days. Add longer prefixes (e.g. '9') to restrict areas.
 insert into public.pincode_rules (prefix, serviceable, cod_available, min_days, max_days)
 values ('', true, true, 3, 7)
 on conflict (prefix) do nothing;

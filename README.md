@@ -1,11 +1,11 @@
-﻿# SRM â€” storefront, Admin/CMS and API
+﻿# SRM — storefront, Admin/CMS and API
 
 Next.js 15 (App Router, TypeScript) storefront + Admin/CMS, backed by **Supabase** (Postgres, Auth, Storage).
 There is no mock data in the running app: everything is read from and written to the database through the REST API.
 
-* API base path: `/api/v1` (same origin as the site) â€” documented in [`openapi/openapi.yaml`](openapi/openapi.yaml)
-* **Swagger UI: `/docs`** Â· OpenAPI JSON: `/api/v1/openapi.json` Â· health: `/api/health` Â· readiness: `/api/health?deep=1`
-* Full local setup, manual steps and test flow: [`docs/SETUP.md`](docs/SETUP.md) Â· [`docs/API_TESTING.md`](docs/API_TESTING.md)
+* API base path: `/api/v1` (same origin as the site) — documented in [`openapi/openapi.yaml`](openapi/openapi.yaml)
+* **Swagger UI: `/docs`** · OpenAPI JSON: `/api/v1/openapi.json` · health: `/api/health` · readiness: `/api/health?deep=1`
+* Full local setup, manual steps and test flow: [`docs/SETUP.md`](docs/SETUP.md) · [`docs/API_TESTING.md`](docs/API_TESTING.md)
 
 ## Quick start
 
@@ -27,7 +27,7 @@ docker compose down
 | Script | Purpose |
 | --- | --- |
 | `npm run dev` / `build` / `start` | Next.js |
-| `npm run lint` Â· `typecheck` Â· `test` | ESLint Â· TypeScript Â· Vitest (env guards, HTTP layer, security rules, backend logic, OpenAPI â‡„ route-table contract) |
+| `npm run lint` · `typecheck` · `test` | ESLint · TypeScript · Vitest (env guards, HTTP layer, security rules, backend logic, OpenAPI ⇄ route-table contract) |
 | `npm run check` | lint + typecheck + test + build |
 | `npm run admin:create -- <email> "<name>" <role>` | Create an admin (needs `ADMIN_PASSWORD` env; see docs/SETUP.md) |
 | `npm run smoke` | End-to-end API smoke test against a running server and the real database |
@@ -37,7 +37,7 @@ docker compose down
 ```
 app/                 routes: (storefront)/, admin/, api/v1 (proxy + uploads + openapi), api/webhooks, docs
 components/          storefront/, admin/, ui/
-lib/api/             typed REST client + Zod contract (schemas.ts)  â—„â”€â”€ single source of truth for payloads
+lib/api/             typed REST client + Zod contract (schemas.ts)  ◄── single source of truth for payloads
 lib/backend/         the server: routes, auth, pricing, integrations (Resend, Razorpay)
 supabase/migrations/ database schema, RLS, atomic order/stock/payment functions
 openapi/             OpenAPI 3.1 contract (kept in step with the route table by a unit test)

@@ -1,20 +1,20 @@
-﻿/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   SRM MODA â€” 2026 visual system.
+﻿/* ─────────────────────────────────────────────────────────────────────────────
+   SRM MODA — 2026 visual system.
 
    Loaded after globals.css, so these rules win at equal specificity. The job is
    a different brand world, not a different product: warmth instead of black/gold,
    a serif display voice, pill actions, hairlines instead of heavy shadows, and
    press/enter feedback that feels immediate. No markup changes are required for
    anything in this file except the auth screen at the end.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   ─────────────────────────────────────────────────────────────────────────────
 
-   Palette â€” one accent only, no pure black, neutrals kept on a warm axis.
+   Palette — one accent only, no pure black, neutrals kept on a warm axis.
      Bone canvas   #F2EDE4   page
      Bone deep     #E8E0D3   alternate sections
      Paper white   #FFFDF9   cards, plates
      Espresso ink  #191410   text, primary buttons
      Clay          #C0492B   the single accent
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ───────────────────────────────────────────────────────────────────────────── */
 
 :root {
   --paper: #f2ede4;
@@ -50,7 +50,7 @@
   --ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 }
 
-/* â”€â”€ Typography â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Typography ─────────────────────────────────────────────────────────── */
 
 body {
   background: var(--paper);
@@ -103,7 +103,7 @@ h2,
   color: var(--accent);
 }
 
-/* â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ── Actions ─────────────────────────────────────────────────────────────
    Pill geometry is the second big identity shift; the press state is 1:1 with
    the pointer-down (never wait for click), and exits are faster than enters. */
 
@@ -186,7 +186,7 @@ h2,
   border-radius: var(--radius);
 }
 
-/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ── Header ──────────────────────────────────────────────────────────────
    Light, translucent chrome instead of the old solid black bar: the page now
    scrolls underneath a bone material. */
 
@@ -222,7 +222,7 @@ h2,
   font-size: 9.5px;
 }
 
-/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ── Hero ────────────────────────────────────────────────────────────────
    The copy now sits on a warm wash rather than a dark gradient, so the first
    screen reads as printed matter instead of a night-mode campaign. */
 
@@ -313,7 +313,7 @@ h2,
   background: var(--accent);
 }
 
-/* â”€â”€ Sections, cards, product grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Sections, cards, product grid ──────────────────────────────────────── */
 
 .section-heading h2 {
   font-size: clamp(30px, 3.6vw, 48px);
@@ -371,7 +371,7 @@ h2,
   letter-spacing: .1em;
 }
 
-/* â”€â”€ Collection + product detail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Collection + product detail ─────────────────────────────────────────── */
 
 .collection-masthead {
   background: var(--paper);
@@ -417,7 +417,7 @@ h2,
   border-radius: var(--radius-pill);
 }
 
-/* â”€â”€ Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ── Footer ──────────────────────────────────────────────────────────────
    Espresso, not black; the wordmark is the serif one. */
 
 .site-footer {
@@ -439,7 +439,7 @@ h2,
   color: var(--white);
 }
 
-/* â”€â”€ Bags, checkout, account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Bags, checkout, account ─────────────────────────────────────────────── */
 
 .bag-page .bag-summary,
 .checkout-page .checkout-summary,
@@ -457,7 +457,7 @@ h2,
   font-weight: 400;
 }
 
-/* â”€â”€ Reduced motion: keep the meaning, drop the movement â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Reduced motion: keep the meaning, drop the movement ─────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -475,10 +475,10 @@ h2,
 
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-   Auth screen â€” a split editorial page: statement on bone, sign-in plate on
+/* ─────────────────────────────────────────────────────────────────────────────
+   Auth screen — a split editorial page: statement on bone, sign-in plate on
    white. Deliberately not the old full-bleed photo hero with a floating form.
-   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+   ───────────────────────────────────────────────────────────────────────────── */
 
 .auth-shell {
   display: grid;

@@ -41,12 +41,44 @@ export function AdminLogin({ next }: { next: string }) {
     }
   };
 
-  return <main className="admin-login-page"><div className="admin-login-aside"><div className="admin-login-logo"><BrandMark /><span className="admin-pill">STORE OPERATIONS</span></div><div className="admin-aside-copy"><span className="eyebrow">ONE SYSTEM. EVERY DETAIL.</span><h1>Everything<br />behind the<br /><em>experience.</em></h1><p>Manage the storefront, merchandising and customer enquiries from one considered workspace.</p></div><div className="admin-aside-foot"><span>SRM / COMMERCE STUDIO</span><span>RESTRICTED</span></div></div><div className="admin-login-form-wrap"><div className="admin-login-form"><span className="eyebrow">RESTRICTED ACCESS</span><h2>Welcome back.</h2><p>Sign in to manage your storefront content.</p><form onSubmit={submit}>
-    {!mfaStep ? <>
-      <label>ADMIN EMAIL<input type="email" autoComplete="username" value={email} onChange={e => { setEmail(e.target.value); setError(''); }} required maxLength={254} /></label>
-      <label>PASSWORD<div className="password-input"><input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => { setPassword(e.target.value); setError(''); }} required maxLength={256} placeholder="Enter your password" /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'HIDE' : 'SHOW'}</button></div></label>
-    </> : <label>VERIFICATION CODE<input inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} value={code} onChange={e => { setCode(e.target.value.replace(/\D/g, '')); setError(''); }} required placeholder="6-digit code" /></label>}
-    {error && <p className="admin-login-error" role="alert">{error}</p>}
-    <button className="button button-dark admin-login-submit" type="submit" disabled={busy}>{busy ? 'PLEASE WAIT…' : mfaStep ? 'VERIFY' : 'ENTER CMS'} <ArrowRight size={16} /></button>
-  </form></div></div></main>;
+  return (
+    <main className="admin-login-page">
+      <div className="admin-login-aside">
+        <div className="admin-login-logo"><BrandMark /></div>
+        <div className="admin-aside-copy">
+          <span className="eyebrow">SRM store console</span>
+          <h1>Orders, money and<br />the catalogue in one place.</h1>
+          <p>Sign in to check payments, read orders and keep the shop current.</p>
+        </div>
+        <div className="admin-aside-foot"><span>SRM store console</span><span>Owner access</span></div>
+      </div>
+
+      <div className="admin-login-form-wrap">
+        <div className="admin-login-form">
+          <span className="eyebrow">Admin sign-in</span>
+          <h2>Sign in</h2>
+          <p>Use the admin email and password for this store.</p>
+          <form onSubmit={submit}>
+            {!mfaStep ? (
+              <>
+                <label>Admin email<input type="email" autoComplete="username" value={email} onChange={event => { setEmail(event.target.value); setError(''); }} required maxLength={254} /></label>
+                <label>Password
+                  <div className="password-input">
+                    <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={event => { setPassword(event.target.value); setError(''); }} required maxLength={256} />
+                    <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
+                  </div>
+                </label>
+              </>
+            ) : (
+              <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} value={code} onChange={event => { setCode(event.target.value.replace(/\D/g, '')); setError(''); }} required placeholder="6 digits" /></label>
+            )}
+            {error && <p className="admin-login-error" role="alert">{error}</p>}
+            <button className="admin-primary-btn admin-login-submit" type="submit" disabled={busy}>
+              {busy ? 'Signing in…' : mfaStep ? 'Verify' : 'Sign in'} <ArrowRight size={16} />
+            </button>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
 }

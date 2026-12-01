@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { DragEvent, useEffect, useRef, useState } from 'react';
 import { Film, UploadCloud } from 'lucide-react';
@@ -152,7 +152,7 @@ export function HeroVideoUploader({ label, value, onChange, disabled = false, on
     {errors.length > 0 && <div className="form-error-banner" role="alert">{errors.map(message => <p key={message}>{message}</p>)}{lastFile.current && percent === null && !disabled && <button type="button" className="admin-secondary-btn" onClick={() => void upload([lastFile.current!])}>Try again</button>}</div>}
     {notes.length > 0 && !(value && summary[value]?.info) && <div className="hb-note" role="status">{[...new Set(notes)].map(message => <p key={message}>{message}</p>)}</div>}
     {value && (() => { const warnings = [...new Set((summary[value]?.info?.notes ?? []).filter(note => note.level === 'warning').map(note => note.text))]; // routine conversion notices (info level) stay in the server log and the job data, not on screen
-      return warnings.length > 0 ? <div className="hb-note" role="status">{warnings.map(text => <p key={text} className="is-warning">⚠ {text}</p>)}</div> : null; })()}
+      return warnings.length > 0 ? <div className="hb-note" role="status">{warnings.map(text => <p key={text} className="is-warning">{text}</p>)}</div> : null; })()}
     {videoDurationAdvice(lengths[value]) && <div className="hb-note" role="status"><p>{videoDurationAdvice(lengths[value])}</p></div>}
     {percent !== null && <div className="image-upload-progress" role="status"><span>{fileName}</span><i><b style={{ width: `${/^Upload|\d+%/.test(phase) ? percent : 100}%` }} /></i><em>{phase || `${percent}%`}</em></div>}
     {value && <div className="hb-video-preview">

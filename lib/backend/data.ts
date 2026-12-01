@@ -7,7 +7,7 @@ import { HttpError, db, imageUrl, must, trackingUrl } from '@/lib/backend/core';
 
 export type Row = Record<string, any>;
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ settings Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── settings ─────────────
 
 export async function getSettingsRow(): Promise<Row> {
   const { data, error } = await db().from('store_settings').select('*').eq('id', 1).maybeSingle();
@@ -42,12 +42,12 @@ export const paymentMethods = (settings?: Row): Array<'upi' | 'card' | 'cod'> =>
   return settings?.upi_enabled && String(settings.upi_vpa ?? '').trim() ? ['upi', 'cod'] : ['cod'];
 };
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ catalogue Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── catalogue ─────────────
 
 export const PRODUCT_SELECT = '*, categories(id, name, slug), product_variants(id, sku, size, stock, active, sort_order)';
 
 export function availability(stock: number, threshold: number) {
-  // Public callers only ever see the status Ã¢â‚¬â€ real quantities never leave the server (admin responses carry `stock` separately).
+  // Public callers only ever see the status — real quantities never leave the server (admin responses carry `stock` separately).
   return { status: (stock <= 0 ? 'out_of_stock' : stock <= threshold ? 'low_stock' : 'in_stock') as 'in_stock' | 'low_stock' | 'out_of_stock' };
 }
 
@@ -140,7 +140,7 @@ export function selectRelated(current: Row, candidates: Row[], limit: number): R
     .slice(0, limit);
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ cart pricing Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── cart pricing ─────────────
 
 export const MAX_LINE_QUANTITY = 20;
 const CART_SELECT = 'id, quantity, variant_id, product_variants(id, sku, size, stock, active, products(*))';
@@ -151,7 +151,7 @@ async function evaluateCoupon(code: string, subtotal: number, hasLuxe: boolean):
   if (!coupon || !coupon.active || (coupon.starts_at && Date.parse(coupon.starts_at) > now) || (coupon.ends_at && Date.parse(coupon.ends_at) < now)
     || (coupon.usage_limit !== null && coupon.used_count >= coupon.usage_limit)) return null;
   const description = coupon.description || code;
-  if (subtotal < Number(coupon.min_subtotal)) return { discount: 0, description, reason: `Add Ã¢â€šÂ¹${Math.ceil(Number(coupon.min_subtotal) - subtotal)} more to use this code.` };
+  if (subtotal < Number(coupon.min_subtotal)) return { discount: 0, description, reason: `Add ₹${Math.ceil(Number(coupon.min_subtotal) - subtotal)} more to use this code.` };
   if (coupon.requires_luxe && !hasLuxe) return { discount: 0, description, reason: 'This code needs a Luxe piece in your bag.' };
   const raw = coupon.kind === 'percent' ? (subtotal * Number(coupon.value)) / 100 : Number(coupon.value);
   return { discount: Math.min(subtotal, Math.round(raw)), description };
@@ -256,7 +256,7 @@ export async function applyCoupon(cartId: string, rawCode: string) {
   must(await db().from('carts').update({ coupon_code: code, updated_at: new Date().toISOString() }).eq('id', cartId), 'apply coupon');
 }
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ orders Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── orders ─────────────
 
 export const ORDER_SELECT = '*, order_items(*), order_status_history(to_status, created_at, note, actor_type)';
 

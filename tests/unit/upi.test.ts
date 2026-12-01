@@ -34,7 +34,7 @@ describe('UPI intent URI', () => {
     expect(buildUpiIntent(base)).toBe('upi://pay?pa=srm%40okhdfcbank&pn=SRM&am=1499.50&cu=INR&tn=Order%20SRM-1042&tr=SRM-1042');
   });
 
-  it('always renders two decimals, so â‚¹1499 and â‚¹1499.50 cannot be confused', () => {
+  it('always renders two decimals, so ₹1499 and ₹1499.50 cannot be confused', () => {
     expect(buildUpiIntent({ ...base, amount: 1499 })).toContain('am=1499.00');
     expect(buildUpiIntent({ ...base, amount: 0.5 })).toContain('am=0.50');
   });

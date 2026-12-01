@@ -48,7 +48,7 @@ async function removeIfUnreferenced(released: string[]) {
 
 const categoryDto = (r: Row) => ({ id: r.id, name: r.name, slug: r.slug, image: imageUrl(r.image), active: r.active });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ auth Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── auth ─────────────
 
 route('POST', '/admin/auth/login', async ctx => {
   const { email, password } = await ctx.body(adminLoginRequestSchema);
@@ -75,7 +75,7 @@ route('POST', '/admin/auth/logout', async ctx => {
 });
 route('GET', '/admin/auth/me', async ctx => ({ admin: await requireAdmin(ctx) }));
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ dashboard Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── dashboard ─────────────
 
 route('GET', '/admin/dashboard/summary', async ctx => {
   await requireAdmin(ctx, 'dashboard');
@@ -99,7 +99,7 @@ route('GET', '/admin/dashboard/summary', async ctx => {
   };
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ products Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── products ─────────────
 
 
 async function adminProductById(id: string) {
@@ -227,7 +227,7 @@ route('DELETE', '/admin/products/:id', async ctx => {
   return null;
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ categories Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── categories ─────────────
 
 route('GET', '/admin/categories', async ctx => {
   await requireAdmin(ctx, 'catalog');
@@ -269,17 +269,17 @@ route('DELETE', '/admin/categories/:id', async ctx => {
   if (!category) throw new HttpError(404, 'not_found', 'Category not found.');
   // Never cascade: products (any status) and banners that still point here must be moved first.
   const { count: products } = await db().from('products').select('id', { count: 'exact', head: true }).eq('category_id', category.id);
-  if (products) throw new HttpError(409, 'category_in_use', `Ã¢â‚¬Å“${category.name}Ã¢â‚¬Â still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
+  if (products) throw new HttpError(409, 'category_in_use', `“${category.name}” still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
   const { data: banners } = await db().from('hero_slides').select('title').ilike('href', `%/collections/${category.slug}%`);
-  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (Ã¢â‚¬Å“${banners[0].title}Ã¢â‚¬Â) still links to this category. Change its destination first.`);
+  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (“${banners[0].title}”) still links to this category. Change its destination first.`);
   const { error } = await db().from('categories').delete().eq('id', category.id);
-  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `Ã¢â‚¬Å“${category.name}Ã¢â‚¬Â is still referenced by products.`);
+  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `“${category.name}” is still referenced by products.`);
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   await removeIfUnreferenced([category.image]);
   return null;
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ print options Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── print options ─────────────
 
 const isPrintOptionsTableMissing = (error: { code?: string; message?: string } | null | undefined) =>
   Boolean(error && (error.code === '42P01' || error.code === 'PGRST205' || /product_print_options/.test(error.message ?? '') && /does not exist|not find/i.test(error.message ?? '')));
@@ -352,7 +352,7 @@ route('POST', '/admin/print-options', async ctx => {
   }, 201);
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ orders Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── orders ─────────────
 
 route('GET', '/admin/orders/export.csv', async ctx => {
   await requireAdmin(ctx, 'orders');
@@ -372,7 +372,7 @@ route('GET', '/admin/orders', async ctx => {
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   return { items: await presentOrders((data ?? []) as Row[]), total: count ?? 0, page, pageSize };
 });
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ UPI payments awaiting manual verification Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── UPI payments awaiting manual verification ─────────────
 
 /**
  * The queue behind scan-and-pay. Every row is a customer's claim that money was sent: the reference, the amount, when it was submitted and,
@@ -426,7 +426,7 @@ route('GET', '/admin/payments', async ctx => {
   return { items, total: count ?? 0, summary };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ───────────── customers ─────────────
 
 /** How the shop is growing: how many people made an account, when, and whether they bought something. */
 route('GET', '/admin/customers/summary', async ctx => {
@@ -513,7 +513,7 @@ route('GET', '/admin/customers', async ctx => {
 
 /**
  * Approving is what marks the money as received: it is a bank-statement decision, never the browser's. The database function is idempotent and
- * moves pending_payment Ã¢â€ â€™ confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
+ * moves pending_payment → confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
  * (a fresh attempt simply replaces the reference).
  */
 route('POST', '/admin/payments/:id/verify', async ctx => {
@@ -555,7 +555,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Order not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' Ã¢â€ â€™ ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' → ')}).`);
     console.error('[backend] transition_order', message);
     throw new HttpError(500, 'server_error', 'Something went wrong.');
   }
@@ -564,7 +564,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   return order;
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ returns Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── returns ─────────────
 
 const RETURN_SELECT = '*, return_items(order_item_id, quantity), orders(*, order_items(*), order_status_history(to_status, created_at, note, actor_type))';
 route('GET', '/admin/returns', async ctx => {
@@ -588,7 +588,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Return not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' Ã¢â€ â€™ ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' → ')}).`);
     if (message.includes('refund_reference_required')) throw new HttpError(422, 'refund_reference_required', 'Enter the refund reference (bank/UPI/provider ID) to confirm the money was actually refunded.', { refundReference: ['Required'] });
     if (message.includes('refund_exceeds_paid')) throw new HttpError(409, 'refund_exceeds_paid', 'This refund would exceed the amount paid for the order.');
     console.error('[backend] process_return', message);
@@ -602,7 +602,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   return dto;
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ reviews Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── reviews ─────────────
 
 const reviewDto = (r: Row) => ({ id: r.id, productId: r.product_id, productName: r.products?.name ?? 'Removed product', author: r.author, rating: r.rating, title: r.title, body: r.body, status: r.status, createdAt: r.created_at, verifiedPurchase: r.verified_purchase });
 route('GET', '/admin/reviews', async ctx => {
@@ -624,7 +624,7 @@ route('PATCH', '/admin/reviews/:id', async ctx => {
   return reviewDto(data);
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ leads Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── leads ─────────────
 
 const leadDto = (r: Row) => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, type: r.type, quantity: r.quantity, message: r.message, status: r.status, createdAt: r.created_at });
 route('GET', '/admin/leads/export.csv', async ctx => {
@@ -654,7 +654,7 @@ route('PATCH', '/admin/leads/:id', async ctx => {
   return leadDto(data);
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ content / settings / pages Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── content / settings / pages ─────────────
 
 route('GET', '/admin/content', async ctx => {
   await requireAdmin(ctx, 'content');
@@ -720,7 +720,7 @@ route('DELETE', '/admin/pages/:slug', async ctx => {
   return null;
 });
 
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ image uploads (Supabase Storage) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// ───────────── image uploads (Supabase Storage) ─────────────
 
 const MAX_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 

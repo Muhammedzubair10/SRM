@@ -5,7 +5,7 @@ import { HttpError, db, safeEqual } from '@/lib/backend/core';
 import { decideRetry, type FailureKind } from '@/lib/backend/email/policy';
 import { safeTrackingHref } from '@/lib/tracking-url';
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Resend (outbound email) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ───────────── Resend (outbound email) ─────────────
 
 export type EmailResult = {
   status: 'accepted' | 'failed' | 'skipped_unconfigured' | 'already_sent' | 'uncertain' | 'in_progress';
@@ -111,7 +111,7 @@ async function record(logId: string, claimedRow: Record<string, unknown> | null,
 }
 
 /**
- * One delivery attempt for an existing `email_log` row: claim (only one worker may hold it) â†’ provider â†’ record the outcome.
+ * One delivery attempt for an existing `email_log` row: claim (only one worker may hold it) → provider → record the outcome.
  * Never throws; never sends when the row was already accepted, is uncertain, or is held by another worker.
  */
 export async function attemptDelivery(logId: string, input: EmailInput, createdAt = new Date()): Promise<EmailResult> {
@@ -186,7 +186,7 @@ export async function alertAdmin(kind: 'email_auth' | 'email_stalled', subject: 
 }
 
 const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
-export const inr = (amount: number) => `â‚¹${amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+export const inr = (amount: number) => `₹${amount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const shell = (title: string, body: string) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111"><h2 style="letter-spacing:.08em">SRM</h2><h3>${esc(title)}</h3>${body}<p style="color:#777;font-size:12px;margin-top:28px">This is an automated message about your order.</p></div>`;
 
@@ -198,17 +198,17 @@ const STATUS_COPY: Record<string, string> = {
 };
 
 export function orderEmail(order: OrderMail, kind: 'confirmation' | 'status') {
-  const items = order.lines.map(line => `<li>${esc(line.name)} (${esc(line.size)}) Ã— ${line.quantity}</li>`).join('');
+  const items = order.lines.map(line => `<li>${esc(line.name)} (${esc(line.size)}) × ${line.quantity}</li>`).join('');
   const headline = kind === 'confirmation' ? `Thank you, ${order.contact.name.split(' ')[0]}. We received your order.` : STATUS_COPY[order.status] ?? `Order status: ${order.status}`;
   const shipment = order.shipment;
   const trackingHref = safeTrackingHref(shipment?.trackingUrl);
   const hasShipment = Boolean(shipment && (shipment.carrier || shipment.trackingNumber || trackingHref));
   const track = hasShipment && shipment
-    ? `<p>Courier: ${esc(shipment.carrier ?? 'â€”')}${shipment.trackingNumber ? `<br>Tracking: ${esc(shipment.trackingNumber)}` : ''}</p>${trackingHref ? `<p><a href="${esc(trackingHref)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;text-decoration:none;letter-spacing:.06em">TRACK YOUR PARCEL</a></p>` : ''}` : '';
-  const html = shell(`Order ${order.number}`, `<p>${esc(headline)}</p><ul>${items}</ul><p><strong>Total ${inr(order.total)}</strong> Â· ${order.paymentMethod === 'cod' ? 'Pay on delivery' : 'Online payment'}</p>${track}${order.trackUrl ? `<p><a href="${esc(order.trackUrl)}">View or track your order</a></p>` : ''}`);
+    ? `<p>Courier: ${esc(shipment.carrier ?? '—')}${shipment.trackingNumber ? `<br>Tracking: ${esc(shipment.trackingNumber)}` : ''}</p>${trackingHref ? `<p><a href="${esc(trackingHref)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;text-decoration:none;letter-spacing:.06em">TRACK YOUR PARCEL</a></p>` : ''}` : '';
+  const html = shell(`Order ${order.number}`, `<p>${esc(headline)}</p><ul>${items}</ul><p><strong>Total ${inr(order.total)}</strong> · ${order.paymentMethod === 'cod' ? 'Pay on delivery' : 'Online payment'}</p>${track}${order.trackUrl ? `<p><a href="${esc(order.trackUrl)}">View or track your order</a></p>` : ''}`);
   const trackText = hasShipment && shipment ? `\nCourier: ${shipment.carrier ?? '-'}${shipment.trackingNumber ? `\nTracking: ${shipment.trackingNumber}` : ''}${trackingHref ? `\nTrack your parcel: ${trackingHref}` : ''}` : '';
   const text = `${headline}\nOrder ${order.number}\n${order.lines.map(line => `${line.name} (${line.size}) x ${line.quantity}`).join('\n')}\nTotal ${inr(order.total)}${trackText}${order.trackUrl ? `\nTrack your order: ${order.trackUrl}` : ''}`;
-  return { subject: kind === 'confirmation' ? `Order ${order.number} received â€” SRM` : `Order ${order.number}: ${order.status.replace(/_/g, ' ')}`, html, text };
+  return { subject: kind === 'confirmation' ? `Order ${order.number} received — SRM` : `Order ${order.number}: ${order.status.replace(/_/g, ' ')}`, html, text };
 }
 
 export const sendOrderEmail = (order: OrderMail, kind: 'confirmation' | 'status') => {
@@ -219,9 +219,9 @@ export const sendOrderEmail = (order: OrderMail, kind: 'confirmation' | 'status'
 export type LeadMail = { id: string; name: string; email: string; phone: string; type: string; quantity: string; message: string };
 export const leadInternalEmail = (lead: LeadMail) => {
   const details = `Name: ${lead.name}\nEmail: ${lead.email}\nPhone: ${lead.phone}\nType: ${lead.type}\nQuantity: ${lead.quantity}\n\n${lead.message}`;
-  return { subject: `New enquiry: ${lead.type} â€” ${lead.name}`, html: shell('New bulk / custom enquiry', `<pre style="white-space:pre-wrap;font-family:inherit">${esc(details)}</pre>`), text: details };
+  return { subject: `New enquiry: ${lead.type} — ${lead.name}`, html: shell('New bulk / custom enquiry', `<pre style="white-space:pre-wrap;font-family:inherit">${esc(details)}</pre>`), text: details };
 };
-export const leadAckEmail = (lead: LeadMail) => ({ subject: 'We received your enquiry â€” SRM', html: shell('Thanks for reaching out', `<p>Hi ${esc(lead.name)}, we have your enquiry and will reply soon.</p>`), text: `Hi ${lead.name}, we have your enquiry and will reply soon.` });
+export const leadAckEmail = (lead: LeadMail) => ({ subject: 'We received your enquiry — SRM', html: shell('Thanks for reaching out', `<p>Hi ${esc(lead.name)}, we have your enquiry and will reply soon.</p>`), text: `Hi ${lead.name}, we have your enquiry and will reply soon.` });
 export async function sendLeadEmails(lead: LeadMail) {
   const { internalNotificationEmail } = getServerEnv();
   const tasks: Promise<EmailResult>[] = [];
@@ -239,7 +239,7 @@ export function verifyResendWebhook(secret: string, headers: { id: string | null
   return headers.signature.split(' ').some(part => { const [, value] = part.split(','); return Boolean(value) && safeEqual(value, expected); });
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Razorpay (payments) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ───────────── Razorpay (payments) ─────────────
 
 export async function createRazorpayOrder(amountInr: number, receipt: string): Promise<{ id: string }> {
   const { razorpay } = getServerEnv();
@@ -265,7 +265,7 @@ export function verifyRazorpayWebhook(rawBody: string, signature: string): boole
   return Boolean(razorpay?.webhookSecret) && safeEqual(hmacHex(razorpay!.webhookSecret!, rawBody), signature);
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ e-mailed sign-in codes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ───────────── e-mailed sign-in codes ─────────────
 
 /**
  * Delivers the customer's numeric sign-in code through the configured e-mail provider.
@@ -277,8 +277,8 @@ export function verifyRazorpayWebhook(rawBody: string, signature: string): boole
 export async function sendOtpEmail(input: { to: string; code: string; ttlMinutes: number }): Promise<void> {
   const env = getServerEnv();
   const subject = 'Your SRM sign-in code';
-  const text = [`Your SRM sign-in code is ${input.code}.`, '', `It expires in ${input.ttlMinutes} minutes.`, '', 'If you did not try to sign in, you can ignore this email â€” the code will expire on its own.'].join('\n');
-  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="letter-spacing:.16em;margin:0 0 18px">SRM</h2><p>Your sign-in code:</p><p style="font-size:30px;letter-spacing:.24em;font-weight:700;margin:14px 0 20px">${esc(input.code.split('').join(' '))}</p><p>It expires in ${input.ttlMinutes} minutes.</p><p style="color:#777;font-size:12px;margin-top:26px">If you did not try to sign in, you can ignore this email â€” the code will expire on its own.</p></div>`;
+  const text = [`Your SRM sign-in code is ${input.code}.`, '', `It expires in ${input.ttlMinutes} minutes.`, '', 'If you did not try to sign in, you can ignore this email — the code will expire on its own.'].join('\n');
+  const html = `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="letter-spacing:.16em;margin:0 0 18px">SRM</h2><p>Your sign-in code:</p><p style="font-size:30px;letter-spacing:.24em;font-weight:700;margin:14px 0 20px">${esc(input.code.split('').join(' '))}</p><p>It expires in ${input.ttlMinutes} minutes.</p><p style="color:#777;font-size:12px;margin-top:26px">If you did not try to sign in, you can ignore this email — the code will expire on its own.</p></div>`;
   if (env.mailpit) {
     try { await sendViaMailpit(env.mailpit, { to: input.to, subject, html, text }); return; }
     catch { throw new HttpError(502, 'email_provider_error', 'We could not send the code. Please try again.'); }
@@ -301,7 +301,7 @@ export async function sendOtpEmail(input: { to: string; code: string; ttlMinutes
   }
 }
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ return / refund notifications â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ───────────── return / refund notifications ─────────────
 
 export type ReturnMail = { id: string; number: string; orderNumber: string; status: string; to: string; name: string; trackUrl: string; refundAmount?: number | null; refundReference?: string | null; note?: string | null };
 const RETURN_COPY: Record<string, string> = {
