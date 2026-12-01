@@ -778,3 +778,26 @@
   .admin-login-page .admin-aside-foot { display: none; }
   .admin-login-page .admin-login-form-wrap { padding: 28px 20px 48px; }
 }
+
+/* ── Closing the last slop signs ─────────────────────────────────────────── */
+
+/* No uppercase anywhere in the console: stat labels, step numbers and legends all read as written. */
+.admin-app span,
+.admin-app h4,
+.admin-app b,
+.admin-app legend,
+.admin-app label { text-transform: none; }
+
+/* Segmented controls and badges are 8 and 6, not pills. */
+.admin-app .admin-tabs button,
+.admin-app button[role='tab'],
+.admin-app [role='tablist'] button,
+.admin-app .image-primary-badge { border-radius: 8px; }
+
+/* The sign-in screen lives outside .admin-app: give it the console's label scale. */
+.admin-login-page .eyebrow {
+  font-size: 12px;
+  letter-spacing: normal;
+  font-weight: 500;
+  color: #7b7266;
+}
