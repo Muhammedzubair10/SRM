@@ -1,4 +1,4 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
+/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
 import 'server-only';
 import {
   addCartItemSchema, applyCouponSchema, createOrderRequestSchema, createReviewRequestSchema, leadRequestSchema, newsletterRequestSchema, otpRequestSchema,
@@ -182,7 +182,7 @@ route('GET', '/content/storefront', async () => {
     db().from('hero_slides').select('*').eq('active', true).order('sort_order').order('id'),
     db().from('categories').select('*').eq('active', true).order('sort_order'),
   ]);
-  return { settings: toSettings(settings), luxeFeature: toLuxeFeature(settings), heroSlides: (must(slides, 'hero') as Row[]).map(heroDto), categories: (must(categories, 'categories') as Row[]).map(categoryDto), paymentMethods: paymentMethods() };
+  return { settings: toSettings(settings), luxeFeature: toLuxeFeature(settings), heroSlides: (must(slides, 'hero') as Row[]).map(heroDto), categories: (must(categories, 'categories') as Row[]).map(categoryDto), paymentMethods: paymentMethods(settings) };
 });
 route('GET', '/content/pages/:slug', async ({ params }) => {
   const { data } = await db().from('legal_pages').select('slug, title, body, updated_at').eq('slug', params.slug).eq('published', true).maybeSingle();
