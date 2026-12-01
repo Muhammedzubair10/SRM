@@ -801,3 +801,8 @@
   font-weight: 500;
   color: #7b7266;
 }
+
+/* Nothing in the console is a pill: buttons, old storefront buttons reused in previews, filter tabs. */
+.admin-app button,
+.admin-app .button,
+.admin-app [role='tab'] { border-radius: 8px; }
