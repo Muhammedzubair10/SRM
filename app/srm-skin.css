@@ -1346,3 +1346,60 @@ body {
   .hero-caption { display: none; }
   .hero-controls { bottom: auto; top: calc(46svh - 48px); }
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Hero, corrected: the photo stays full-bleed (that is what the markup is built
+   for), and the copy sits on a paper card instead of a dark gradient wash.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.hero-slide {
+  display: block;
+  height: min(620px, calc(100svh - 96px));
+  min-height: 470px;
+}
+
+.hero-picture {
+  position: absolute;
+  inset: 0;
+  grid-column: auto;
+  grid-row: auto;
+  background: var(--paper-2);
+}
+
+.hero-picture .smart-image,
+.hero-picture .smart-image img { height: 100%; width: 100%; }
+
+.hero-gradient {
+  display: block;
+  background: linear-gradient(92deg, rgba(242, 237, 228, .82) 0%, rgba(242, 237, 228, .55) 34%, rgba(242, 237, 228, 0) 62%);
+}
+
+.hero-content {
+  position: absolute;
+  inset: auto;
+  left: var(--page-pad);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(506px, 46%);
+  padding: clamp(22px, 2.4vw, 34px);
+  background: rgba(255, 253, 249, .93);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-plate);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.hero-content p { max-width: none; }
+.hero-content h1 { font-size: clamp(34px, 3.6vw, 54px); line-height: .98; margin-bottom: 16px; }
+.hero-kicker { margin-bottom: 14px; }
+.hero-caption { position: absolute; bottom: 22px; left: var(--page-pad); right: var(--page-pad); color: var(--ink); opacity: .55; }
+.hero-controls { position: absolute; bottom: 22px; right: var(--page-pad); }
+
+@media (max-width: 900px) {
+  .hero-slide { height: 74svh; min-height: 480px; }
+  .hero-content { left: 14px; right: 14px; width: auto; top: auto; bottom: 18px; transform: none; padding: 20px; }
+  .hero-content h1 { font-size: clamp(28px, 7.4vw, 36px); }
+  .hero-caption { display: none; }
+  .hero-controls { top: 14px; bottom: auto; }
+}
