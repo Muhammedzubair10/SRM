@@ -1,12 +1,27 @@
+'use client';
+
+import { useEffect } from 'react';
 import { Shirt, ShoppingBag, Sparkles } from 'lucide-react';
+import { BrandMark } from '@/components/ui/brand-mark';
+
+/** How long the first-load brand sting stays up. Matches the `splashFadeOut` delay on `.initial-splash-screen`. */
+const SPLASH_MS = 2400;
 
 export function MovingLoader({ initial = false, onDone }: { initial?: boolean; onDone?: () => void } = {}) {
+  // The first-load splash is drawn from the live brand mark rather than a recorded clip, so a white-label build can never ship another
+  // client's footage and the mark stays sharp on every screen. Same full-screen black field and timing as before.
+  useEffect(() => {
+    if (!initial) return;
+    const timer = window.setTimeout(() => onDone?.(), SPLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, [initial, onDone]);
   if (initial) {
-    // Approved client splash video (1920x1080, ~3.4 s), shown in full: the shell dismisses the splash when playback ends, or if the video errors or cannot autoplay (its own safety timer is the last resort).
-    // Muted + playsInline so browsers allow autoplay.
     return (
-      <div className="initial-splash-screen initial-splash-video" role="status" aria-label="SRM">
-        <video className="splash-video" src="/splash-screen.mp4" autoPlay muted playsInline preload="auto" onLoadedData={event => { void event.currentTarget.play().catch(() => onDone?.()); }} onEnded={onDone} onError={onDone} />
+      <div className="initial-splash-screen initial-splash-brand" role="status" aria-label="SRM">
+        <div className="splash-brand-stack">
+          <span className="splash-brand-mark"><BrandMark /></span>
+          <span className="splash-brand-line" />
+        </div>
       </div>
     );
   }
