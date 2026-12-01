@@ -72,7 +72,7 @@ describe('frontend repositories â‡„ OpenAPI', () => {
       contact: { name: 'Asha', phone: '9876543210', email: 'a@b.co' }, shippingAddress: { line1: '1 St', city: 'C', state: 'S', pincode: '560001' }, paymentMethod: 'cod' as const, acceptedTerms: true as const,
     };
     const product = { name: 'n', slug: 's', categoryId: 'c', price: 1, compareAt: 0, color: 'c', colorHex: '#000000', images: ['/a'], fit: 'f', material: 'm', description: 'd', bestSeller: false, newArrival: false, luxe: false, status: 'active' as const, stockMessage: 'Limited drop', variants: [{ size: 'M', stock: 1 }] };
-    const settings = { brandName: 'b', brandLine: '', promoText: '', announcementEnabled: true, freeShippingThreshold: 1, shippingFee: 79, lowStockThreshold: 5, returnPolicy: '', seoTitle: '', seoDescription: '', contactEmail: 'a@b.co', contactPhone: '1' };
+    const settings = { brandName: 'b', brandLine: '', promoText: '', announcementEnabled: true, freeShippingThreshold: 1, shippingFee: 79, lowStockThreshold: 5, returnPolicy: '', seoTitle: '', seoDescription: '', contactEmail: 'a@b.co', contactPhone: '1', upiEnabled: false, upiVpa: '', upiPayeeName: '' };
     await Promise.all([
       api.catalog.listProducts({ q: 'x' }), api.catalog.getProduct('slug'), api.catalog.related('slug'), api.catalog.listCategories(), api.catalog.listCollections(), api.catalog.availability(['v1']), api.catalog.serviceability('560001'),
       api.cart.get(), api.cart.addItem('v1', 1), api.cart.updateItem('l1', 2), api.cart.removeItem('l1'), api.cart.applyCoupon('X'), api.cart.removeCoupon(),
@@ -85,7 +85,7 @@ describe('frontend repositories â‡„ OpenAPI', () => {
       api.admin.categories.list(), api.admin.categories.create({ name: 'n', image: '/a', active: true }), api.admin.categories.remove('c1'), api.admin.categories.update('c1', { name: 'n', image: '/a', active: true }),
       api.admin.printOptions.list(), api.admin.printOptions.create({ categoryGroup: 'tshirt', name: 'Vintage Wash' }),
       api.admin.orders.list(), api.admin.orders.updateStatus('o1', { status: 'shipped' }), api.admin.orders.listReturns(), api.admin.orders.updateReturn('r1', { status: 'approved' }),
-      api.orders.cancel('o1', 'changed my mind', 'tok'), api.orders.requestReturn('o1', { reason: 'does not fit', items: [{ orderItemId: 'i1', quantity: 1 }] }, 'tok'), api.admin.reviews.list(), api.admin.reviews.updateStatus('r1', 'hidden'),
+      api.orders.upiInstructions('o1', 'tok'), api.orders.submitUpi('o1', { utr: '402318764512' }, 'tok'), api.admin.orders.pendingPayments(), api.admin.orders.verifyPayment('p1', 'approve'), api.orders.cancel('o1', 'changed my mind', 'tok'), api.orders.requestReturn('o1', { reason: 'does not fit', items: [{ orderItemId: 'i1', quantity: 1 }] }, 'tok'), api.admin.reviews.list(), api.admin.reviews.updateStatus('r1', 'hidden'),
       api.admin.leads.list(), api.admin.leads.updateStatus('l1', 'closed'), api.admin.content.get(), api.admin.content.updateSettings(settings),
       api.wishlist.list(), api.wishlist.add('p1'), api.wishlist.remove('p1'), api.auth.addresses.list(), api.auth.addresses.remove('a1'),
       api.auth.addresses.create({ label: 'Home', name: 'Asha', phone: '9876543210', line1: '1 St', city: 'C', state: 'S', pincode: '560001', isDefault: false }),

@@ -8,7 +8,7 @@ import {
   apiErrorBodySchema, dashboardSummarySchema, heroSlideSchema, orderSchema, storeSettingsSchema, categorySchema, uploadResponseSchema,
   type AdminProductInput, type CreateCustomPrintOption, type StoreSettings, type UpdateOrderStatus,
   returnListSchema, returnSchema, type UpdateReturn, heroVideoUploadResultSchema, heroVideoAcceptedSchema, heroVideoSessionSchema, heroVideoJobSchema, adminHeroOrderResultSchema, type HeroSlideInput,
-  customPrintOptionListSchema, customPrintOptionSchema,
+  customPrintOptionListSchema, customPrintOptionSchema, adminPendingPaymentsSchema, adminVerifyPaymentResultSchema,
 } from '@/lib/api/schemas';
 
 const ADMIN_PAGE = { page: 1, pageSize: 200 };
@@ -131,6 +131,10 @@ export const adminRepository = (call: Caller) => ({
     exportUrl: '/api/v1/admin/orders/export.csv',
     listReturns: (params?: ListParams) => call('/admin/returns', returnListSchema, { query: paged(params) }),
     updateReturn: (id: string, update: UpdateReturn) => call(`/admin/returns/${encodeURIComponent(id)}`, returnSchema, { method: 'PATCH', body: update }),
+    /** Scan-and-pay queue: customer claims that still need a bank-statement check. */
+    pendingPayments: (params?: ListParams) => call('/admin/payments', adminPendingPaymentsSchema, { query: paged(params) }),
+    verifyPayment: (id: string, decision: 'approve' | 'reject', note?: string) =>
+      call(`/admin/payments/${encodeURIComponent(id)}/verify`, adminVerifyPaymentResultSchema, { method: 'POST', body: { decision, note } }),
   },
   reviews: {
     list: (params?: ListParams) => call('/admin/reviews', adminReviewListSchema, { query: paged(params) }),

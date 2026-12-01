@@ -11,12 +11,14 @@ export type PaymentNext =
   | { type: 'confirmation' }
   | { type: 'redirect'; url: string }
   | { type: 'razorpay'; paymentId: string; payload: Record<string, unknown> }
+  | { type: 'upi'; paymentId: string }
   | { type: 'unsupported'; provider: string };
 
 export function planPaymentNext(result: CreateOrderResponse): PaymentNext {
   const action = result.payment.action;
   if (!action) return { type: 'confirmation' };
   if (action.type === 'redirect') return { type: 'redirect', url: action.url };
+  if (action.type === 'upi') return { type: 'upi', paymentId: result.payment.id };
   if (action.provider === 'razorpay') return { type: 'razorpay', paymentId: result.payment.id, payload: action.payload };
   return { type: 'unsupported', provider: action.provider };
 }

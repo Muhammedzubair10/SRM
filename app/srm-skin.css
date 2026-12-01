@@ -791,3 +791,262 @@ h2,
 .menu-drawer .brand-mark span {
   background-image: linear-gradient(100deg, #fffdf9 0%, #f2ede4 50%, var(--accent) 100%);
 }
+/* ─────────────────────────────────────────────────────────────────────────────
+   Scan-and-pay (UPI) — customer panel on the confirmation screen and the
+   admin's verification queue.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.upi-panel {
+  width: min(880px, 100%);
+  margin: 8px auto 34px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  box-shadow: var(--shadow-plate);
+  text-align: left;
+}
+
+.upi-head {
+  padding: 26px 28px 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #fffdf9, #f7f2e9);
+}
+
+.upi-head h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.05;
+  margin: 8px 0 8px;
+}
+
+.upi-head p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.upi-body {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: 26px;
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.upi-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.upi-qr img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.upi-qr-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upi-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+
+.upi-copy:hover { background: var(--accent-light); }
+
+.upi-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.upi-steps li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #4a4038;
+}
+
+.upi-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.upi-form {
+  padding: 22px 28px 26px;
+  display: grid;
+  gap: 10px;
+}
+
+.upi-form label {
+  font-size: 9.5px;
+  letter-spacing: .18em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.upi-form input[type='text'],
+.upi-form input:not([type]) {
+  height: 46px;
+  width: 100%;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+
+.upi-form input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.upi-hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.upi-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 4px 0 2px;
+}
+
+.upi-file {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upi-submit { justify-self: start; margin-top: 4px; }
+
+.upi-assurance,
+.upi-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.upi-assurance svg { color: var(--success); flex: none; margin-top: 2px; }
+.upi-warning svg { color: var(--accent); flex: none; margin-top: 2px; }
+
+.upi-panel-done {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 24px 28px;
+}
+
+.upi-panel-done h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  margin: 6px 0 6px;
+}
+
+.upi-panel-done p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+
+.upi-status-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* Admin queue */
+
+.upi-queue { margin-bottom: 18px; }
+
+.upi-queue-list { list-style: none; margin: 0; padding: 0; display: grid; }
+
+.upi-queue-list > li { border-top: 1px solid var(--line); }
+
+.upi-queue-list > li.open { background: #fbf8f2; }
+
+.upi-queue-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 4px;
+}
+
+.upi-queue-main { display: grid; gap: 3px; }
+.upi-queue-main strong { font-size: 13px; letter-spacing: .04em; }
+.upi-queue-main span { font-size: 11.5px; color: var(--muted); }
+.upi-queue-utr b { letter-spacing: .08em; color: var(--ink); }
+
+.upi-queue-amount { font-family: var(--font-display); font-size: 22px; }
+
+.upi-queue-actions { display: flex; align-items: center; gap: 8px; }
+
+.upi-queue-review {
+  display: grid;
+  gap: 12px;
+  padding: 0 4px 18px;
+}
+
+.upi-queue-review p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #4a4038; }
+
+.upi-queue-decide { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  .upi-body { grid-template-columns: 1fr; }
+  .upi-qr { max-width: 260px; margin: 0 auto; }
+  .upi-queue-row { grid-template-columns: 1fr auto; }
+  .upi-queue-actions { grid-column: 1 / -1; }
+}

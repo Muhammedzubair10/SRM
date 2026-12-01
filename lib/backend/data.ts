@@ -7,7 +7,7 @@ import { HttpError, db, imageUrl, must, trackingUrl } from '@/lib/backend/core';
 
 export type Row = Record<string, any>;
 
-// ───────────── settings ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export async function getSettingsRow(): Promise<Row> {
   const { data, error } = await db().from('store_settings').select('*').eq('id', 1).maybeSingle();
@@ -21,6 +21,7 @@ export const toSettings = (r: Row): StoreSettings => ({
   freeShippingThreshold: Number(r.free_shipping_threshold), shippingFee: Number(r.shipping_fee), lowStockThreshold: r.low_stock_threshold,
   returnPolicy: r.return_policy, seoTitle: r.seo_title, seoDescription: r.seo_description, contactEmail: r.contact_email, contactPhone: r.contact_phone,
   instagramUrl: r.instagram_url, whatsappNumber: r.whatsapp_number, productOfferCode: r.product_offer_code, productOfferText: r.product_offer_text,
+  upiEnabled: Boolean(r.upi_enabled), upiVpa: r.upi_vpa ?? '', upiPayeeName: r.upi_payee_name ?? '',
 });
 
 /** Saved Luxe band content as the API shows it. Anything missing or invalid is treated as "not configured" (the storefront then uses its built-in copy). */
@@ -35,14 +36,18 @@ export const toLuxeFeature = (r: Row): LuxeFeature | null => {
   return parsed.data;
 };
 
-export const paymentMethods = (): Array<'upi' | 'card' | 'cod'> => (getServerEnv().razorpay ? ['upi', 'card', 'cod'] : ['cod']);
+/** Methods the checkout may offer. UPI scan-and-pay needs only the shop's own VPA; a card/UPI gateway needs Razorpay. */
+export const paymentMethods = (settings?: Row): Array<'upi' | 'card' | 'cod'> => {
+  if (getServerEnv().razorpay) return ['upi', 'card', 'cod'];
+  return settings?.upi_enabled && String(settings.upi_vpa ?? '').trim() ? ['upi', 'cod'] : ['cod'];
+};
 
-// ───────────── catalogue ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ catalogue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const PRODUCT_SELECT = '*, categories(id, name, slug), product_variants(id, sku, size, stock, active, sort_order)';
 
 export function availability(stock: number, threshold: number) {
-  // Public callers only ever see the status — real quantities never leave the server (admin responses carry `stock` separately).
+  // Public callers only ever see the status â€” real quantities never leave the server (admin responses carry `stock` separately).
   return { status: (stock <= 0 ? 'out_of_stock' : stock <= threshold ? 'low_stock' : 'in_stock') as 'in_stock' | 'low_stock' | 'out_of_stock' };
 }
 
@@ -135,7 +140,7 @@ export function selectRelated(current: Row, candidates: Row[], limit: number): R
     .slice(0, limit);
 }
 
-// ───────────── cart pricing ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ cart pricing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const MAX_LINE_QUANTITY = 20;
 const CART_SELECT = 'id, quantity, variant_id, product_variants(id, sku, size, stock, active, products(*))';
@@ -146,7 +151,7 @@ async function evaluateCoupon(code: string, subtotal: number, hasLuxe: boolean):
   if (!coupon || !coupon.active || (coupon.starts_at && Date.parse(coupon.starts_at) > now) || (coupon.ends_at && Date.parse(coupon.ends_at) < now)
     || (coupon.usage_limit !== null && coupon.used_count >= coupon.usage_limit)) return null;
   const description = coupon.description || code;
-  if (subtotal < Number(coupon.min_subtotal)) return { discount: 0, description, reason: `Add ₹${Math.ceil(Number(coupon.min_subtotal) - subtotal)} more to use this code.` };
+  if (subtotal < Number(coupon.min_subtotal)) return { discount: 0, description, reason: `Add â‚¹${Math.ceil(Number(coupon.min_subtotal) - subtotal)} more to use this code.` };
   if (coupon.requires_luxe && !hasLuxe) return { discount: 0, description, reason: 'This code needs a Luxe piece in your bag.' };
   const raw = coupon.kind === 'percent' ? (subtotal * Number(coupon.value)) / 100 : Number(coupon.value);
   return { discount: Math.min(subtotal, Math.round(raw)), description };
@@ -199,7 +204,7 @@ export async function priceCart(cartId: string): Promise<PricedCart> {
   const subtotal = payable.reduce((sum, line) => sum + line.lineTotal, 0);
   const hasLuxe = items.some(item => item.product_variants?.products?.luxe);
 
-  const availableStoreMethods = paymentMethods();
+  const availableStoreMethods = paymentMethods(settings);
   const onlineGatewayConfigured = availableStoreMethods.includes('upi') || availableStoreMethods.includes('card');
   const codAllowed = payable.length > 0 && payable.every(line => line.codEnabled !== false);
   const onlineAllowed = payable.length > 0 && payable.every(line => line.onlinePaymentEnabled !== false);
@@ -251,7 +256,7 @@ export async function applyCoupon(cartId: string, rawCode: string) {
   must(await db().from('carts').update({ coupon_code: code, updated_at: new Date().toISOString() }).eq('id', cartId), 'apply coupon');
 }
 
-// ───────────── orders ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const ORDER_SELECT = '*, order_items(*), order_status_history(to_status, created_at, note, actor_type)';
 

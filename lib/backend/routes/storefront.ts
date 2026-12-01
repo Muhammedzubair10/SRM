@@ -1,8 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
+﻿/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
 import 'server-only';
 import {
   addCartItemSchema, applyCouponSchema, createOrderRequestSchema, createReviewRequestSchema, leadRequestSchema, newsletterRequestSchema, otpRequestSchema,
-  cancelOrderRequestSchema, createReturnRequestSchema, googleSignInSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, verifyPaymentRequestSchema,
+  cancelOrderRequestSchema, createReturnRequestSchema, googleSignInSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, upiProofSubmissionSchema, verifyPaymentRequestSchema,
 } from '@/lib/api/schemas';
 import { CUSTOMER_SESSION_SECONDS, currentCustomer, requireCustomer } from '@/lib/backend/auth';
 import {
@@ -15,6 +15,8 @@ import {
 import { isCancellable, presentOrders, trackingUrl } from '@/lib/backend/returns';
 import { checkOtpRequest, generateOtpCode, hashOtpCode, logOtp, noteRateLimit, noteValidationFailure, otpCodeMatches, type OtpRequestRow } from '@/lib/backend/otp';
 import { verifyGoogleIdToken } from '@/lib/backend/google';
+import { uploadPaymentProof } from '@/lib/backend/payment-proof';
+import { buildUpiIntent, isValidUtr, normaliseUtr } from '@/lib/upi';
 import { shouldSendConfirmation } from '@/lib/backend/email/policy';
 import { createRazorpayOrder, sendLeadEmails, sendOtpEmail, sendOrderEmail, sendReturnEmail, verifyRazorpayPayment } from '@/lib/backend/integrations';
 import { getServerEnv } from '@/lib/env';
@@ -43,7 +45,7 @@ export const heroDto = (r: Row) => ({
   sortOrder: Number(r.sort_order ?? 0), updatedAt: r.updated_at ?? '',
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ health â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ health Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/health', () => ({ status: 'ok' }));
 route('GET', '/ready', async () => {
@@ -57,7 +59,7 @@ route('GET', '/csrf-token', ctx => {
   return { token };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ catalogue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ catalogue Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/products', async ({ url }) => {
   const { page, pageSize } = pageParams(url);
@@ -145,7 +147,7 @@ route('POST', '/products/:slug/reviews', async ctx => {
   const review = must(await db().from('reviews').insert({
     product_id: product.id, customer_id: customer.id, author: customer.name || input.authorName, rating: input.rating, title: input.title, body: input.body, status: 'pending', verified_purchase: Boolean(purchased?.length),
   }).select('id').single(), 'create review') as Row;
-  return json({ id: review.id, status: 'pending', message: 'Thank you â€” your review will appear once it has been moderated.' }, 201);
+  return json({ id: review.id, status: 'pending', message: 'Thank you Ã¢â‚¬â€ your review will appear once it has been moderated.' }, 201);
 });
 
 route('GET', '/categories', async () => ({ items: (must(await db().from('categories').select('*').eq('active', true).order('sort_order'), 'categories') as Row[]).map(categoryDto) }));
@@ -171,7 +173,7 @@ route('GET', '/serviceability', async ({ url }) => {
   return { pincode: parsed.data, serviceable: true, codAvailable: rule.cod_available, estimatedDays: { min: rule.min_days, max: rule.max_days }, message: rule.message };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ content Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('GET', '/content/storefront', async () => {
   const [settings, slides, categories] = await Promise.all([
@@ -187,7 +189,7 @@ route('GET', '/content/pages/:slug', async ({ params }) => {
   return { slug: data.slug, title: data.title, body: data.body, updatedAt: data.updated_at };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ cart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ cart Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 async function cartFor(ctx: { cookies: Record<string, string>; setCookie: (n: string, v: string, s?: number) => void }): Promise<string> {
   const existing = ctx.cookies[COOKIES.cart];
@@ -248,7 +250,7 @@ route('DELETE', '/cart/coupon', async ctx => {
   return (await priceCart(cartId)).cart;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders & payments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ orders & payments Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 const placeErrors: Record<string, [number, string, string]> = {
   out_of_stock: [409, 'out_of_stock', 'An item in your bag just sold out. Review your bag and try again.'],
@@ -273,7 +275,12 @@ route('POST', '/orders', async ctx => {
   await rateLimit(`order:${ctx.ip}`, 20, 3600);
 
   const online = input.paymentMethod !== 'cod';
-  if (online && !getServerEnv().razorpay) throw new HttpError(409, 'payment_unavailable', 'Online payment is not available right now. Please choose Cash on delivery.');
+  // Scan-and-pay needs only the shop's own VPA (no provider); card and gateway UPI need Razorpay.
+  const shopSettings = await getSettingsRow();
+  const upiReady = Boolean(shopSettings.upi_enabled && String(shopSettings.upi_vpa ?? '').trim());
+  const gatewayReady = Boolean(getServerEnv().razorpay);
+  if (input.paymentMethod === 'upi' && !gatewayReady && !upiReady) throw new HttpError(409, 'payment_unavailable', 'UPI is not available right now. Please choose Cash on delivery.');
+  if (input.paymentMethod === 'card' && !gatewayReady) throw new HttpError(409, 'payment_unavailable', 'Online payment is not available right now. Please choose Cash on delivery.');
   const rule = await pincodeRule(input.shippingAddress.pincode);
   if (!rule || !rule.serviceable) throw new HttpError(422, 'not_serviceable', rule?.message ?? 'We do not deliver to this pincode yet.', { 'shippingAddress.pincode': ['Not serviceable'] });
   if (input.paymentMethod === 'cod' && !rule.cod_available) throw new HttpError(422, 'cod_unavailable', 'Cash on delivery is not available for this pincode.');
@@ -322,7 +329,8 @@ route('POST', '/orders', async ctx => {
 
   const payment = must(await db().from('payments').select('id, provider, status').eq('order_id', orderId).single(), 'payment') as Row;
   let action: unknown = null;
-  if (online) {
+  const manualUpi = input.paymentMethod === 'upi' && !gatewayReady;
+  if (online && !manualUpi) {
     try {
       const total = priced.cart.totals.total;
       const provider = await createRazorpayOrder(total, String(orderId));
@@ -335,6 +343,12 @@ route('POST', '/orders', async ctx => {
     }
   }
   const order = toOrder((await loadOrder(orderId as string))!);
+  if (manualUpi) {
+    const total = priced.cart.totals.total;
+    const vpa = String(shopSettings.upi_vpa).trim();
+    const payeeName = String(shopSettings.upi_payee_name ?? '').trim() || order.contact.name || 'SRM';
+    action = { type: 'upi', vpa, payeeName, amount: total, intent: buildUpiIntent({ vpa, payeeName, amount: total, reference: order.number, note: `Order ${order.number}` }), reference: order.number };
+  }
   const response = { order, payment: { id: payment.id, provider: payment.provider, status: order.paymentStatus, action }, lookupToken };
   await db().from('idempotency_keys').insert({ key, fingerprint, response });
   if (!online) await sendOrderEmail(orderMailData(order), 'confirmation');
@@ -365,6 +379,65 @@ const loadAccessible = async (ctx: Parameters<typeof orderAccess>[0]) => {
   await orderAccess(ctx, row);
   return row;
 };
+
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ scan-and-pay (UPI, no provider) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const upiPaymentOf = async (orderId: string) => {
+  const { data } = await db().from('payments').select('id, status, amount, utr, proof_path, submitted_at').eq('order_id', orderId).maybeSingle();
+  return (data ?? null) as Row | null;
+};
+
+/** The shop's address plus a QR intent that already carries this order's exact amount. Read by the confirmation screen. */
+route('GET', '/orders/:id/upi', async ctx => {
+  const order = await loadAccessible(ctx);
+  if (order.payment_method !== 'upi') throw new HttpError(404, 'not_found', 'This order is not paid by UPI.');
+  const payment = await upiPaymentOf(order.id);
+  if (!payment) throw new HttpError(404, 'not_found', 'Payment not found.');
+  const settings = await getSettingsRow();
+  if (!settings.upi_enabled || !String(settings.upi_vpa ?? '').trim()) throw new HttpError(409, 'payment_unavailable', 'UPI is not available right now.');
+  const vpa = String(settings.upi_vpa).trim();
+  const payeeName = String(settings.upi_payee_name ?? '').trim() || 'SRM';
+  const amount = Number(payment.amount);
+  return {
+    vpa, payeeName, amount,
+    intent: buildUpiIntent({ vpa, payeeName, amount, reference: String(order.number), note: `Order ${order.number}` }),
+    reference: String(order.number), status: payment.status,
+    utr: payment.utr ?? null, hasProof: Boolean(payment.proof_path), submittedAt: payment.submitted_at ?? null,
+  };
+});
+
+/**
+ * The customer has paid in their own UPI app and tells us which transaction it was. The order becomes "payment verification pending" for an
+ * admin; it is never marked paid by the browser. A UTR can only be claimed once across the shop, and submitting again before review simply
+ * replaces the reference on the same order rather than creating a second claim.
+ */
+route('POST', '/orders/:id/upi', async ctx => {
+  const order = await loadAccessible(ctx);
+  if (order.payment_method !== 'upi') throw new HttpError(409, 'not_upi', 'This order is not paid by UPI.');
+  if (order.payment_status === 'paid') throw new HttpError(409, 'already_paid', 'This order is already paid.');
+  await rateLimit(`upi-submit:${order.id}`, 6, 3600, 'Too many attempts for this order. Please contact us.');
+  const input = await ctx.body(upiProofSubmissionSchema);
+  const utr = normaliseUtr(input.utr);
+  if (!isValidUtr(utr)) throw new HttpError(422, 'utr_invalid', 'That transaction reference does not look right. It is the 12-digit reference from your UPI app.', { utr: ['Enter the reference from your UPI app'] });
+  const payment = await upiPaymentOf(order.id);
+  if (!payment) throw new HttpError(404, 'not_found', 'Payment not found.');
+
+  const { data: clash } = await db().from('payments').select('id').neq('id', payment.id).eq('utr', utr).maybeSingle();
+  if (clash) throw new HttpError(409, 'utr_reused', 'That transaction reference is already recorded for another order. Check your UPI app and try again.');
+
+  const proofPath = input.proofDataUrl ? await uploadPaymentProof(String(payment.id), input.proofDataUrl) : null;
+  const submittedAt = new Date().toISOString();
+  const updated = await db().from('payments').update({
+    utr, status: 'pending_verification', submitted_at: submittedAt, ...(proofPath ? { proof_path: proofPath } : {}),
+  }).eq('id', payment.id);
+  if (updated.error) {
+    if (isUnique(updated.error)) throw new HttpError(409, 'utr_reused', 'That transaction reference is already recorded for another order. Check your UPI app and try again.');
+    throw new HttpError(500, 'server_error', 'Something went wrong.');
+  }
+  must(await db().from('orders').update({ payment_status: 'pending_verification' }).eq('id', order.id), 'order');
+  console.warn('[upi] reference submitted', { order: order.number });
+  return { status: 'pending_verification', utr, submittedAt };
+});
 
 route('POST', '/orders/:id/cancel', async ctx => {
   const row = await loadAccessible(ctx);
@@ -442,7 +515,7 @@ route('GET', '/me/orders', async ctx => {
   return { items: await presentOrders((data ?? []) as Row[]), total: count ?? 0, page, pageSize };
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customer account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ customer account Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 /**
  * Customer sign-in by an e-mailed numeric code.
@@ -574,7 +647,7 @@ route('DELETE', '/me/addresses/:id', async ctx => {
   return null;
 });
 
-// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ newsletter & leads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ newsletter & leads Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 route('POST', '/newsletter/subscriptions', async ctx => {
   const { email } = await ctx.body(newsletterRequestSchema);

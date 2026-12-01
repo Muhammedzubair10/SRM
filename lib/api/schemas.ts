@@ -1,4 +1,4 @@
-import { z } from 'zod';
+﻿import { z } from 'zod';
 import { PRINT_CATEGORY_GROUPS, PRINT_MAX_LENGTH } from '@/lib/product-print';
 import { sizeGuideSchema } from '@/lib/size-guide';
 import { parseTrackingUrl } from '@/lib/tracking-url';
@@ -19,7 +19,7 @@ import { effectiveMediaType } from '@/lib/hero-media';
  * - Prices, totals, stock and payment state are always server-authoritative.
  */
 
-// ───────────────────────── primitives ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ primitives â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** Site-relative path or https URL only. Rejects `javascript:`, `data:` and protocol-relative URLs. */
 export const safeUrl = z.string().min(1).max(2048).refine(
@@ -38,7 +38,7 @@ export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 export const paymentMethodSchema = z.enum(['upi', 'card', 'cod']);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
-// ───────────────────────── catalogue ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ catalogue â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const availabilitySchema = z.object({
   status: z.enum(['in_stock', 'low_stock', 'out_of_stock']),
@@ -125,7 +125,7 @@ export const inventoryAvailabilitySchema = z.object({
 });
 export type InventoryAvailability = z.infer<typeof inventoryAvailabilitySchema>;
 
-// ───────────────────────── content / CMS ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ content / CMS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const instagramUrlSchema = z
   .string()
@@ -174,6 +174,10 @@ export const storeSettingsSchema = z.object({
   /** Optional offer strip on product pages. The code must exist as a coupon in the backend. */
   productOfferCode: z.string().max(40).nullish(),
   productOfferText: z.string().max(160).nullish(),
+  /** Scan-and-pay: the shop's own UPI address, shown as a QR at checkout. Off until the owner configures it. */
+  upiEnabled: z.boolean().default(false),
+  upiVpa: z.string().max(255).default(''),
+  upiPayeeName: z.string().max(80).default(''),
 });
 export type StoreSettings = z.infer<typeof storeSettingsSchema>;
 
@@ -240,7 +244,7 @@ export type StorefrontContent = z.infer<typeof storefrontContentSchema>;
 export const legalPageSchema = z.object({ slug: z.string(), title: z.string().max(160), body: z.string().max(100_000), updatedAt: isoDateTime });
 export type LegalPage = z.infer<typeof legalPageSchema>;
 
-// ───────────────────────── reviews ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ reviews â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const reviewSchema = z.object({
   id,
@@ -278,7 +282,7 @@ export type CreateReviewRequest = z.infer<typeof createReviewRequestSchema>;
 export const createReviewResponseSchema = z.object({ id, status: z.enum(['pending', 'published']), message: z.string().max(300).nullish() });
 export type CreateReviewResponse = z.infer<typeof createReviewResponseSchema>;
 
-// ───────────────────────── customer auth ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customer auth â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** A signed-in customer. The e-mail address is the identity; the phone is optional profile data filled in at checkout. */
 export const customerSchema = z.object({ id, email: z.string().email(), phone: z.string().nullish(), name: z.string().max(120).nullish() });
@@ -296,7 +300,7 @@ export const googleSignInSchema = z.object({ credential: z.string().min(20).max(
 export const sessionSchema = z.object({ customer: customerSchema });
 export type OtpRequestResponse = z.infer<typeof otpRequestResponseSchema>;
 
-// ───────────────────────── cart / pricing ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ cart / pricing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const cartLineSchema = z.object({
   id,
@@ -342,7 +346,7 @@ export const addCartItemSchema = z.object({ variantId: id, quantity: z.number().
 export const updateCartItemSchema = z.object({ quantity: z.number().int().min(0).max(20) });
 export const applyCouponSchema = z.object({ code: z.string().trim().min(1).max(40) });
 
-// ───────────────────────── orders / payments ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders / payments â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const addressSchema = z.object({
   line1: z.string().trim().min(3).max(200),
@@ -368,7 +372,7 @@ export const orderLineSchema = z.object({
 });
 export const orderStatusSchema = z.enum(['pending_payment', 'confirmed', 'processing', 'packed', 'shipped', 'delivered', 'cancelled', 'refunded']);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
-export const paymentStatusSchema = z.enum(['unpaid', 'pending', 'paid', 'failed', 'cod_pending', 'refunded']);
+export const paymentStatusSchema = z.enum(['unpaid', 'pending', 'pending_verification', 'paid', 'failed', 'cod_pending', 'refunded']);
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
 export const returnStatusSchema = z.enum(['requested', 'approved', 'rejected', 'received', 'refund_pending', 'completed']);
 export const refundSchema = z.object({ amount: z.number(), status: z.enum(['pending', 'completed', 'failed']), reference: z.string().nullable(), method: z.string() });
@@ -412,6 +416,8 @@ export type Order = z.infer<typeof orderSchema>;
 export const paymentActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('redirect'), url: z.string().url().startsWith('https://') }),
   z.object({ type: z.literal('sdk'), provider: z.string().min(1), payload: z.record(z.string(), z.unknown()) }),
+  /** Scan-and-pay: the customer pays the shop's VPA directly, then submits a UTR for manual verification. */
+  z.object({ type: z.literal('upi'), vpa: z.string(), payeeName: z.string(), amount: money, intent: z.string(), reference: z.string() }),
 ]);
 export type PaymentAction = z.infer<typeof paymentActionSchema>;
 
@@ -430,9 +436,40 @@ export const createOrderResponseSchema = z.object({
 });
 export type CreateOrderResponse = z.infer<typeof createOrderResponseSchema>;
 export const verifyPaymentRequestSchema = z.object({ payload: z.record(z.string(), z.unknown()) });
+
+/**
+ * What the confirmation screen needs to draw the QR after a reload: the shop's address, the exact amount and the intent URI.
+ * status mirrors the payment row so the screen knows whether a UTR is still awaited or already queued for review.
+ */
+export const upiInstructionsSchema = z.object({
+  vpa: z.string(), payeeName: z.string(), amount: money, intent: z.string(), reference: z.string(),
+  status: paymentStatusSchema, utr: z.string().nullish(), hasProof: z.boolean(), submittedAt: isoDateTime.nullish(),
+});
+export type UpiInstructions = z.infer<typeof upiInstructionsSchema>;
+
+/** A data URL keeps the upload on the same JSON/CSRF path as every other write; the server sniffs the real type. */
+export const upiProofSubmissionSchema = z.object({
+  utr: z.string().min(6).max(40),
+  proofDataUrl: z.string().max(2_800_000).nullish(),
+});
+export const upiProofResultSchema = z.object({ status: paymentStatusSchema, utr: z.string(), submittedAt: isoDateTime.nullish() });
+
+/** One row of the admin's "payments to verify" queue. */
+export const adminPendingPaymentSchema = z.object({
+  paymentId: z.string(), orderId: z.string(), orderNumber: z.string(), amount: money,
+  utr: z.string().nullish(), submittedAt: isoDateTime.nullish(), proofUrl: z.string().nullish(),
+  customerName: z.string().nullish(), customerEmail: z.string().nullish(), createdAt: isoDateTime,
+});
+export const adminPendingPaymentsSchema = z.object({ items: z.array(adminPendingPaymentSchema), total: z.number().int() });
+export const adminVerifyPaymentResultSchema = z.object({ ok: z.boolean(), status: z.string() });
+
+export const adminVerifyPaymentSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+  note: z.string().max(300).nullish(),
+});
 export const orderListSchema = paginated(orderSchema);
 
-// ───────────────────────── newsletter / leads ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ newsletter / leads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const newsletterRequestSchema = z.object({ email: emailSchema, consent: z.literal(true) });
 export const newsletterResponseSchema = z.object({ status: z.enum(['pending_confirmation', 'subscribed']) });
@@ -448,7 +485,7 @@ export const leadRequestSchema = z.object({
 export type LeadRequest = z.infer<typeof leadRequestSchema>;
 export const leadResponseSchema = z.object({ id });
 
-// ───────────────────────── admin ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ admin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const adminUserSchema = z.object({ id, email: z.string().email(), name: z.string().max(120), role: z.enum(['owner', 'manager', 'content', 'support']) });
 export type AdminUser = z.infer<typeof adminUserSchema>;
@@ -673,7 +710,7 @@ export const savedAddressListSchema = z.object({ items: z.array(savedAddressSche
 
 export const bulkFlagRequestSchema = z.object({ flag: z.enum(['luxe', 'bestSeller', 'newArrival']), value: z.boolean() });
 
-// ───────────────────────── errors / misc ─────────────────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ errors / misc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const apiErrorBodySchema = z.object({
   error: z.object({

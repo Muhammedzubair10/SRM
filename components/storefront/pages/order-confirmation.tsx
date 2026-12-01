@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Check, Clock3, PackageCheck, X } from 'lucide-react';
@@ -7,6 +7,7 @@ import { useStorefrontData } from '@/components/providers/storefront-data';
 import { RouteLink } from '@/components/ui/route-link';
 import { Footer } from '@/components/storefront/footer';
 import { OrderActions } from '@/components/storefront/order-actions';
+import { UpiPayment } from '@/components/storefront/upi-payment';
 import { api } from '@/lib/api/client';
 import { errorMessage, isApiError } from '@/lib/api/errors';
 import type { Order, PaymentStatus } from '@/lib/api/schemas';
@@ -14,7 +15,7 @@ import { money } from '@/lib/format';
 
 const METHOD_LABEL: Record<Order['paymentMethod'], string> = { upi: 'UPI', card: 'Card', cod: 'Cash on delivery' };
 const PAYMENT_LABEL: Record<PaymentStatus, string> = {
-  paid: 'Paid', cod_pending: 'Pay on delivery', pending: 'Awaiting confirmation', unpaid: 'Awaiting payment', failed: 'Failed', refunded: 'Refunded',
+  paid: 'Paid', cod_pending: 'Pay on delivery', pending: 'Awaiting payment', pending_verification: 'Payment verification pending', unpaid: 'Awaiting payment', failed: 'Failed', refunded: 'Refunded',
 };
 
 /**
@@ -28,14 +29,14 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
     queryKey: ['order', orderId],
     queryFn: () => api.orders.get(orderId, token || undefined),
     enabled: Boolean(orderId),
-    refetchInterval: current => { const status = current.state.data?.paymentStatus; if (status === 'pending' || status === 'unpaid') return 3000; const fulfilment = current.state.data?.status; return fulfilment && !['delivered', 'cancelled', 'refunded'].includes(fulfilment) ? 30000 : false; },
+    refetchInterval: current => { const status = current.state.data?.paymentStatus; if (status === 'pending' || status === 'unpaid') return 3000; if (status === 'pending_verification') return 60000; const fulfilment = current.state.data?.status; return fulfilment && !['delivered', 'cancelled', 'refunded'].includes(fulfilment) ? 30000 : false; },
   });
   const order = query.data;
 
   if (!orderId || (query.isError && isApiError(query.error) && query.error.status === 404)) {
     return <><main className="order-confirmation"><div className="confirmation-mark"><X size={35} /></div><span className="eyebrow">ORDER NOT FOUND</span><h1>We couldn't find<br /><em>that order.</em></h1><p>The link may be incomplete or has expired. If you just placed an order, contact us at {settings.contactEmail} with your order number.</p><div className="confirmation-actions"><RouteLink href="/" className="button button-dark" onClick={onTransition}>BACK HOME <ArrowRight size={16} /></RouteLink></div></main><Footer /></>;
   }
-  if (query.isLoading) return <><main className="order-confirmation"><div className="loading-state" role="status"><Clock3 size={28} />Loading your order…</div></main><Footer /></>;
+  if (query.isLoading) return <><main className="order-confirmation"><div className="loading-state" role="status"><Clock3 size={28} />Loading your orderâ€¦</div></main><Footer /></>;
   if (query.isError || !order) {
     return <><main className="order-confirmation"><div className="error-state" role="alert"><p>{errorMessage(query.error)}</p><button className="button button-dark" onClick={() => query.refetch()}>TRY AGAIN</button></div></main><Footer /></>;
   }
@@ -44,6 +45,8 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
   const placed = order.paymentStatus === 'paid' || order.paymentStatus === 'cod_pending';
   const failed = order.paymentStatus === 'failed';
   const awaiting = order.paymentStatus === 'pending' || order.paymentStatus === 'unpaid';
+  const verifying = order.paymentStatus === 'pending_verification';
+  const manualUpi = order.paymentMethod === 'upi';
   const eyebrow = placed ? 'ORDER PLACED' : failed ? 'PAYMENT FAILED' : order.paymentStatus === 'refunded' ? 'ORDER REFUNDED' : 'AWAITING PAYMENT';
   return <><main className="order-confirmation">
     <div className="confirmation-mark">{placed ? <Check size={35} /> : failed ? <X size={35} /> : <Clock3 size={35} />}</div>
@@ -56,9 +59,10 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
         : awaiting
           ? `Thanks, ${firstName}. We haven't received confirmation from your payment provider yet. This page updates automatically.`
           : `This order is ${order.status.replace(/_/g, ' ')}.`}</p>
-    <div className="confirmation-receipt"><div><span>ORDER NUMBER</span><strong>{order.number}</strong></div><div><span>ORDER TOTAL</span><strong>{money(order.totals.total)}</strong></div><div><span>PAYMENT</span><strong>{METHOD_LABEL[order.paymentMethod]} · {PAYMENT_LABEL[order.paymentStatus]}</strong></div></div>
+    <div className="confirmation-receipt"><div><span>ORDER NUMBER</span><strong>{order.number}</strong></div><div><span>ORDER TOTAL</span><strong>{money(order.totals.total)}</strong></div><div><span>PAYMENT</span><strong>{METHOD_LABEL[order.paymentMethod]} Â· {PAYMENT_LABEL[order.paymentStatus]}</strong></div></div>
     <div className="confirmation-next"><PackageCheck size={20} /><div><strong>{placed ? "You're all set." : 'Need a hand?'}</strong><span>We'll email you automatically each time your order status changes.</span></div></div>
 
+    {manualUpi && (awaiting || verifying) && <UpiPayment orderId={order.id} token={token} onSubmitted={() => void query.refetch()} />}
     <OrderActions order={order} token={token} contactEmail={settings.contactEmail} />
     <div className="confirmation-actions">{failed || awaiting ? <RouteLink href="/bag" className="button button-dark" onClick={onTransition}>BACK TO YOUR BAG <ArrowRight size={16} /></RouteLink> : <RouteLink href="/collections/new-arrivals" className="button button-dark" onClick={onTransition}>KEEP EXPLORING <ArrowRight size={16} /></RouteLink>}<RouteLink href="/" className="button button-outline" onClick={onTransition}>BACK HOME</RouteLink></div>
   </main><Footer /></>;

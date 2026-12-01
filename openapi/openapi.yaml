@@ -332,6 +332,48 @@ paths:
         '200': { description: Orders, content: { application/json: { schema: { $ref: '#/components/schemas/OrderList' } } } }
         '401': { $ref: '#/components/responses/Error' }
 
+  /orders/{id}/upi:
+    get:
+      tags: [Orders]
+      operationId: upiInstructions
+      summary: UPI instructions for one order (shop VPA, this order's amount, QR intent) — authorised by the order lookup token
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: token, in: query, schema: { type: string } }]
+      responses:
+        '200': { description: Instructions, content: { application/json: { schema: { $ref: '#/components/schemas/UpiInstructions' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [Orders]
+      operationId: submitUpiReference
+      summary: Submit the UPI transaction reference (and an optional screenshot) so an admin can verify the payment
+      security: [{ csrf: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: token, in: query, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpiProofSubmission' } } } }
+      responses:
+        '200': { description: Recorded, content: { application/json: { schema: { $ref: '#/components/schemas/UpiProofResult' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
+  /admin/payments:
+    get:
+      tags: [Admin]
+      operationId: adminPendingPayments
+      summary: Payments waiting for a bank-statement check (scan-and-pay)
+      security: [{ adminSession: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: pageSize, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Queue, content: { application/json: { schema: { $ref: '#/components/schemas/AdminPendingPayments' } } } }
+  /admin/payments/{id}/verify:
+    post:
+      tags: [Admin]
+      operationId: adminVerifyPayment
+      summary: Approve or reject a submitted UPI reference (approving confirms the order and emails the customer)
+      security: [{ adminSession: [] }, { csrf: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AdminVerifyPayment' } } } }
+      responses:
+        '200': { description: Decision recorded }
+        '409': { $ref: '#/components/responses/Error' }
   /auth/google:
     post:
       tags: [Customer auth]
@@ -1256,6 +1298,58 @@ components:
       required: [id, email]
       description: Customers sign in with an e-mail address. `phone` is optional profile data collected at checkout, not an identity.
       properties: { id: { type: string }, email: { type: string, format: email }, phone: { type: [string, 'null'] }, name: { type: [string, 'null'] } }
+    UpiInstructions:
+      type: object
+      required: [vpa, payeeName, amount, intent, reference, status, hasProof]
+      properties:
+        vpa: { type: string }
+        payeeName: { type: string }
+        amount: { type: number }
+        intent: { type: string, description: 'upi://pay?... URI encoding this order number and exact amount' }
+        reference: { type: string }
+        status: { type: string, enum: [unpaid, pending, pending_verification, paid, failed, cod_pending, refunded] }
+        utr: { type: [string, 'null'] }
+        hasProof: { type: boolean }
+        submittedAt: { type: [string, 'null'] }
+    UpiProofSubmission:
+      type: object
+      required: [utr]
+      properties:
+        utr: { type: string, minLength: 6, maxLength: 40 }
+        proofDataUrl: { type: [string, 'null'], description: 'data:image/(png|jpeg|webp);base64,… up to 2.8 MB of encoded text' }
+    UpiProofResult:
+      type: object
+      required: [status, utr]
+      properties:
+        status: { type: string }
+        utr: { type: string }
+        submittedAt: { type: [string, 'null'] }
+    AdminPendingPayments:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AdminPendingPayment' } }
+        total: { type: integer }
+    AdminPendingPayment:
+      type: object
+      required: [paymentId, orderId, orderNumber, amount, createdAt]
+      properties:
+        paymentId: { type: string }
+        orderId: { type: string }
+        orderNumber: { type: string }
+        amount: { type: number }
+        utr: { type: [string, 'null'] }
+        submittedAt: { type: [string, 'null'] }
+        proofUrl: { type: [string, 'null'] }
+        customerName: { type: [string, 'null'] }
+        customerEmail: { type: [string, 'null'] }
+        createdAt: { type: string }
+    AdminVerifyPayment:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approve, reject] }
+        note: { type: [string, 'null'] }
     GoogleSignInRequest:
       type: object
       required: [credential]
