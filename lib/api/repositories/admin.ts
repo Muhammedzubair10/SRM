@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+﻿import type { z } from 'zod';
 import { ApiError, errorFromResponse } from '@/lib/api/errors';
 import type { Caller } from '@/lib/api/http';
 import { loadCsrfToken } from '@/lib/api/browser-transport';
@@ -8,7 +8,7 @@ import {
   apiErrorBodySchema, dashboardSummarySchema, heroSlideSchema, orderSchema, storeSettingsSchema, categorySchema, uploadResponseSchema,
   type AdminProductInput, type CreateCustomPrintOption, type StoreSettings, type UpdateOrderStatus,
   returnListSchema, returnSchema, type UpdateReturn, heroVideoUploadResultSchema, heroVideoAcceptedSchema, heroVideoSessionSchema, heroVideoJobSchema, adminHeroOrderResultSchema, type HeroSlideInput,
-  customPrintOptionListSchema, customPrintOptionSchema, adminPendingPaymentsSchema, adminVerifyPaymentResultSchema,
+  customPrintOptionListSchema, customPrintOptionSchema, adminPendingPaymentsSchema, adminVerifyPaymentResultSchema, logoBlurResponseSchema,
   adminCustomerListSchema, adminCustomerSummarySchema,
 } from '@/lib/api/schemas';
 
@@ -165,6 +165,9 @@ export const adminRepository = (call: Caller) => ({
     removePage: (slug: string) => call(`/admin/pages/${encodeURIComponent(slug)}`, null, { method: 'DELETE' }),
   },
   uploads: {
+    /** Renders the boxes the admin drew over a brand mark; the untouched file is deleted from the public bucket by the server. */
+    blurLogo: (sourceUrl: string, masks: Array<{ x: number; y: number; w: number; h: number; mode?: 'blur' | 'pixelate' | 'fill' }>) =>
+      call('/admin/uploads/logo-blur', logoBlurResponseSchema, { method: 'POST', body: { sourceUrl, masks } }),
     upload: uploadImage,
     uploadBannerVideo: (file: File, mode: HeroVideoMode, onProgress?: (percent: number) => void, signal?: AbortSignal) => chunkedVideoUpload(call, file, mode, onProgress, signal),
     uploadBannerVideoSingleRequest: uploadVideo,

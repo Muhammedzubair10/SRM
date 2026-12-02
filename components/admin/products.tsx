@@ -2,11 +2,12 @@
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Plus, Search, ShieldCheck, Shirt } from 'lucide-react';
+import { Check, Eraser, Plus, Search, ShieldCheck, Shirt } from 'lucide-react';
 import { useUi } from '@/components/providers/app-providers';
 import { AdminDataState } from '@/components/admin/data-state';
 import { useConfirm } from '@/components/admin/confirm-dialog';
 import { ImageUploader } from '@/components/admin/image-uploader';
+import { LogoBlurTool } from '@/components/admin/logo-blur-tool';
 import { SmartImage } from '@/components/ui/smart-image';
 import { api } from '@/lib/api/client';
 import { ApiError, errorMessage } from '@/lib/api/errors';
@@ -50,6 +51,7 @@ export function AdminProducts() {
   const [customPrintName, setCustomPrintName] = useState('');
   const [customPrintError, setCustomPrintError] = useState('');
   const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [logoOpen, setLogoOpen] = useState(false);
   // Bumped on every confirmed save so the form (image uploader progress, combo/number inputs) remounts with no leftover local state.
   const [formNonce, setFormNonce] = useState(0);
   const editorRef = useRef<HTMLElement>(null);
@@ -263,7 +265,7 @@ export function AdminProducts() {
               {draft.stockMessageMode === 'none' && <small>No extra stock message is shown. Real availability and sold-out sizes are always shown.</small>}
             </fieldset>
             <div className="admin-form-two"><label>Colour name<ComboInput value={draft.color} onChange={name => { const hex = colorToHex(name); setDraft(current => (current ? { ...current, color: name, colorHex: hex ?? current.colorHex } : current)); }} options={Object.keys(COLOR_SWATCHES)} placeholder="Pick or type a colour, or a #hex" /></label><label>Colour swatch<input type="color" value={draft.colorHex} onChange={e => patch('colorHex', e.target.value)} /></label></div>
-            <ImageUploader label="Product images" images={draft.images} onChange={images => patch('images', images)} hint="The first image is the primary image shown on cards. JPEG, PNG, WebP or AVIF · up to 10 MB each (larger images up to 50 MB auto-optimized)." />
+            <ImageUploader label="Product images" images={draft.images} onChange={images => patch('images', images)} hint="The first image is the primary image shown on cards. JPEG, PNG, WebP or AVIF · up to 10 MB each (larger images up to 50 MB auto-optimized)." />{draft.images.length > 0 && <button type="button" className="admin-secondary-btn logo-open" onClick={() => setLogoOpen(true)}><Eraser size={15} /> Hide a brand logo on these photos</button>}{logoOpen && <LogoBlurTool images={draft.images} onReplace={(from, to) => patch('images', draft.images.map(url => (url === from ? to : url)))} onClose={() => setLogoOpen(false)} />}
             <label>Badge (optional)<input maxLength={40} value={draft.badge} onChange={e => patch('badge', e.target.value)} placeholder="e.g. NEW DROP" /></label>
             <label>Description<textarea rows={4} maxLength={5000} value={draft.description} onChange={e => patch('description', e.target.value)} placeholder="Product description" /></label>
             <div className="admin-form-two"><label>Fit<ComboInput value={draft.fit} onChange={fit => patch('fit', fit)} options={FIT_OPTIONS} placeholder="Select or type a fit" /></label><label>Material<ComboInput value={draft.material} onChange={material => patch('material', material)} options={MATERIAL_OPTIONS} placeholder="Select or type a material" /></label></div>

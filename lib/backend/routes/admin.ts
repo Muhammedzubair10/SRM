@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import {
   adminCategoryCreateSchema, adminCategoryUpdateSchema, createCustomPrintOptionSchema, luxeFeatureSchema, adminLoginRequestSchema, adminPageInputSchema, adminProductInputSchema, adminVerifyPaymentSchema, bulkFlagRequestSchema,
-  storeSettingsSchema, updateLeadStatusSchema, updateOrderStatusSchema, updateReturnSchema, updateReviewStatusSchema,
+  logoBlurRequestSchema, storeSettingsSchema, updateLeadStatusSchema, updateOrderStatusSchema, updateReturnSchema, updateReviewStatusSchema,
 } from '@/lib/api/schemas';
 import { CATEGORY_PRINT_OPTIONS, normalizePrintValue, validateCustomPrint } from '@/lib/product-print';
 import { ADMIN_SESSION_SECONDS, requireAdmin } from '@/lib/backend/auth';
@@ -19,6 +19,7 @@ import {
 import { ORDER_SELECT, PRODUCT_SELECT, getSettingsRow, sizeGuidesFor, loadOrder, orderMailData, toAdminProduct, toLuxeFeature, toOrder, toProducts, toSettings, type Row } from '@/lib/backend/data';
 import { sendOrderEmail, sendReturnEmail } from '@/lib/backend/integrations';
 import { paymentProofUrl } from '@/lib/backend/payment-proof';
+import { parseMasks, renderLogoBlur } from '@/lib/backend/logo-blur';
 import { presentOrders, toReturnDto, trackingUrl } from '@/lib/backend/returns';
 import { cleanupBannerVideos } from '@/lib/backend/routes/hero-banners';
 import { heroDto } from '@/lib/backend/routes/storefront';
@@ -48,7 +49,7 @@ async function removeIfUnreferenced(released: string[]) {
 
 const categoryDto = (r: Row) => ({ id: r.id, name: r.name, slug: r.slug, image: imageUrl(r.image), active: r.active });
 
-// ───────────── auth ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ auth â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('POST', '/admin/auth/login', async ctx => {
   const { email, password } = await ctx.body(adminLoginRequestSchema);
@@ -75,7 +76,7 @@ route('POST', '/admin/auth/logout', async ctx => {
 });
 route('GET', '/admin/auth/me', async ctx => ({ admin: await requireAdmin(ctx) }));
 
-// ───────────── dashboard ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/admin/dashboard/summary', async ctx => {
   await requireAdmin(ctx, 'dashboard');
@@ -99,7 +100,7 @@ route('GET', '/admin/dashboard/summary', async ctx => {
   };
 });
 
-// ───────────── products ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ products â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 async function adminProductById(id: string) {
@@ -227,7 +228,7 @@ route('DELETE', '/admin/products/:id', async ctx => {
   return null;
 });
 
-// ───────────── categories ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ categories â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/admin/categories', async ctx => {
   await requireAdmin(ctx, 'catalog');
@@ -269,17 +270,17 @@ route('DELETE', '/admin/categories/:id', async ctx => {
   if (!category) throw new HttpError(404, 'not_found', 'Category not found.');
   // Never cascade: products (any status) and banners that still point here must be moved first.
   const { count: products } = await db().from('products').select('id', { count: 'exact', head: true }).eq('category_id', category.id);
-  if (products) throw new HttpError(409, 'category_in_use', `“${category.name}” still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
+  if (products) throw new HttpError(409, 'category_in_use', `â€œ${category.name}â€ still has ${products} product${products === 1 ? '' : 's'}. Move ${products === 1 ? 'it' : 'them'} to another category first.`);
   const { data: banners } = await db().from('hero_slides').select('title').ilike('href', `%/collections/${category.slug}%`);
-  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (“${banners[0].title}”) still links to this category. Change its destination first.`);
+  if (banners?.length) throw new HttpError(409, 'category_in_use', `A homepage banner (â€œ${banners[0].title}â€) still links to this category. Change its destination first.`);
   const { error } = await db().from('categories').delete().eq('id', category.id);
-  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `“${category.name}” is still referenced by products.`);
+  if (error?.code === '23503') throw new HttpError(409, 'category_in_use', `â€œ${category.name}â€ is still referenced by products.`);
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   await removeIfUnreferenced([category.image]);
   return null;
 });
 
-// ───────────── print options ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ print options â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const isPrintOptionsTableMissing = (error: { code?: string; message?: string } | null | undefined) =>
   Boolean(error && (error.code === '42P01' || error.code === 'PGRST205' || /product_print_options/.test(error.message ?? '') && /does not exist|not find/i.test(error.message ?? '')));
@@ -352,7 +353,7 @@ route('POST', '/admin/print-options', async ctx => {
   }, 201);
 });
 
-// ───────────── orders ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ orders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/admin/orders/export.csv', async ctx => {
   await requireAdmin(ctx, 'orders');
@@ -372,7 +373,7 @@ route('GET', '/admin/orders', async ctx => {
   if (error) throw new HttpError(500, 'server_error', 'Something went wrong.');
   return { items: await presentOrders((data ?? []) as Row[]), total: count ?? 0, page, pageSize };
 });
-// ───────────── UPI payments awaiting manual verification ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ UPI payments awaiting manual verification â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /**
  * The queue behind scan-and-pay. Every row is a customer's claim that money was sent: the reference, the amount, when it was submitted and,
@@ -426,7 +427,7 @@ route('GET', '/admin/payments', async ctx => {
   return { items, total: count ?? 0, summary };
 });
 
-// ───────────── customers ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ customers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 /** How the shop is growing: how many people made an account, when, and whether they bought something. */
 route('GET', '/admin/customers/summary', async ctx => {
@@ -513,7 +514,7 @@ route('GET', '/admin/customers', async ctx => {
 
 /**
  * Approving is what marks the money as received: it is a bank-statement decision, never the browser's. The database function is idempotent and
- * moves pending_payment → confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
+ * moves pending_payment â†’ confirmed in one transaction. Rejecting sends the order back to "waiting for payment" so the customer can pay again
  * (a fresh attempt simply replaces the reference).
  */
 route('POST', '/admin/payments/:id/verify', async ctx => {
@@ -555,7 +556,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Order not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' → ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That status change is not allowed (${(error.details ?? '').replace('->', ' â†’ ')}).`);
     console.error('[backend] transition_order', message);
     throw new HttpError(500, 'server_error', 'Something went wrong.');
   }
@@ -564,7 +565,7 @@ route('PATCH', '/admin/orders/:id/status', async ctx => {
   return order;
 });
 
-// ───────────── returns ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ returns â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const RETURN_SELECT = '*, return_items(order_item_id, quantity), orders(*, order_items(*), order_status_history(to_status, created_at, note, actor_type))';
 route('GET', '/admin/returns', async ctx => {
@@ -588,7 +589,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   if (error) {
     const message = error.message ?? '';
     if (message.includes('not_found')) throw new HttpError(404, 'not_found', 'Return not found.');
-    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' → ')}).`);
+    if (message.includes('invalid_transition')) throw new HttpError(409, 'invalid_transition', `That return status change is not allowed (${(error.details ?? '').replace('->', ' â†’ ')}).`);
     if (message.includes('refund_reference_required')) throw new HttpError(422, 'refund_reference_required', 'Enter the refund reference (bank/UPI/provider ID) to confirm the money was actually refunded.', { refundReference: ['Required'] });
     if (message.includes('refund_exceeds_paid')) throw new HttpError(409, 'refund_exceeds_paid', 'This refund would exceed the amount paid for the order.');
     console.error('[backend] process_return', message);
@@ -602,7 +603,7 @@ route('PATCH', '/admin/returns/:id', async ctx => {
   return dto;
 });
 
-// ───────────── reviews ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ reviews â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const reviewDto = (r: Row) => ({ id: r.id, productId: r.product_id, productName: r.products?.name ?? 'Removed product', author: r.author, rating: r.rating, title: r.title, body: r.body, status: r.status, createdAt: r.created_at, verifiedPurchase: r.verified_purchase });
 route('GET', '/admin/reviews', async ctx => {
@@ -624,7 +625,7 @@ route('PATCH', '/admin/reviews/:id', async ctx => {
   return reviewDto(data);
 });
 
-// ───────────── leads ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ leads â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const leadDto = (r: Row) => ({ id: r.id, name: r.name, email: r.email, phone: r.phone, type: r.type, quantity: r.quantity, message: r.message, status: r.status, createdAt: r.created_at });
 route('GET', '/admin/leads/export.csv', async ctx => {
@@ -654,7 +655,7 @@ route('PATCH', '/admin/leads/:id', async ctx => {
   return leadDto(data);
 });
 
-// ───────────── content / settings / pages ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ content / settings / pages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 route('GET', '/admin/content', async ctx => {
   await requireAdmin(ctx, 'content');
@@ -720,7 +721,7 @@ route('DELETE', '/admin/pages/:slug', async ctx => {
   return null;
 });
 
-// ───────────── image uploads (Supabase Storage) ─────────────
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ image uploads (Supabase Storage) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const MAX_UPLOAD_BYTES = MAX_IMAGE_UPLOAD_BYTES;
 
@@ -755,6 +756,48 @@ route('POST', '/admin/uploads', async ctx => {
     throw new HttpError(failure.status, failure.code, failure.message);
   }
   return json({ path, url: imageUrl(path) }, 201);
+});
+
+// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ hiding a supplier's brand mark â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const ORIGINALS_BUCKET = 'media-originals';
+const UPLOAD_PATH = /^uploads\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|avif)$/;
+
+/**
+ * Renders a copy of an uploaded photo with the boxes the admin drew obscured, then removes the untouched file from the public bucket.
+ *
+ * The admin chose the boxes on the image they can see; this endpoint never guesses. The original goes to a private bucket first, so the same
+ * photo can be re-rendered later (different strength, another mark) without uploading it again, and the storefront can only ever receive the
+ * cleaned file.
+ */
+route('POST', '/admin/uploads/logo-blur', async ctx => {
+  const admin = await requireAdmin(ctx, 'catalog');
+  const { sourceUrl, masks } = await ctx.body(logoBlurRequestSchema);
+  await rateLimit(`logo-blur:${admin.id}`, 60, 3600, 'Too many logo edits in an hour. Please wait.');
+
+  const source = storedImage(sourceUrl);
+  if (!UPLOAD_PATH.test(source)) throw new HttpError(422, 'validation_failed', 'Only images uploaded through the admin can be cleaned.');
+  const { data: file, error: downloadError } = await db().storage.from(MEDIA_BUCKET).download(source);
+  if (downloadError || !file) throw new HttpError(404, 'not_found', 'That image is no longer in storage. Upload it again.');
+  const original = Buffer.from(await file.arrayBuffer());
+
+  // Keep the untouched original somewhere private before anything replaces it.
+  const { error: archiveError } = await db().storage.from(ORIGINALS_BUCKET).upload(source, original, { contentType: 'application/octet-stream', upsert: true });
+  if (archiveError) console.error('[logo-blur] could not archive the original', archiveError.message);
+
+  const rendered = await renderLogoBlur(original, parseMasks(masks));
+  const year = new Date().getUTCFullYear();
+  const month = String(new Date().getUTCMonth() + 1).padStart(2, '0');
+  const path = `logo-clean/${year}/${month}/${randomUUID()}.webp`;
+  const { error: uploadError } = await db().storage.from(MEDIA_BUCKET).upload(path, rendered.buffer, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+  if (uploadError) throw new HttpError(502, 'upload_failed', 'We could not save the cleaned image. Please try again.');
+
+  // The unblurred file must not stay reachable from the public bucket.
+  const { error: removeError } = await db().storage.from(MEDIA_BUCKET).remove([source]);
+  if (removeError) console.error('[logo-blur] could not remove the original', removeError.message);
+
+  await db().from('logo_blur_runs').insert({ source_path: source, output_path: path, masks, width: rendered.width, height: rendered.height, created_by: admin.id });
+  return json({ path, url: imageUrl(path), width: rendered.width, height: rendered.height }, 201);
 });
 
 route('DELETE', '/admin/uploads', async ctx => {

@@ -352,6 +352,17 @@ paths:
         '200': { description: Recorded, content: { application/json: { schema: { $ref: '#/components/schemas/UpiProofResult' } } } }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+  /admin/uploads/logo-blur:
+    post:
+      tags: [Admin]
+      operationId: adminBlurLogo
+      summary: Render the boxes the admin drew over a brand mark, delete the untouched file from the public bucket, keep the original privately
+      security: [{ adminSession: [] }, { csrf: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LogoBlurRequest' } } } }
+      responses:
+        '201': { description: Cleaned image, content: { application/json: { schema: { $ref: '#/components/schemas/LogoBlurResponse' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /admin/payments:
     get:
       tags: [Admin]
@@ -1444,6 +1455,30 @@ components:
         averageOrders: { type: number }
         signupSeries: { type: array, items: { type: object, properties: { date: { type: string }, count: { type: integer } } } }
         latest: { type: array, items: { $ref: '#/components/schemas/AdminCustomer' } }
+    LogoMask:
+      type: object
+      required: [x, y, w, h]
+      description: Fractions of the image, so a box drawn on a thumbnail lands on the full-size file.
+      properties:
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        w: { type: number, minimum: 0.001, maximum: 1 }
+        h: { type: number, minimum: 0.001, maximum: 1 }
+        mode: { type: string, enum: [blur, pixelate, fill], default: blur }
+    LogoBlurRequest:
+      type: object
+      required: [sourceUrl, masks]
+      properties:
+        sourceUrl: { type: string, description: The URL the upload endpoint returned for this image }
+        masks: { type: array, items: { $ref: '#/components/schemas/LogoMask' }, minItems: 1, maxItems: 12 }
+    LogoBlurResponse:
+      type: object
+      required: [path, url, width, height]
+      properties:
+        path: { type: string }
+        url: { type: string }
+        width: { type: integer }
+        height: { type: integer }
     GoogleSignInRequest:
       type: object
       required: [credential]
