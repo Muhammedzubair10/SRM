@@ -39,7 +39,8 @@ export function SmoothScroll() {
 
     /** An open drawer or sheet covers the page; the page must not keep moving underneath it. */
     const sync = () => {
-      const blocking = Boolean(document.querySelector('.menu-drawer, .search-overlay[data-open="true"], .image-zoom-viewer'));
+      // Every drawer, sheet and viewer in the storefront uses `.overlay-layer` (or the zoom dialog), and only while it is open.
+      const blocking = Boolean(document.querySelector('.overlay-layer, .zoom-viewer'));
       if (blocking) instance.stop();
       else instance.start();
     };
