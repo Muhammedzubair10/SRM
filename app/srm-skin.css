@@ -1082,3 +1082,12 @@ a { color: inherit; }
 /* Storefront sections get the same vertical rhythm as the hero band. */
 .home-main > section { padding-top: clamp(36px, 5vw, 64px); }
 .home-main > section:last-child { padding-bottom: clamp(36px, 5vw, 64px); }
+/* Hallmark floor 9: a label is the body face, a step smaller, untracked, and never in capitals — whatever ancestor it sits in. */
+.eyebrow {
+  font-family: var(--font-body) !important;
+  font-size: var(--sf-label) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  font-style: normal !important;
+}
