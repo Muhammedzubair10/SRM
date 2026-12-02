@@ -16,6 +16,7 @@ const DOMAIN_TYPOS: Record<string, string> = {
   'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com',
   'gmail.cm': 'gmail.com', 'gmailcom': 'gmail.com', 'gmaill.com': 'gmail.com', 'gamil.com': 'gmail.com',
   'gnail.com': 'gmail.com', 'gmail.in': 'gmail.com', 'gmeil.com': 'gmail.com', 'gmail.om': 'gmail.com',
+  'gmaail.com': 'gmail.com', 'gmail.co.in': 'gmail.com', 'gmail.cpm': 'gmail.com', 'gmail.clm': 'gmail.com', 'gmail.conm': 'gmail.com',
   'googlemail.com': 'gmail.com', 'gmail.com.': 'gmail.com',
 };
 
