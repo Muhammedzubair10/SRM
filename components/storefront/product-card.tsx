@@ -12,8 +12,10 @@ import { discountPercent } from '@/lib/catalog';
 export function ProductCard({ product, isSaved, onToggleWishlist, onTransition }: { product: Product; isSaved: boolean; onToggleWishlist: (id: string, name?: string) => void; onTransition: () => void; }) {
   const discount = discountPercent(product);
   const href = `/products/${product.slug}`;
+  // The second photograph is only fetched when there is one, and only painted on hover: it wipes across the first from the left edge.
+  const alternate = product.images[1];
   return <article className="product-card">
-    <div className="product-card-media"><RouteLink href={href} onClick={onTransition} className="product-image-link"><SmartImage src={product.images[0] ?? ''} alt={product.name} /></RouteLink>
+    <div className="product-card-media"><RouteLink href={href} onClick={onTransition} className="product-image-link"><SmartImage src={product.images[0] ?? ''} alt={product.name} />{alternate ? <SmartImage src={alternate} alt="" className="product-card-image-alt" /> : null}</RouteLink>
       {(product.badge || discount > 0) && <div className="product-card-tags">{product.badge && <span className="product-badge">{product.badge}</span>}{discount > 0 && <span className="discount-badge">-{discount}%</span>}</div>}
       <button className={`wishlist-float ${isSaved ? 'is-saved' : ''}`} aria-label={isSaved ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={isSaved} onClick={() => onToggleWishlist(product.id, product.name)}><Heart size={20} fill={isSaved ? 'currentColor' : 'none'} strokeWidth={1.65} /></button>
       <RouteLink href={href} className="quick-add" onClick={onTransition}>VIEW PRODUCT <ArrowUpRight size={15} /></RouteLink>

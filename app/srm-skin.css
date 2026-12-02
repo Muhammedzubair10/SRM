@@ -1235,6 +1235,8 @@ html.lenis body { height: auto; }
   position: fixed;
   top: 0;
   left: 0;
+  /* The dot is the thing that blends, not its child: a child inside this fixed layer would blend against the layer's own empty box. */
+  mix-blend-mode: difference;
   z-index: 220;
   width: 0;
   height: 0;
@@ -1253,7 +1255,6 @@ html.lenis body { height: auto; }
   margin: -4px 0 0 -4px;
   border-radius: 50%;
   background: var(--sf-paper);
-  mix-blend-mode: difference;
   transform: scale(1);
   transition: transform 200ms var(--sf-ease);
   will-change: transform;
@@ -1275,4 +1276,31 @@ html.lenis body { height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .srm-cursor { display: none; }
+}
+
+/* ── The alternate photograph ───────────────────────────────────────────── */
+/* Hovering a product leaves the first photograph and wipes a second one across it from the left edge. The wipe is a clip-path so the
+   photograph itself never moves, and it runs only where a pointer can hover. */
+
+.product-card-image-alt {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 620ms var(--sf-ease);
+  will-change: clip-path;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .product-card-image-alt,
+  .product-card:focus-within .product-card-image-alt {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* A phone never hovers: the second photograph would be dead weight, so it is not painted at all. */
+@media (hover: none), (pointer: coarse) {
+  .product-card-image-alt { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-image-alt { transition: none; }
 }
