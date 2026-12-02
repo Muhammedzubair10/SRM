@@ -407,9 +407,16 @@ export const addressSchema = z.object({
   state: z.string().trim().min(2).max(80),
   pincode: pincodeSchema,
 });
-export const contactSchema = z.object({ name: z.string().trim().min(2).max(120), phone: phoneSchema, email: accountEmailSchema });
+/**
+ * A contact as it was stored when the order was placed. Deliberately lenient about the address: an order taken before the account rules
+ * tightened (or a typo a customer confirmed) must not make every order unreadable.
+ */
+export const contactSchema = z.object({ name: z.string().trim().min(2).max(120), phone: phoneSchema, email: z.string().trim().min(1).max(254) });
+
+/** What a new order must carry — the same shape, with the account e-mail rule applied. */
+export const contactInputSchema = z.object({ name: z.string().trim().min(2).max(120), phone: phoneSchema, email: accountEmailSchema });
 export const createOrderRequestSchema = z.object({
-  contact: contactSchema,
+  contact: contactInputSchema,
   shippingAddress: addressSchema,
   paymentMethod: paymentMethodSchema,
   acceptedTerms: z.literal(true),
