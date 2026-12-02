@@ -325,6 +325,12 @@ a { color: inherit; }
 }
 
 .hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  border-radius: var(--sf-radius);
+  gap: 8px;
   min-height: 44px;
   padding: 0 24px;
   background: var(--sf-ink);

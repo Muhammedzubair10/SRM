@@ -44,7 +44,7 @@ export function HeroCarousel({ slides, brandLine }: { slides: HeroSlide[]; brand
     {slide ? <Link href={slide.href} className="hero-slide hero-slide-link" key={slide.id} onClick={event => { if (consumeSwipeClick()) { event.preventDefault(); return; } onTransition(); }} aria-label="Shop all SRM menswear">
       <HeroMedia slide={slide} priority={index === 0} env={env} paused={paused} playback={playback} single={!several} />
       <div className="hero-gradient" />
-      <div className="hero-content"><h1>{slide.title.split('\n').map((line, idx) => <React.Fragment key={`${line}-${idx}`}>{line}{idx === 0 && slide.title.includes('\n') && <br />}</React.Fragment>)}</h1><p>{slide.body}</p></div>
+      <div className="hero-content"><h1>{slide.title.split('\n').map((line, idx) => <React.Fragment key={`${line}-${idx}`}>{line}{idx === 0 && slide.title.includes('\n') && <br />}</React.Fragment>)}</h1><p>{slide.body}</p>{slide.cta ? <span className="hero-cta" aria-hidden="true">{slide.cta}</span> : null}</div>
     </Link> : <div className="hero-empty"><BrandMark /><h1>{brandLine}</h1></div>}
     <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
   </section>;
