@@ -14,14 +14,14 @@ describe('Google sign-in: request contract', () => {
 
 describe('e-mailed sign-in: request/verify contract (kept for when a sending domain exists)', () => {
   it('accepts an address and normalises it to lower case', () => {
-    expect(otpRequestSchema.parse({ email: 'Shopper@Example.COM ' })).toEqual({ email: 'shopper@example.com' });
+    expect(otpRequestSchema.parse({ email: 'Shopper@Gmail.COM ' })).toEqual({ email: 'shopper@gmail.com' });
   });
   it('accepts a 4-8 digit code and nothing else', () => {
     for (const good of ['1234', '482913', '12345678']) expect(otpCodeSchema.parse(good)).toBe(good);
     for (const bad of ['', '123', '123456789', 'abcdef', '12 34', '48291a']) expect(() => otpCodeSchema.parse(bad)).toThrow();
   });
   it('verification binds a request id, the same address and the code', () => {
-    const input = { requestId: '2f0c1f3e-3c5a-4a2b-9d1a-8f7e6d5c4b3a', email: 'shopper@example.com', code: '482913' };
+    const input = { requestId: '2f0c1f3e-3c5a-4a2b-9d1a-8f7e6d5c4b3a', email: 'shopper@gmail.com', code: '482913' };
     expect(otpVerifySchema.parse(input)).toEqual(input);
     expect(() => otpVerifySchema.parse({ ...input, requestId: '' })).toThrow();
     expect(() => otpVerifySchema.parse({ ...input, code: '12' })).toThrow();

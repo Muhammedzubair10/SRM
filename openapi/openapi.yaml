@@ -427,6 +427,26 @@ paths:
       security: [{ adminSession: [] }]
       responses:
         '200': { description: Summary, content: { application/json: { schema: { $ref: '#/components/schemas/AdminCustomerSummary' } } } }
+  /auth/password/forgot:
+    post:
+      tags: [Auth]
+      operationId: requestPasswordReset
+      security: [{ csrf: [] }]
+      summary: Always answers "sent"; a link is emailed only when the address has an account
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ForgotPasswordRequest' } } } }
+      responses:
+        '200': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/PasswordResetResult' } } } }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/password/reset:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      security: [{ csrf: [] }]
+      summary: Consume a single-use reset token, set the new password, and sign the customer in on it
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ResetPasswordRequest' } } } }
+      responses:
+        '200': { description: Password changed, content: { application/json: { schema: { $ref: '#/components/schemas/PasswordResetResult' } } } }
+        '422': { $ref: '#/components/responses/Error' }
   /auth/google:
     post:
       tags: [Customer auth]
@@ -1455,6 +1475,23 @@ components:
         averageOrders: { type: number }
         signupSeries: { type: array, items: { type: object, properties: { date: { type: string }, count: { type: integer } } } }
         latest: { type: array, items: { $ref: '#/components/schemas/AdminCustomer' } }
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, description: Must be an allowed customer address (see lib/email-rules) }
+    ResetPasswordRequest:
+      type: object
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 20 }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    PasswordResetResult:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [sent, reset] }
+        customer: { $ref: '#/components/schemas/Customer' }
     LogoMask:
       type: object
       required: [x, y, w, h]

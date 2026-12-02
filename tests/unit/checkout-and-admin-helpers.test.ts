@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { normalizePhone, validateDelivery, validateDeliveryField } from '../../lib/checkout-validation';
 import { colorToHex, FIT_OPTIONS, MATERIAL_OPTIONS, matchesMerchFilters } from '../../lib/product-options';
 
-const valid = { name: 'Asha Rao', phone: '9876543210', email: 'asha@example.com', pin: '560001', line1: '12 MG Road', city: 'Bengaluru', state: 'Karnataka' };
+const valid = { name: 'Asha Rao', phone: '9876543210', email: 'asha.rao@gmail.com', pin: '560001', line1: '12 MG Road', city: 'Bengaluru', state: 'Karnataka' };
 
 describe('checkout delivery validation', () => {
   it('accepts a legitimate address', () => expect(validateDelivery(valid)).toEqual({}));
@@ -20,8 +20,11 @@ describe('checkout delivery validation', () => {
     for (const phone of ['5876543210', '98765', '98765432101', 'abcdefghij']) expect(validateDeliveryField('phone', phone)).not.toBe('');
   });
   it('validates email, pincode, address, city and state', () => {
-    expect(validateDeliveryField('email', 'a@b.co')).toBe('');
-    for (const email of ['abc', 'a@b', 'a b@c.com']) expect(validateDeliveryField('email', email)).not.toBe('');
+    expect(validateDeliveryField('email', 'a.rao@gmail.com')).toBe('');
+    expect(validateDeliveryField('email', 'A.Rao@GMAIL.COM')).toBe('');
+    // A typo is repaired, not accepted silently: the field report is clean only once the domain is a real one.
+    expect(validateDeliveryField('email', 'a.rao@gmial.com')).toBe('');
+    for (const email of ['abc', 'a@b', 'a b@c.com', 'a.rao@yahoo.com', 'a.rao@gmail']) expect(validateDeliveryField('email', email)).not.toBe('');
     expect(validateDeliveryField('pin', '110001')).toBe('');
     for (const pin of ['012345', '11000', '1100011']) expect(validateDeliveryField('pin', pin)).not.toBe('');
     expect(validateDeliveryField('line1', '     ')).not.toBe('');

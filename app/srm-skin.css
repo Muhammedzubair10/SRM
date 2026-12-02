@@ -1091,3 +1091,124 @@ a { color: inherit; }
   text-transform: none !important;
   font-style: normal !important;
 }
+
+/* ── Checkout: one column of clear fields, no collisions ────────────────── */
+
+.checkout-summary h2,
+.checkout-card-heading h2,
+.checkout-page h1,
+.bag-page h1 {
+  letter-spacing: -.012em;
+  line-height: 1.15;
+}
+
+.checkout-summary h2,
+.checkout-card-heading h2 { font-size: 24px; }
+
+.checkout-card-heading h2 { margin: 0 0 4px; }
+
+/* The step number sat on top of the heading; it now sits above it, in the flow. */
+.checkout-step {
+  position: static;
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: var(--sf-ink-3);
+}
+
+.checkout-card { border-radius: var(--sf-radius); padding: 24px; }
+.checkout-item strong { font-size: 13px; line-height: 1.4; }
+.checkout-item span { font-size: 12px; }
+.checkout-item > b { font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.checkout-terms { display: flex; gap: 10px; align-items: flex-start; }
+.checkout-terms span { font-size: 12.5px; line-height: 1.6; }
+
+.checkout-terms-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--sf-ink-3);
+  text-align: center;
+}
+
+.checkout-safe { font-size: 12px; }
+
+/* +91 stays outside the field, so the number itself is ten digits. */
+.phone-field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius);
+  background: var(--sf-card);
+  overflow: hidden;
+}
+
+.phone-field > span {
+  display: grid;
+  place-items: center;
+  padding: 0 12px;
+  border-right: 1px solid var(--sf-line);
+  background: var(--sf-paper-2);
+  font-size: var(--sf-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-ink-2);
+}
+
+.phone-field input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 0 12px;
+  font-size: var(--sf-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+
+.phone-field:focus-within { outline: 2px solid var(--sf-accent); outline-offset: 0; }
+.phone-field input:focus-visible { outline: none; }
+
+/* A state that is not on the list is typed below the select. */
+.state-other { margin-top: 8px; }
+
+/* ── Sign in: the reset path ────────────────────────────────────────────── */
+
+.auth-forgot {
+  align-self: end;
+  justify-self: start;
+  margin: -4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sf-ink-2);
+  font-size: var(--sf-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--sf-fast) var(--sf-ease);
+}
+
+.auth-forgot:hover { color: var(--sf-accent); }
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--sf-ink-3);
+  font-size: var(--sf-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--sf-fast) var(--sf-ease);
+}
+
+.auth-back:hover { color: var(--sf-ink); }
+
+.auth-form { align-content: start; }
+.auth-field { display: grid; gap: 8px; }

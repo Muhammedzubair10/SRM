@@ -9,14 +9,53 @@ import { useUi } from '@/components/providers/app-providers';
 import { useCustomer } from '@/lib/hooks/use-customer';
 import { api } from '@/lib/api/client';
 import { errorMessage, isUnauthorized } from '@/lib/api/errors';
+import { emailProblem, normaliseEmail } from '@/lib/email-rules';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
-type Mode = 'signin' | 'signup';
+type Mode = 'signin' | 'signup' | 'forgot';
 
 type GoogleAccounts = {
   accounts: { id: { initialize: (config: Record<string, unknown>) => void; renderButton: (parent: HTMLElement, options: Record<string, unknown>) => void; cancel: () => void } };
 };
 const google = () => (window as unknown as { google?: GoogleAccounts }).google;
+
+function ForgotPanel({ email, setEmail, busy, error, sent, onSubmit, onBack }: {
+  email: string; setEmail: (value: string) => void; busy: boolean; error: string; sent: boolean;
+  onSubmit: (event: React.FormEvent) => void; onBack: () => void;
+}) {
+  if (sent) {
+    return (
+      <div className="auth-done">
+        <span className="auth-check"><Check size={22} /></span>
+        <span className="auth-eyebrow">CHECK YOUR INBOX</span>
+        <h2>Reset link sent.</h2>
+        <p>
+          If <strong>{email}</strong> has an account, a link to choose a new password is on its way. It works once and expires in 30 minutes.
+        </p>
+        <p className="auth-hint">Nothing arrived? Check the spam folder, then try again.</p>
+        <button type="button" className="btn btn-primary" onClick={onBack}>Back to sign in <ArrowRight size={16} /></button>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <h2>Forgot your password?</h2>
+      <p className="auth-lede">Enter the Gmail address on your account and we will email you a link to choose a new password.</p>
+      <form className="auth-form" onSubmit={onSubmit} noValidate>
+        <label className="auth-field">
+          <span>Email address</span>
+          <input type="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} placeholder="you@gmail.com" autoFocus />
+        </label>
+        {error && <p className="form-error-banner" role="alert">{error}</p>}
+        <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
+          {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : <>SEND RESET LINK <ArrowRight size={15} /></>}
+        </button>
+      </form>
+      <button type="button" className="auth-back" onClick={onBack}>Back to sign in</button>
+    </>
+  );
+}
 
 export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
   const destination = returnTo ?? '/account';
@@ -31,6 +70,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
   const googleHost = useRef<HTMLDivElement | null>(null);
   const inFlight = useRef(false);
@@ -55,13 +95,27 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     setError('');
     if (mode === 'signup' && name.trim().length < 2) { setError('Please enter your name.'); return; }
     if (mode === 'signup' && password.length < 8) { setError('Use at least 8 characters for your password.'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setError('Enter a valid email address.'); return; }
+    const address = normaliseEmail(email);
+    if (mode === 'forgot') {
+      inFlight.current = true; setBusy(true);
+      try {
+        await api.auth.forgotPassword(address);
+        setResetSent(true);
+      } catch (failure) {
+        setError(errorMessage(failure));
+      } finally {
+        inFlight.current = false; setBusy(false);
+      }
+      return;
+    }
+    const addressProblem = emailProblem(address);
+    if (addressProblem) { setError(addressProblem); return; }
     if (!password) { setError('Enter your password.'); return; }
     inFlight.current = true; setBusy(true);
     try {
       const result = mode === 'signup'
-        ? await api.auth.signup({ name: name.trim(), email: email.trim(), password })
-        : await api.auth.login({ email: email.trim(), password });
+        ? await api.auth.signup({ name: name.trim(), email: address, password })
+        : await api.auth.login({ email: address, password });
       setCustomer(result.customer);
       finish(result.customer.name ?? null, mode === 'signup');
     } catch (failure) {
@@ -135,6 +189,16 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
               <p>Your account is ready. Orders, saved pieces and delivery details will stay here.</p>
               <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>START BROWSING <ArrowRight size={16} /></RouteLink>
             </div>
+          ) : mode === 'forgot' ? (
+            <ForgotPanel
+              email={email}
+              setEmail={setEmail}
+              busy={busy}
+              error={error}
+              sent={resetSent}
+              onSubmit={submit}
+              onBack={() => { setMode('signin'); setError(''); setResetSent(false); }}
+            />
           ) : (
             <>
               <div className="auth-tabs" role="tablist" aria-label="Account">

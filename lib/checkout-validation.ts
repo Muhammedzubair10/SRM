@@ -1,3 +1,5 @@
+﻿import { emailProblem } from '@/lib/email-rules';
+
 export type DeliveryFields = { name: string; phone: string; email: string; pin: string; line1: string; city: string; state: string };
 export type DeliveryField = keyof DeliveryFields;
 
@@ -25,7 +27,7 @@ export function validateDeliveryField(field: DeliveryField, raw: string): string
       return /^[6-9]\d{9}$/.test(normalizePhone(value)) ? '' : 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.';
     case 'email':
       if (!value) return 'Enter your email address.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) && value.length <= 254 ? '' : 'Enter a valid email address, e.g. name@example.com.';
+      return emailProblem(value);
     case 'pin':
       if (!value) return 'Enter your pincode.';
       return /^[1-9]\d{5}$/.test(value) ? '' : 'Enter a valid 6-digit pincode.';

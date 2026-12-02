@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetServerEnvCache } from '@/lib/env';
 import { ApiError } from '@/lib/api/errors';
 import { loginUrl, safeReturnTo } from '@/lib/return-to';
 
-// ── mocks: the server API (for the page guard), next/navigation, and the database (to PROVE a guest request touches nothing) ──
+// â”€â”€ mocks: the server API (for the page guard), next/navigation, and the database (to PROVE a guest request touches nothing) â”€â”€
 const me = vi.hoisted(() => vi.fn());
 const redirectMock = vi.hoisted(() => vi.fn((url: string) => { throw new Error(`NEXT_REDIRECT:${url}`); }));
 const dbSpy = vi.hoisted(() => ({ tables: [] as string[], rpcs: [] as string[], rows: {} as Record<string, unknown> }));
@@ -76,7 +76,7 @@ describe('checkout page guard (server side)', () => {
   });
 });
 
-const ORDER_BODY = { contact: { name: 'QA Buyer', phone: '9876543210', email: 'qa@example.com' }, shippingAddress: { line1: '1 Test Road', city: 'Chennai', state: 'Tamil Nadu', pincode: '600001' }, paymentMethod: 'cod', acceptedTerms: true };
+const ORDER_BODY = { contact: { name: 'QA Buyer', phone: '9876543210', email: 'qa.shopper@gmail.com' }, shippingAddress: { line1: '1 Test Road', city: 'Chennai', state: 'Tamil Nadu', pincode: '600001' }, paymentMethod: 'cod', acceptedTerms: true };
 
 describe('order creation API requires a signed-in customer (mocked database)', () => {
   const call = (path: string, { session, cart }: { session?: string; cart?: string } = {}) => {

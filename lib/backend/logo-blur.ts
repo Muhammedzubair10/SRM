@@ -13,7 +13,7 @@ import { HttpError, db } from '@/lib/backend/core';
 
 export type MaskMode = 'blur' | 'pixelate' | 'fill';
 
-export type LogoMask = { x: number; y: number; w: number; h: number; mode?: MaskMode };
+export type LogoMask = { x: number; y: number; w: number; h: number; mode?: MaskMode; strength?: number };
 
 const MAX_MASKS = 12;
 /** A mark smaller than 8px at any size is not a mark; refuse it rather than blur a speck. */
@@ -33,6 +33,7 @@ export function parseMasks(input: unknown): LogoMask[] {
     const mask: LogoMask = {
       x: Number(raw.x), y: Number(raw.y), w: Number(raw.w), h: Number(raw.h),
       mode: raw.mode === 'pixelate' || raw.mode === 'fill' ? raw.mode : 'blur',
+      strength: Number.isFinite(Number(raw.strength)) ? Number(raw.strength) : DEFAULT_STRENGTH,
     };
     if (!isValidMask(mask)) throw new HttpError(422, 'mask_invalid', 'A box was outside the image. Draw it again.');
     return mask;
@@ -48,8 +49,12 @@ export function maskToPixels(mask: LogoMask, width: number, height: number) {
   return { left, top, width: right - left, height: bottom - top };
 }
 
-/** Gaussian strength scales with the box, so a large mark does not stay legible through a small blur. */
-export const blurSigmaFor = (width: number, height: number) => Math.max(8, Math.round(Math.min(width, height) * 0.17));
+/** Gaussian strength scales with the box, so a large mark does not stay legible through a small blur. `strength` is the admin's dial. */
+export const blurSigmaFor = (width: number, height: number, strength = DEFAULT_STRENGTH) =>
+  Math.max(4, Math.round(Math.min(width, height) * Math.min(0.4, Math.max(0.05, strength))));
+
+/** 0.17 of the short side: enough to lose letterforms without melting the cloth around them. */
+export const DEFAULT_STRENGTH = 0.17;
 
 /**
  * Renders the derivative: the original with every masked box obscured. The rest of the pixels are untouched, and the result is re-encoded
@@ -84,7 +89,7 @@ export async function renderLogoBlur(original: Buffer, masks: LogoMask[]): Promi
       const colour = { r: dominant.r, g: dominant.g, b: dominant.b, alpha: 1 };
       patch = await sharp({ create: { width: box.width, height: box.height, channels: 4, background: colour } }).png().toBuffer();
     } else {
-      patch = await region.blur(blurSigmaFor(box.width, box.height)).png().toBuffer();
+      patch = await region.blur(blurSigmaFor(box.width, box.height, mask.strength)).png().toBuffer();
     }
     patches.push({ input: patch, left: box.left, top: box.top });
   }

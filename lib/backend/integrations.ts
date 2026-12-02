@@ -274,6 +274,42 @@ export function verifyRazorpayWebhook(rawBody: string, signature: string): boole
  * Failures are mapped to HttpError (503 when no provider is configured, 502 when the provider refuses or is unreachable) and the provider's
  * response body is never echoed to the browser.
  */
+/**
+ * The password-reset link. Same direct-provider path as the sign-in code (a reset link is useless if it arrives late), with the same failure
+ * mapping: 503 when no provider is configured, 502 when the provider refuses.
+ */
+export async function sendPasswordResetEmail(input: { to: string; link: string; minutes: number }): Promise<void> {
+  const env = getServerEnv();
+  const subject = 'Reset your SRM password';
+  const text = [
+    'Someone asked to reset the password for this SRM account.',
+    '',
+    `Open this link to choose a new password: ${input.link}`,
+    '',
+    `The link works once and expires in ${input.minutes} minutes. If this was not you, ignore this email — nothing changes.`,
+  ].join('\n');
+  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#111"><h2 style="letter-spacing:.16em;margin:0 0 18px">SRM</h2><p>Someone asked to reset the password for this account.</p><p style="margin:22px 0"><a href="${esc(input.link)}" style="display:inline-block;background:#16130f;color:#faf8f3;padding:12px 20px;text-decoration:none;letter-spacing:.04em">CHOOSE A NEW PASSWORD</a></p><p style="color:#555;font-size:13px">Or paste this into your browser:<br><span style="word-break:break-all">${esc(input.link)}</span></p><p style="color:#777;font-size:12px;margin-top:24px">The link works once and expires in ${input.minutes} minutes. If this was not you, ignore this email — nothing changes.</p></div>`;
+  if (env.mailpit) {
+    try { await sendViaMailpit(env.mailpit, { to: input.to, subject, html, text }); return; }
+    catch { throw new HttpError(502, 'email_provider_error', 'We could not send the email. Please try again.'); }
+  }
+  if (!env.resend) throw new HttpError(503, 'email_not_configured', 'Password reset by email is not available yet.');
+  let response: Response;
+  try {
+    response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.resend.apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.resend.from, to: [input.to], subject, html, text, ...(env.emailReplyTo ? { reply_to: env.emailReplyTo } : {}) }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch { throw new HttpError(502, 'email_provider_error', 'We could not send the email. Please try again.'); }
+  if (!response.ok) {
+    console.error('[password] provider rejected the reset email', { status: response.status });
+    throw response.status === 429
+      ? new HttpError(429, 'rate_limited', 'Too many emails right now. Please try again in a minute.')
+      : new HttpError(502, 'email_provider_error', 'We could not send the email. Please try again.');
+  }
+}
 export async function sendOtpEmail(input: { to: string; code: string; ttlMinutes: number }): Promise<void> {
   const env = getServerEnv();
   const subject = 'Your SRM sign-in code';

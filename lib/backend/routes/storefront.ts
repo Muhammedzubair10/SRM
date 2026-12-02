@@ -2,7 +2,7 @@
 import 'server-only';
 import {
   addCartItemSchema, applyCouponSchema, createOrderRequestSchema, createReviewRequestSchema, leadRequestSchema, newsletterRequestSchema, otpRequestSchema,
-  cancelOrderRequestSchema, createReturnRequestSchema, googleSignInSchema, loginSchema, signupSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, upiProofSubmissionSchema, verifyPaymentRequestSchema,
+  cancelOrderRequestSchema, createReturnRequestSchema, forgotPasswordSchema, googleSignInSchema, loginSchema, resetPasswordSchema, signupSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, upiProofSubmissionSchema, verifyPaymentRequestSchema,
 } from '@/lib/api/schemas';
 import { CUSTOMER_SESSION_SECONDS, currentCustomer, requireCustomer } from '@/lib/backend/auth';
 import {
@@ -17,10 +17,12 @@ import { checkOtpRequest, generateOtpCode, hashOtpCode, logOtp, noteRateLimit, n
 import { verifyGoogleIdToken } from '@/lib/backend/google';
 import { burnPasswordCheck, hashPassword, verifyPassword } from '@/lib/backend/passwords';
 import { uploadPaymentProof } from '@/lib/backend/payment-proof';
+import { sendPasswordResetEmail } from '@/lib/backend/integrations';
 import { buildUpiIntent, isValidUtr, normaliseUtr } from '@/lib/upi';
 import { shouldSendConfirmation } from '@/lib/backend/email/policy';
 import { createRazorpayOrder, sendLeadEmails, sendOtpEmail, sendOrderEmail, sendReturnEmail, verifyRazorpayPayment } from '@/lib/backend/integrations';
 import { getServerEnv } from '@/lib/env';
+import { getSiteUrl } from '@/lib/site';
 
 const COLLECTIONS = [
   { slug: 'best-sellers', title: 'Best sellers', description: 'The pieces customers come back for.' },
@@ -631,6 +633,50 @@ route('POST', '/auth/google', async ctx => {
   return { customer };
 });
 
+
+// ───────────── password reset ─────────────
+
+const RESET_TTL_MINUTES = 30;
+
+/**
+ * Starts a reset. The answer is always the same, whether or not the address has an account, so this cannot be used to discover who shops here.
+ * The link carries a random token; only its hash is stored.
+ */
+route('POST', '/auth/password/forgot', async ctx => {
+  const { email } = await ctx.body(forgotPasswordSchema);
+  await rateLimit(`reset-ip:${ctx.ip}`, 10, 3600, 'Too many reset requests. Please wait a few minutes.').catch(() => undefined);
+  await rateLimit(`reset:${email}`, 3, 900, 'A reset link was just sent. Please check your inbox.').catch(() => undefined);
+  const { data } = await db().from('customers').select('id, email').eq('email', email).maybeSingle();
+  if (data) {
+    const token = newToken(32);
+    const expiresAt = new Date(Date.now() + RESET_TTL_MINUTES * 60_000).toISOString();
+    must(await db().from('customer_password_resets').insert({ token_hash: sha256(token), customer_id: data.id, expires_at: expiresAt }), 'reset token');
+    const link = `${getSiteUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+    try {
+      await sendPasswordResetEmail({ to: email, link, minutes: RESET_TTL_MINUTES });
+    } catch (failure) {
+      await db().from('customer_password_resets').delete().eq('token_hash', sha256(token));
+      throw failure;
+    }
+  }
+  return { status: 'sent' };
+});
+
+/** Consumes a reset token and sets the new password. Using it drops every session the customer had. */
+route('POST', '/auth/password/reset', async ctx => {
+  const { token, password } = await ctx.body(resetPasswordSchema);
+  await rateLimit(`reset-use:${ctx.ip}`, 20, 3600, 'Too many attempts. Please wait a few minutes.').catch(() => undefined);
+  const hash = sha256(token);
+  const { data: row } = await db().from('customer_password_resets').select('token_hash, customer_id, expires_at, used_at').eq('token_hash', hash).maybeSingle();
+  if (!row || row.used_at || Date.parse(row.expires_at) < Date.now()) throw new HttpError(422, 'reset_invalid', 'That reset link has expired. Ask for a new one.');
+  must(await db().from('customer_password_resets').update({ used_at: new Date().toISOString() }).eq('token_hash', hash), 'reset use');
+  const passwordHash = await hashPassword(password);
+  must(await db().from('customers').update({ password_hash: passwordHash, last_login_at: new Date().toISOString() }).eq('id', row.customer_id), 'password');
+  await db().from('customer_sessions').delete().eq('customer_id', row.customer_id);
+  await issueSession(ctx, row.customer_id);
+  const { data: customer } = await db().from('customers').select('id, phone, name, email').eq('id', row.customer_id).single();
+  return { status: 'reset', customer };
+});
 route('POST', '/auth/otp/verify', async ctx => {
   const input = await ctx.body(otpVerifySchema).catch(noteValidationFailure);
   const { data: request } = isUuid(input.requestId) ? await db().from('otp_requests').select('id, email, code_hash, expires_at, attempts').eq('id', input.requestId).maybeSingle() : { data: null };

@@ -870,3 +870,14 @@
 .logo-tool-controls select { height: 36px; padding: 0 10px; border: 1px solid var(--a-line); border-radius: var(--a-radius-control); background: var(--a-card); font-size: 13px; }
 
 .logo-tool-foot { display: flex; align-items: center; gap: 12px; padding-top: 8px; border-top: 1px solid var(--a-line); }
+
+/* ── Logo tool: undo, eraser, strength ──────────────────────────────────── */
+
+.admin-secondary-btn.is-on { border-color: var(--a-accent); color: var(--a-accent); background: var(--a-accent-soft); }
+
+.logo-tool-box.is-erasable { cursor: pointer; border-style: dashed; }
+.logo-tool-box.is-erasable:hover { background: rgba(166, 63, 34, .32); }
+
+.logo-tool-strength { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--a-ink-3); }
+.logo-tool-strength input { width: 120px; accent-color: var(--a-accent); }
+.logo-tool-strength span { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--a-ink-2); }

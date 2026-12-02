@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Eraser, X } from 'lucide-react';
+import { Check, Eraser, Undo2, X } from 'lucide-react';
 import { useUi } from '@/components/providers/app-providers';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
@@ -20,6 +20,8 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
   const [index, setIndex] = useState(0);
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [mode, setMode] = useState<Mode>('blur');
+  const [strength, setStrength] = useState(0.17);
+  const [erasing, setErasing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [drag, setDrag] = useState<{ startX: number; startY: number; x: number; y: number } | null>(null);
@@ -38,7 +40,7 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
   }, []);
 
   const down = (event: React.PointerEvent) => {
-    if (busy) return;
+    if (busy || erasing) return;
     const p = point(event);
     frame.current?.setPointerCapture(event.pointerId);
     setDrag({ startX: p.x, startY: p.y, x: p.x, y: p.y });
@@ -60,6 +62,7 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
     // A stray click is not a box.
     if (box.w < 0.01 || box.h < 0.01) return;
     setBoxes(current => [...current.slice(0, 11), box]);
+    setErasing(false);
   };
 
   const live = useMemo(() => {
@@ -74,7 +77,7 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
     if (!source || boxes.length === 0 || busy) return;
     setBusy(true); setError('');
     try {
-      const result = await api.admin.uploads.blurLogo(source, boxes.map(box => ({ ...box, mode })));
+      const result = await api.admin.uploads.blurLogo(source, boxes.map(box => ({ ...box, mode, strength })));
       onReplace(source, result.url);
       notify('Logo hidden. The cleaned image replaced the original.');
       onClose();
@@ -121,7 +124,7 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
         >
           <img src={source} alt="Product photo" draggable={false} />
           {boxes.map((box, position) => (
-            <span key={position} className="logo-tool-box" style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}>
+            <span key={position} className={`logo-tool-box${erasing ? ' is-erasable' : ''}`} onClick={erasing ? () => setBoxes(current => current.filter((_, index) => index !== position)) : undefined} style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}>
               <b>{position + 1}</b>
             </span>
           ))}
@@ -137,7 +140,14 @@ export function LogoBlurTool({ images, onReplace, onClose }: { images: string[];
               <option value="fill">Fill with the cloth colour</option>
             </select>
           </label>
-          <button type="button" className="admin-secondary-btn" onClick={() => setBoxes([])} disabled={!boxes.length || busy}><Eraser size={15} /> Clear boxes</button>
+          <button type="button" className="admin-secondary-btn" onClick={() => setBoxes(current => current.slice(0, -1))} disabled={!boxes.length || busy} title="Remove the last box"><Undo2 size={15} /> Undo</button>
+          <button type="button" className={`admin-secondary-btn${erasing ? ' is-on' : ''}`} onClick={() => setErasing(value => !value)} disabled={!boxes.length || busy} aria-pressed={erasing}><Eraser size={15} /> {erasing ? 'Erasing: tap a box' : 'Erase a box'}</button>
+          <button type="button" className="admin-secondary-btn" onClick={() => setBoxes([])} disabled={!boxes.length || busy}>Clear all</button>
+          <label className="logo-tool-strength">
+            Blur strength
+            <input type="range" min={0.06} max={0.32} step={0.01} value={strength} onChange={event => setStrength(Number(event.target.value))} />
+            <span>{Math.round((strength / 0.32) * 100)}%</span>
+          </label>
           <span className="admin-field-note">{boxes.length} box{boxes.length === 1 ? '' : 'es'} drawn</span>
         </div>
 

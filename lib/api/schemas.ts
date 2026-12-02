@@ -1,4 +1,5 @@
 ﻿import { z } from 'zod';
+import { emailProblem, normaliseEmail } from '@/lib/email-rules';
 import { PRINT_CATEGORY_GROUPS, PRINT_MAX_LENGTH } from '@/lib/product-print';
 import { sizeGuideSchema } from '@/lib/size-guide';
 import { parseTrackingUrl } from '@/lib/tracking-url';
@@ -35,6 +36,21 @@ const money = z.number().finite().nonnegative();
 export const phoneSchema = z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number');
 export const pincodeSchema = z.string().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode');
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
+
+/**
+ * The address a customer account is created with. The rule lives in lib/email-rules so the browser shows the same sentence the server would,
+ * and a typo like name@gmial.com is repaired rather than accepted.
+ */
+export const accountEmailSchema = z
+  .string()
+  .trim()
+  .min(1, 'Enter your email address.')
+  .max(254)
+  .superRefine((value, ctx) => {
+    const problem = emailProblem(value);
+    if (problem) ctx.addIssue({ code: 'custom', message: problem });
+  })
+  .transform(value => normaliseEmail(value));
 export const paymentMethodSchema = z.enum(['upi', 'card', 'cod']);
 export type PaymentMethod = z.infer<typeof paymentMethodSchema>;
 
@@ -291,11 +307,11 @@ export const customerSchema = z.object({ id, email: z.string().email(), phone: z
 
 export type Customer = z.infer<typeof customerSchema>;
 
-export const otpRequestSchema = z.object({ email: emailSchema });
+export const otpRequestSchema = z.object({ email: accountEmailSchema });
 /** 4-8 digits, depending on OTP_CODE_LENGTH. Kept loose here so a config change never breaks the client contract. */
 export const otpCodeSchema = z.string().regex(/^\d{4,8}$/, 'Enter the code from the email');
 export const otpRequestResponseSchema = z.object({ requestId: id, expiresInSeconds: z.number().int().positive(), resendAfterSeconds: z.number().int().nonnegative() });
-export const otpVerifySchema = z.object({ requestId: id, email: emailSchema, code: otpCodeSchema });
+export const otpVerifySchema = z.object({ requestId: id, email: accountEmailSchema, code: otpCodeSchema });
 /** The ID token Google Identity Services hands the browser. Only ever trusted after the server verifies its signature. */
 export const googleSignInSchema = z.object({ credential: z.string().min(20).max(8192) });
 
@@ -305,8 +321,12 @@ export const signupSchema = z.object({
   email: emailSchema,
   password: z.string().min(8, 'Use at least 8 characters').max(72),
 });
-export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1, 'Enter your password').max(72) });
+export const loginSchema = z.object({ email: accountEmailSchema, password: z.string().min(1, 'Enter your password').max(72) });
 export const accountSchema = z.object({ customer: customerSchema, created: z.boolean() });
+
+export const forgotPasswordSchema = z.object({ email: accountEmailSchema });
+export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password: z.string().min(8, 'Use at least 8 characters').max(72) });
+export const passwordResetResultSchema = z.object({ status: z.enum(['sent', 'reset']), customer: customerSchema.optional(), resetAfterSeconds: z.number().int().nonnegative().optional() });
 
 /** Admin â†’ Customers. One row per account, with what the shop actually needs to know about it. */
 export const adminCustomerSchema = z.object({
@@ -387,7 +407,7 @@ export const addressSchema = z.object({
   state: z.string().trim().min(2).max(80),
   pincode: pincodeSchema,
 });
-export const contactSchema = z.object({ name: z.string().trim().min(2).max(120), phone: phoneSchema, email: emailSchema });
+export const contactSchema = z.object({ name: z.string().trim().min(2).max(120), phone: phoneSchema, email: accountEmailSchema });
 export const createOrderRequestSchema = z.object({
   contact: contactSchema,
   shippingAddress: addressSchema,
@@ -756,6 +776,8 @@ export const logoMaskSchema = z.object({
   x: z.number().min(0).max(1), y: z.number().min(0).max(1),
   w: z.number().min(0.001).max(1), h: z.number().min(0.001).max(1),
   mode: z.enum(['blur', 'pixelate', 'fill']).default('blur'),
+  /** How hard to blur, as a fraction of the box's short side. 0.05 is a light haze, 0.32 is a full erasure. */
+  strength: z.number().min(0.05).max(0.32).default(0.17),
 });
 export const logoBlurRequestSchema = z.object({
   /** The image this one replaces, as the URL the upload endpoint returned. */
