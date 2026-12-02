@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -227,6 +227,8 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
                     <button type="button" onClick={() => setReveal(value => !value)} aria-label={reveal ? 'Hide password' : 'Show password'}>{reveal ? <EyeOff size={16} /> : <Eye size={16} />}</button>
                   </span>
                 </label>
+
+                {mode === 'signin' && <button type="button" className="auth-forgot" onClick={() => { setMode('forgot'); setError(''); setResetSent(false); }}>Forgot password?</button>}
 
                 {error && <p className="form-error-banner" role="alert">{error}</p>}
 
