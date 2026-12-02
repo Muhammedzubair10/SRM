@@ -1,4 +1,4 @@
-﻿import 'server-only';
+import 'server-only';
 import sharp from 'sharp';
 import type { Sharp, OverlayOptions } from 'sharp';
 import { HttpError, db } from '@/lib/backend/core';
@@ -81,8 +81,11 @@ export async function renderLogoBlur(original: Buffer, masks: LogoMask[]): Promi
     const region = sharp(original).rotate().extract(box);
     let patch: Buffer;
     if (mask.mode === 'pixelate') {
-      const small = Math.max(2, Math.round(Math.min(box.width, box.height) / 12));
-      patch = await region.resize(small, small, { fit: 'fill' }).resize(box.width, box.height, { kernel: 'nearest' }).png().toBuffer();
+      // sharp keeps only the last resize() in a pipeline, so the downscale and the upscale have to be two separate renders: shrink the
+      // region to a handful of cells, then blow it back up with nearest-neighbour so the cells stay hard-edged squares.
+      const cells = Math.max(3, Math.round(Math.min(box.width, box.height) / 14));
+      const tiny = await region.resize(cells, cells, { fit: 'fill' }).toBuffer();
+      patch = await sharp(tiny).resize(box.width, box.height, { kernel: 'nearest' }).png().toBuffer();
     } else if (mask.mode === 'fill') {
       // Fill with the box's own average colour: on plain fabric this reads as untouched cloth rather than a grey smudge.
       const { dominant } = await region.stats();
