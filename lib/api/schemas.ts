@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { emailProblem, normaliseEmail } from '@/lib/email-rules';
 import { PRINT_CATEGORY_GROUPS, PRINT_MAX_LENGTH } from '@/lib/product-print';
 import { sizeGuideSchema } from '@/lib/size-guide';
@@ -318,7 +318,7 @@ export const googleSignInSchema = z.object({ credential: z.string().min(20).max(
 /** Creating an account with an e-mail address and a password. The name is what the shop greets them with. */
 export const signupSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your name').max(120),
-  email: emailSchema,
+  email: accountEmailSchema,
   password: z.string().min(8, 'Use at least 8 characters').max(72),
 });
 export const loginSchema = z.object({ email: accountEmailSchema, password: z.string().min(1, 'Enter your password').max(72) });
