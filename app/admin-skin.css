@@ -881,3 +881,46 @@
 .logo-tool-strength { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--a-ink-3); }
 .logo-tool-strength input { width: 120px; accent-color: var(--a-accent); }
 .logo-tool-strength span { min-width: 34px; font-variant-numeric: tabular-nums; color: var(--a-ink-2); }
+
+/* ── Logo tool: selection, resize handles, a separate eraser ────────────── */
+
+.logo-tool-frame.is-erasing { cursor: not-allowed; }
+.logo-tool-frame.is-erasing .logo-tool-box { cursor: pointer; }
+
+.logo-tool-box.is-selected { border-style: solid; box-shadow: 0 0 0 1px rgba(255, 255, 255, .8) inset; cursor: move; }
+
+/* Eight grips, one per corner and edge. They are small on purpose: the preview is the thing being judged, not the handles. */
+.logo-tool-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--a-card);
+  border: 1px solid var(--a-accent);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+}
+
+.logo-tool-handle.is-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.logo-tool-handle.is-n  { top: -5px; left: 50%; margin-left: -5px; cursor: ns-resize; }
+.logo-tool-handle.is-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.logo-tool-handle.is-e  { top: 50%; right: -5px; margin-top: -5px; cursor: ew-resize; }
+.logo-tool-handle.is-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+.logo-tool-handle.is-s  { bottom: -5px; left: 50%; margin-left: -5px; cursor: ns-resize; }
+.logo-tool-handle.is-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.logo-tool-handle.is-w  { top: 50%; left: -5px; margin-top: -5px; cursor: ew-resize; }
+
+/* Two rows: the settings, then the actions, so no button ever sits on another. */
+.logo-tool-controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.logo-tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--a-line);
+}
+.logo-tool-actions .admin-field-note { margin-left: 4px; }
+
+.logo-tool-hint { margin: 0; font-size: 12px; color: var(--a-ink-3); line-height: 1.5; }
+
+.logo-tool-box b { pointer-events: none; }

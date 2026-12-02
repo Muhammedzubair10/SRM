@@ -352,6 +352,17 @@ paths:
         '200': { description: Recorded, content: { application/json: { schema: { $ref: '#/components/schemas/UpiProofResult' } } } }
         '409': { $ref: '#/components/responses/Error' }
         '422': { $ref: '#/components/responses/Error' }
+  /admin/uploads/logo-blur/restore:
+    post:
+      tags: [Admin]
+      operationId: adminRestoreLogoOriginal
+      summary: Copy the untouched photo back from the private archive so another hiding method can be tried
+      security: [{ adminSession: [] }, { csrf: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/LogoRestoreRequest' } } } }
+      responses:
+        '201': { description: Restored photo, content: { application/json: { schema: { $ref: '#/components/schemas/LogoBlurResponse' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /admin/uploads/logo-blur:
     post:
       tags: [Admin]
@@ -1492,6 +1503,11 @@ components:
       properties:
         status: { type: string, enum: [sent, reset] }
         customer: { $ref: '#/components/schemas/Customer' }
+    LogoRestoreRequest:
+      type: object
+      required: [url]
+      properties:
+        url: { type: string, description: The cleaned image URL; its archive row names the original }
     LogoMask:
       type: object
       required: [x, y, w, h]

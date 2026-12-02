@@ -1,4 +1,4 @@
-﻿import type { z } from 'zod';
+import type { z } from 'zod';
 import { ApiError, errorFromResponse } from '@/lib/api/errors';
 import type { Caller } from '@/lib/api/http';
 import { loadCsrfToken } from '@/lib/api/browser-transport';
@@ -166,8 +166,10 @@ export const adminRepository = (call: Caller) => ({
   },
   uploads: {
     /** Renders the boxes the admin drew over a brand mark; the untouched file is deleted from the public bucket by the server. */
-    blurLogo: (sourceUrl: string, masks: Array<{ x: number; y: number; w: number; h: number; mode?: 'blur' | 'pixelate' | 'fill' }>) =>
+    blurLogo: (sourceUrl: string, masks: Array<{ x: number; y: number; w: number; h: number; mode?: 'blur' | 'pixelate' | 'fill'; strength?: number }>) =>
       call('/admin/uploads/logo-blur', logoBlurResponseSchema, { method: 'POST', body: { sourceUrl, masks } }),
+    /** Puts the untouched photo back, so the admin can try a different hiding method on it. */
+    restoreOriginal: (url: string) => call('/admin/uploads/logo-blur/restore', logoBlurResponseSchema, { method: 'POST', body: { url } }),
     upload: uploadImage,
     uploadBannerVideo: (file: File, mode: HeroVideoMode, onProgress?: (percent: number) => void, signal?: AbortSignal) => chunkedVideoUpload(call, file, mode, onProgress, signal),
     uploadBannerVideoSingleRequest: uploadVideo,

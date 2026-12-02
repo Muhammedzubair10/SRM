@@ -784,7 +784,12 @@ export const logoBlurRequestSchema = z.object({
   sourceUrl: safeUrl,
   masks: z.array(logoMaskSchema).min(1).max(12),
 });
-export const logoBlurResponseSchema = z.object({ path: z.string(), url: safeUrl, width: z.number().int().positive(), height: z.number().int().positive() });
+export const logoBlurResponseSchema = z.object({
+  path: z.string(), url: safeUrl, width: z.number().int().positive(), height: z.number().int().positive(),
+  /** Present when the tool may offer a start-over: the untouched photo, restored from the private archive. */
+  originalUrl: safeUrl.optional(),
+});
+export const logoRestoreRequestSchema = z.object({ url: safeUrl });
 
 export const wishlistSchema = z.object({ productIds: z.array(id) });
 export const savedAddressInputSchema = addressSchema.extend({ label: z.string().trim().min(1).max(40), name: z.string().trim().min(2).max(120), phone: phoneSchema, isDefault: z.boolean().default(false) });
