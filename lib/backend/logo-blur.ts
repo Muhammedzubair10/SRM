@@ -1,4 +1,4 @@
-import 'server-only';
+﻿import 'server-only';
 import sharp from 'sharp';
 import type { Sharp, OverlayOptions } from 'sharp';
 import { HttpError, db } from '@/lib/backend/core';
@@ -7,7 +7,7 @@ import { HttpError, db } from '@/lib/backend/core';
  * Hiding a supplier's brand mark on a product photo.
  *
  * The admin draws boxes over the mark; this module renders a new image with those boxes blurred (or pixelated). The maths lives in normalised
- * coordinates (0â€“1), so a mask drawn on a thumbnail still lands correctly on the full-size file, and the render can be repeated at another
+ * coordinates (0Ã¢â‚¬â€œ1), so a mask drawn on a thumbnail still lands correctly on the full-size file, and the render can be repeated at another
  * size later. Nothing here detects anything: a person looked at the photo, which is why this has no false negatives and no model to run.
  */
 
@@ -83,7 +83,7 @@ export async function renderLogoBlur(original: Buffer, masks: LogoMask[]): Promi
     if (mask.mode === 'pixelate') {
       // sharp keeps only the last resize() in a pipeline, so the downscale and the upscale have to be two separate renders: shrink the
       // region to a handful of cells, then blow it back up with nearest-neighbour so the cells stay hard-edged squares.
-      const cells = Math.max(3, Math.round(Math.min(box.width, box.height) / 14));
+      const cells = Math.min(16, Math.max(3, Math.round(Math.min(box.width, box.height) / 14)));
       const tiny = await region.resize(cells, cells, { fit: 'fill' }).toBuffer();
       patch = await sharp(tiny).resize(box.width, box.height, { kernel: 'nearest' }).png().toBuffer();
     } else if (mask.mode === 'fill') {
