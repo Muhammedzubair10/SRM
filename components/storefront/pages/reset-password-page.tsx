@@ -8,7 +8,7 @@ import { RouteLink } from '@/components/ui/route-link';
 import { useUi } from '@/components/providers/app-providers';
 import { useCustomer } from '@/lib/hooks/use-customer';
 import { api } from '@/lib/api/client';
-import { errorMessage } from '@/lib/api/errors';
+import { errorMessage, fieldMessage } from '@/lib/api/errors';
 
 /** Where a reset link lands: one password field, one confirmation, then the customer is signed in on the new password. */
 export function ResetPasswordPage({ token }: { token: string | null }) {
@@ -41,7 +41,7 @@ export function ResetPasswordPage({ token }: { token: string | null }) {
       if (me) setCustomer(me);
       setDone(true);
     } catch (failure) {
-      setError(errorMessage(failure));
+      setError(fieldMessage(failure, 'password') || errorMessage(failure));
     } finally {
       inFlight.current = false;
       setBusy(false);

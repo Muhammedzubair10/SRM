@@ -77,3 +77,14 @@ export const isUnauthorized = (error: unknown) => isApiError(error) && error.sta
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.') {
   return isApiError(error) ? error.message : fallback;
 }
+
+/**
+ * The sentence to show under a single field.
+ *
+ * A 422 from the server carries per-field messages ("For now accounts use @gmail.com. Enter a Gmail address."). Showing the generic summary
+ * instead made the rule feel arbitrary.
+ */
+export function fieldMessage(error: unknown, field: string): string {
+  if (!isApiError(error)) return '';
+  return error.fieldErrors?.[field]?.[0] ?? '';
+}

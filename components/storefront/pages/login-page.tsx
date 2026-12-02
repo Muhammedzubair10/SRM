@@ -8,7 +8,7 @@ import { RouteLink } from '@/components/ui/route-link';
 import { useUi } from '@/components/providers/app-providers';
 import { useCustomer } from '@/lib/hooks/use-customer';
 import { api } from '@/lib/api/client';
-import { errorMessage, isUnauthorized } from '@/lib/api/errors';
+import { errorMessage, fieldMessage, isUnauthorized } from '@/lib/api/errors';
 import { emailProblem, normaliseEmail } from '@/lib/email-rules';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
@@ -119,7 +119,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
       setCustomer(result.customer);
       finish(result.customer.name ?? null, mode === 'signup');
     } catch (failure) {
-      setError(errorMessage(failure));
+      setError(fieldMessage(failure, 'email') || errorMessage(failure));
     } finally {
       inFlight.current = false; setBusy(false);
     }
