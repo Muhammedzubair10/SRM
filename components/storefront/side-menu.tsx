@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ArrowRight, ArrowUpRight, ShieldCheck, Sparkles, Truck, X } from 'lucide-react';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -9,7 +9,7 @@ import { isStorefrontCategory } from '@/lib/catalog';
 export function SideMenu({ open, close, categories, onTransition }: { open: boolean; close: () => void; categories: Category[]; onTransition: () => void }) {
   if (!open) return null;
   return <div className="overlay-layer" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
-    <aside className="menu-drawer" aria-label="Shop navigation">
+    <aside className="menu-drawer" aria-label="Shop navigation" data-lenis-prevent>
       <div className="drawer-top"><BrandMark small /><button className="icon-button" onClick={close} aria-label="Close menu"><X /></button></div>
       <div className="menu-intro"><span>THE SRM EDIT</span><h2>Wear your own standard.</h2><p>Considered essentials, built for the everyday.</p></div>
       <div className="menu-group-title">DISCOVER</div>

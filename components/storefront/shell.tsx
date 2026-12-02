@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { SmoothScroll } from '@/components/storefront/smooth-scroll';
 import { TransitionProvider } from '@/components/providers/app-providers';
 import { StorefrontDataProvider, type StorefrontData } from '@/components/providers/storefront-data';
 import { MovingLoader } from '@/components/ui/moving-loader';
@@ -96,6 +97,7 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
     <StorefrontDataProvider value={data}>
       <TransitionProvider transition={transition}>
         <div className="storefront-app">
+          <SmoothScroll />
           <StoreHeader onSearch={() => setSearchOpen(true)} onMenu={() => setMenuOpen(true)} onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} settings={data.settings} />
           <div key={path} className={`route-screen ${path === '/collections/srm-luxe' ? 'route-screen-luxe' : ''}`}>{children}</div>
           <MobileBottomNav onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} />
