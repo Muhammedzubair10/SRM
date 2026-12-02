@@ -381,7 +381,14 @@ a { color: inherit; }
   padding-top: 20px;
 }
 
-.section-heading .eyebrow { margin: 0; color: var(--sf-ink-3); }
+.section-heading .eyebrow {
+  margin: 0;
+  color: var(--sf-ink-3);
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--font-body);
+  font-size: var(--sf-label);
+}
 
 .section-heading h2 {
   font-size: clamp(30px, 3.4vw, 46px);
@@ -391,6 +398,15 @@ a { color: inherit; }
 }
 
 .home-main .section-heading .eyebrow::before { content: none; }
+
+.home-main .eyebrow,
+.collection-page .eyebrow,
+.product-detail-panel .eyebrow,
+.login-page .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+  font-family: var(--font-body);
+}
 
 /* â”€â”€ Product cards: a plate and a caption â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
@@ -492,7 +508,7 @@ a { color: inherit; }
   letter-spacing: .01em;
 }
 
-.detail-label-row .eyebrow { color: var(--sf-ink-3); }
+.detail-label-row .eyebrow { color: var(--sf-ink-3); letter-spacing: 0; text-transform: none; }
 
 .size-option,
 .variant-option,
