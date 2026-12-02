@@ -1,4 +1,4 @@
-﻿import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_LABEL } from '@/lib/upload-limits';
+import { MAX_IMAGE_UPLOAD_BYTES, MAX_IMAGE_UPLOAD_LABEL } from '@/lib/upload-limits';
 import { summarizeLowStock } from '@/lib/inventory';
 import { productPayload, saveProductError } from '@/lib/backend/product-payload';
 import { deletableImages, releasedImages, resolveCategoryImage, resolveProductImages } from '@/lib/image-refs';
@@ -778,7 +778,10 @@ route('POST', '/admin/uploads/logo-blur/restore', async ctx => {
   const { data: run } = await db().from('logo_blur_runs').select('source_path').eq('output_path', output).order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (!run?.source_path) throw new HttpError(404, 'not_found', 'The original photo is not in the archive.');
   const { data: archived, error } = await db().storage.from(ORIGINALS_BUCKET).download(run.source_path);
-  if (error || !archived) throw new HttpError(404, 'not_found', 'The original photo could not be read.');
+  if (error || !archived) {
+    console.error('[logo-restore] archive miss', run.source_path, error?.message);
+    throw new HttpError(404, 'not_found', 'The untouched photo is not in the archive — it was cleaned before the archive was working. Upload this photo again to redo it.');
+  }
   const bytes = Buffer.from(await archived.arrayBuffer());
   const year = new Date().getUTCFullYear();
   const month = String(new Date().getUTCMonth() + 1).padStart(2, '0');
@@ -807,9 +810,14 @@ route('POST', '/admin/uploads/logo-blur', async ctx => {
   if (downloadError || !file) throw new HttpError(404, 'not_found', 'That image is no longer in storage. Upload it again.');
   const original = Buffer.from(await file.arrayBuffer());
 
-  // Keep the untouched original somewhere private before anything replaces it.
-  const { error: archiveError } = await db().storage.from(ORIGINALS_BUCKET).upload(source, original, { contentType: 'application/octet-stream', upsert: true });
-  if (archiveError) console.error('[logo-blur] could not archive the original', archiveError.message);
+  // Archive first, and stop if that fails: the public original is about to be deleted, and a photo whose only copy is the blurred one can
+  // never be redone. The bucket only accepts real image types, so the mime comes from the file extension rather than a generic one.
+  const archiveType = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif' }[source.split('.').pop() ?? ''] ?? 'image/png';
+  const { error: archiveError } = await db().storage.from(ORIGINALS_BUCKET).upload(source, original, { contentType: archiveType, upsert: true });
+  if (archiveError) {
+    console.error('[logo-blur] could not archive the original', archiveError.message);
+    throw new HttpError(502, 'archive_failed', 'We could not keep a copy of the original photo, so nothing was changed. Please try again.');
+  }
 
   const rendered = await renderLogoBlur(original, parseMasks(masks));
   const year = new Date().getUTCFullYear();
