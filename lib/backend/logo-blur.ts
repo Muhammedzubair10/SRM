@@ -49,7 +49,7 @@ export function maskToPixels(mask: LogoMask, width: number, height: number) {
 }
 
 /** Gaussian strength scales with the box, so a large mark does not stay legible through a small blur. */
-export const blurSigmaFor = (width: number, height: number) => Math.max(6, Math.round(Math.min(width, height) * 0.09));
+export const blurSigmaFor = (width: number, height: number) => Math.max(8, Math.round(Math.min(width, height) * 0.17));
 
 /**
  * Renders the derivative: the original with every masked box obscured. The rest of the pixels are untouched, and the result is re-encoded
