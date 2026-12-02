@@ -1226,3 +1226,53 @@ html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 
 .lenis.lenis-smooth iframe { pointer-events: none; }
+
+/* ── The pointer dot ────────────────────────────────────────────────────── */
+/* A small dot trails the pointer. It is drawn in paper and set to difference, so it reads dark on the paper and light over a photograph.
+   Over a product it opens into a ring and the arrow steps aside, so the card is the only thing under the pointer. */
+
+.srm-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 220;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms var(--sf-ease);
+  will-change: transform;
+}
+
+.srm-cursor[data-visible='true'] { opacity: 1; }
+
+.srm-cursor > span {
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--sf-paper);
+  mix-blend-mode: difference;
+  transform: scale(1);
+  transition: transform 200ms var(--sf-ease);
+  will-change: transform;
+}
+
+/* Over a product: a ring the size of a thumbprint; the photograph shows through the middle. */
+.srm-cursor[data-state='product'] > span {
+  transform: scale(6.5);
+  background: transparent;
+  border: 1.5px solid var(--sf-paper);
+}
+
+.srm-cursor[data-pressed='true'] > span { transform: scale(5.2); }
+
+/* The arrow goes away only where the dot does the work. */
+.has-cursor-dot .product-card,
+.has-cursor-dot .product-image-link,
+.has-cursor-dot .luxe-card { cursor: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .srm-cursor { display: none; }
+}
