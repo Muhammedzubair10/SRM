@@ -1770,3 +1770,18 @@ html.lenis body { height: auto; }
   .category-row-thumb img,
   .category-row > svg { transition: none; }
 }
+
+/* The mobile header keeps a single text route into the catalogue, in place of the removed menu trigger. */
+.header-shop-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: var(--sf-small);
+  color: var(--sf-ink);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--sf-fast) var(--sf-ease), color var(--sf-fast) var(--sf-ease);
+}
+
+.header-shop-link:hover { border-bottom-color: var(--sf-ink); }

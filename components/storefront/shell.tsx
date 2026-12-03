@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -9,7 +9,6 @@ import { StorefrontDataProvider, type StorefrontData } from '@/components/provid
 import { MovingLoader } from '@/components/ui/moving-loader';
 import { StoreHeader } from '@/components/storefront/header';
 import { MobileBottomNav } from '@/components/storefront/mobile-bottom-nav';
-import { SideMenu } from '@/components/storefront/side-menu';
 import { SearchOverlay } from '@/components/storefront/search-overlay';
 import { useCart } from '@/lib/hooks/use-cart';
 import { useWishlist } from '@/lib/hooks/use-wishlist';
@@ -22,7 +21,6 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
   const { count: bagCount } = useCart();
   const { ids: wishlistIds } = useWishlist();
   const wishlistCount = wishlistIds.length;
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [splashVisible, setSplashVisible] = useState(!globalInitialSplashDone);
@@ -52,7 +50,7 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
 
   const lastPath = useRef(path);
   useEffect(() => {
-    setMenuOpen(false); setSearchOpen(false);
+    setSearchOpen(false);
     if (lastPath.current !== path) {
       setTransitioning(true);
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
@@ -62,13 +60,13 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
   }, [path]);
   useEffect(() => () => { if (transitionTimer.current) clearTimeout(transitionTimer.current); }, []);
 
-  // Escape closes the menu / search overlays (keyboard accessibility).
+  // Escape closes the search overlay (keyboard accessibility).
   useEffect(() => {
-    if (!menuOpen && !searchOpen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { setMenuOpen(false); setSearchOpen(false); } };
+    if (!searchOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setSearchOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen, searchOpen]);
+  }, [searchOpen]);
 
   useEffect(() => {
     if (splashVisible) return;
@@ -100,10 +98,9 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
         <div className="storefront-app">
           <SmoothScroll />
           <CursorDot />
-          <StoreHeader onSearch={() => setSearchOpen(true)} onMenu={() => setMenuOpen(true)} onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} settings={data.settings} />
+          <StoreHeader onSearch={() => setSearchOpen(true)} onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} settings={data.settings} />
           <div key={path} className={`route-screen ${path === '/collections/srm-luxe' ? 'route-screen-luxe' : ''}`}>{children}</div>
           <MobileBottomNav onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} />
-          <SideMenu open={menuOpen} close={() => setMenuOpen(false)} categories={data.categories} onTransition={transition} />
           <SearchOverlay open={searchOpen} close={() => setSearchOpen(false)} onTransition={transition} />
           {transitioning && !splashVisible && <MovingLoader />}
           {splashVisible && <MovingLoader initial onDone={finishSplash} />}
