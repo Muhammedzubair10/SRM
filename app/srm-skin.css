@@ -1311,14 +1311,14 @@ html.lenis body { height: auto; }
    narrow column, which is what made every collection page look like the template it came from. */
 .collection-masthead { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
 
-.collection-title-row {
+.collection-page .collection-masthead .collection-title-row {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   align-items: end;
   gap: clamp(20px, 4vw, 64px);
 }
 
-.collection-title-row h1 {
+.collection-page .collection-masthead .collection-title-row h1 {
   font-size: clamp(44px, 7vw, 104px);
   line-height: .9;
   letter-spacing: -.03em;
@@ -1375,8 +1375,8 @@ html.lenis body { height: auto; }
 }
 
 @media (max-width: 760px) {
-  .collection-title-row { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .collection-title-row h1 { font-size: clamp(36px, 11vw, 56px); max-width: none; }
+  .collection-page .collection-masthead .collection-title-row { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .collection-page .collection-masthead .collection-title-row h1 { font-size: clamp(36px, 11vw, 56px); max-width: none; }
   .collection-products .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .collection-products .product-card,
   .collection-products .product-card:first-child { grid-column: span 1; }
