@@ -34,7 +34,7 @@ export function OrderConfirmation({ orderId, token }: { orderId: string; token: 
   const order = query.data;
 
   if (!orderId || (query.isError && isApiError(query.error) && query.error.status === 404)) {
-    return <><main className="order-confirmation"><div className="confirmation-mark"><X size={35} /></div><span className="eyebrow">ORDER NOT FOUND</span><h1>We couldn't find<br /><em>that order.</em></h1><p>The link may be incomplete or has expired. If you just placed an order, contact us at {settings.contactEmail} with your order number.</p><div className="confirmation-actions"><RouteLink href="/" className="button button-dark" onClick={onTransition}>BACK HOME <ArrowRight size={16} /></RouteLink></div></main><Footer /></>;
+    return <><main className="order-confirmation"><div className="confirmation-mark"><X size={35} /></div><span className="eyebrow">Order not found</span><h1>We couldn't find<br /><em>that order.</em></h1><p>The link may be incomplete or has expired. If you just placed an order, contact us at {settings.contactEmail} with your order number.</p><div className="confirmation-actions"><RouteLink href="/" className="button button-dark" onClick={onTransition}>BACK HOME <ArrowRight size={16} /></RouteLink></div></main><Footer /></>;
   }
   if (query.isLoading) return <><main className="order-confirmation"><div className="loading-state" role="status"><Clock3 size={28} />Loading your order…</div></main><Footer /></>;
   if (query.isError || !order) {

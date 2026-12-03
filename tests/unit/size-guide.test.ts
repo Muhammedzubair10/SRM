@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { adminProductInputSchema } from '@/lib/api/schemas';
 import { productPayload } from '@/lib/backend/product-payload';
@@ -78,9 +78,9 @@ describe('storefront fallback rules', () => {
     // The standalone /size-guide page keeps its own generic content and is independent of product guides.
     const generic = read('components/storefront/pages/size-guide-page.tsx');
     expect(generic).toContain('Size & fit guide');
-    expect(generic).toContain('FIND YOUR OWN FIT');
+    expect(generic).toContain('Find your own fit');
     expect(generic).toContain('36–38 in');
-    expect(generic).toContain('A FEW GOOD RULES');
+    expect(generic).toContain('A few good rules');
     expect(generic).not.toMatch(/sizeGuide|isUsableGuide|SizeGuideTable|product_size_guides/);
   });
 });

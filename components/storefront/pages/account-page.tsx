@@ -30,7 +30,7 @@ export function AccountPage() {
   if (isLoading || !customer) return <><main className="policy-page"><div className="loading-state" role="status">Loading your account…</div></main><Footer /></>;
   return <><main className="policy-page">
     <div className="breadcrumbs"><RouteLink href="/" onClick={onTransition}>Home</RouteLink><span>/</span><span>Your account</span></div>
-    <span className="eyebrow">YOUR SPACE</span>
+    <span className="eyebrow">Your space</span>
     <h1>Your account</h1>
     <p className="policy-lede">Signed in as +91 {customer.phone}{customer.name ? ` · ${customer.name}` : ''}.</p>
     <div className="policy-card-grid">

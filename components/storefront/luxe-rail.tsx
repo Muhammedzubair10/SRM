@@ -170,7 +170,7 @@ export function LuxeRail({ products, onTransition }: { products: Product[]; onTr
       : products;
 
   return (
-    <section className="luxe-rail-section section-shell" aria-label="SRM LUXE">
+    <section className="luxe-rail-section section-shell" aria-label="SRM Luxe">
       <div className={`luxe-rail ${edge.end ? '' : 'has-more'}`}>
         {!isMobile && (
           <button

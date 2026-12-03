@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { discountPercent, hasCompareAt, savingsAmount } from '@/lib/catalog';
 import type { Product } from '@/lib/api/schemas';
@@ -225,7 +225,7 @@ describe('phone purchase bar', () => {
     const bar = page.slice(page.indexOf('<div className="mobile-sticky-buy"'), page.indexOf('{zoomOpen &&'));
     expect(bar).toContain('onClick={() => add()}');
     expect(bar).toContain('onClick={() => add(true)}');
-    expect(bar).toContain('BUY NOW');
+    expect(bar).toContain('Buy now');
     expect(bar).toContain('CURRENTLY UNAVAILABLE');
     expect(bar).toContain("selectedSize ? `Size ${selectedSize}` : 'Choose your size'");
   });

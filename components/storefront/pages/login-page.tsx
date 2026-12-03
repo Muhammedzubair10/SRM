@@ -199,7 +199,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
               <span className="auth-eyebrow">YOU’RE IN</span>
               <h2>Welcome, {created}.</h2>
               <p>Your account is ready. Orders, saved pieces and delivery details will stay here.</p>
-              <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>START BROWSING <ArrowRight size={16} /></RouteLink>
+              <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>Start browsing <ArrowRight size={16} /></RouteLink>
             </div>
           ) : mode === 'forgot' ? (
             <ForgotPanel

@@ -13,7 +13,7 @@ export function SideMenu({ open, close, categories, onTransition }: { open: bool
       <div className="drawer-top"><BrandMark small /><button className="icon-button" onClick={close} aria-label="Close menu"><X /></button></div>
       <div className="menu-intro"><span>THE SRM EDIT</span><h2>Wear your own standard.</h2><p>Considered essentials, built for the everyday.</p></div>
       <div className="menu-group-title">DISCOVER</div>
-      <RouteLink className="menu-link menu-link-feature" href="/collections/srm-luxe" onClick={() => { close(); onTransition(); }}><Sparkles size={17} /> SRM LUXE <ArrowUpRight size={17} /></RouteLink>
+      <RouteLink className="menu-link menu-link-feature" href="/collections/srm-luxe" onClick={() => { close(); onTransition(); }}><Sparkles size={17} /> SRM Luxe <ArrowUpRight size={17} /></RouteLink>
       <RouteLink className="menu-link" href="/collections/new-arrivals" onClick={() => { close(); onTransition(); }}>New arrivals <ArrowRight size={16} /></RouteLink>
       <RouteLink className="menu-link" href="/collections/best-sellers" onClick={() => { close(); onTransition(); }}>Best sellers <ArrowRight size={16} /></RouteLink>
       <RouteLink className="menu-link" href="/collections/all" onClick={() => { close(); onTransition(); }}>Shop all <ArrowRight size={16} /></RouteLink>

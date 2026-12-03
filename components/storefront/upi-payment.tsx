@@ -69,7 +69,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
       <section className="upi-panel upi-panel-done" aria-live="polite">
         <div className="upi-status-mark"><Clock3 size={20} /></div>
         <div>
-          <span className="eyebrow">PAYMENT VERIFICATION PENDING</span>
+          <span className="eyebrow">Payment verification pending</span>
           <h2>Thanks — we’re checking that payment.</h2>
           <p>Reference <strong>{instructions.utr}</strong> is with us. We match it against the bank statement, usually within a few working hours, and email you the moment the order is confirmed.</p>
         </div>
@@ -112,7 +112,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
   return (
     <section className="upi-panel" aria-labelledby="upi-heading">
       <div className="upi-head">
-        <span className="eyebrow">STEP 2 · PAY BY UPI</span>
+        <span className="eyebrow">Step 2 · Pay by UPI</span>
         <h2 id="upi-heading">Scan and pay {money(instructions.amount)}</h2>
         <p>Open any UPI app, scan this code and pay the exact amount. The code already carries your order number, so the payment is easy to match.</p>
       </div>

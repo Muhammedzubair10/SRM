@@ -27,10 +27,27 @@
   --sf-photo-dot: rgba(250, 248, 243, .45);
 
 
+  /* Spacing: a 4px scale, and only these values appear in this file. */
+  --sf-s1: 4px;
+  --sf-s2: 8px;
+  --sf-s3: 12px;
+  --sf-s4: 16px;
+  --sf-s5: 24px;
+  --sf-s6: 32px;
+  --sf-s7: 48px;
+  --sf-s8: 64px;
+
+  /* Secondary structure, tied to the gold emblem rather than to the action colour. */
+  --sf-taupe: #9a8a76;
+
   /* Geometry. */
   --sf-radius: 2px;
   --sf-radius-card: 0px;
-  --sf-radius-pill: 999px;
+  --sf-radius-mark: 999px;
+  --sf-rule: 1px;
+  --sf-aspect-card: 3 / 4;
+  --sf-aspect-wide: 3 / 2;
+  --sf-aspect-square: 1 / 1;
 
   /* Motion: one curve. */
   --sf-ease: cubic-bezier(.22, 1, .36, 1);
@@ -1475,4 +1492,281 @@ html.lenis body { height: auto; }
 
 @media (max-width: 760px) {
   .closer-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* ══ SRM Moda redesign ════════════════════════════════════════════════════ */
+
+/* ── Category index ─────────────────────────────────────────────────────── */
+/* The template's eight numbered photo overlays are gone. Categories are a ruled index: a number, a name, a thumbnail, an arrow. One
+   column reads like the contents page of a magazine, and the whole block is scannable in a single pass. */
+
+.category-index {
+  display: grid;
+  border-top: 1px solid var(--sf-line);
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 72px 24px;
+  align-items: center;
+  gap: var(--sf-s4);
+  padding: var(--sf-s4) 0;
+  border-bottom: 1px solid var(--sf-line);
+  color: var(--sf-ink);
+  text-decoration: none;
+  transition: padding-left var(--sf-mid) var(--sf-ease), color var(--sf-mid) var(--sf-ease);
+}
+
+.category-row-index {
+  font-family: var(--font-mono);
+  font-size: var(--sf-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-ink-3);
+  transition: color var(--sf-mid) var(--sf-ease);
+}
+
+.category-row-name {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -.015em;
+}
+
+.category-row-thumb {
+  display: block;
+  width: 72px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--sf-paper-2);
+}
+
+.category-row-thumb .smart-image,
+.category-row-thumb img { width: 100%; height: 100%; }
+
+.category-row-thumb img {
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: transform var(--sf-enter) var(--sf-ease);
+}
+
+.category-row > svg { color: var(--sf-ink-3); transition: transform var(--sf-mid) var(--sf-ease), color var(--sf-mid) var(--sf-ease); }
+
+@media (hover: hover) and (pointer: fine) {
+  .category-row:hover { padding-left: var(--sf-s3); }
+  .category-row:hover .category-row-index { color: var(--sf-accent); }
+  .category-row:hover .category-row-name { color: var(--sf-accent); }
+  .category-row:hover .category-row-thumb img { transform: scale(1.06); }
+  .category-row:hover > svg { transform: translate(2px, -2px); color: var(--sf-accent); }
+}
+
+/* ── Service facts ──────────────────────────────────────────────────────── */
+/* Three equal cards stamped 01 / DELIVERY are replaced by one ruled band of three facts. No elevation, no ordinals: a rule, a label, a
+   sentence. */
+
+.service-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--sf-line);
+}
+
+.service-fact {
+  padding: var(--sf-s5) var(--sf-s5) var(--sf-s5) 0;
+  border-right: 1px solid var(--sf-line);
+}
+
+.service-fact:last-child { border-right: 0; padding-right: 0; }
+.service-fact:not(:first-child) { padding-left: var(--sf-s5); }
+
+.service-fact > span {
+  display: block;
+  margin-bottom: var(--sf-s2);
+  font-size: var(--sf-label);
+  color: var(--sf-taupe);
+}
+
+.service-fact p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--sf-small);
+  line-height: 1.65;
+  color: var(--sf-ink-2);
+}
+
+.service-fact a { color: var(--sf-ink); text-decoration: underline; text-underline-offset: 3px; }
+.service-fact a:hover { color: var(--sf-accent); }
+
+@media (max-width: 760px) {
+  .service-facts { grid-template-columns: minmax(0, 1fr); }
+  .service-fact { padding: var(--sf-s4) 0; border-right: 0; border-bottom: 1px solid var(--sf-line); }
+  .service-fact:not(:first-child) { padding-left: 0; }
+  .service-fact:last-child { border-bottom: 0; }
+}
+
+/* ── Header: a thin editorial masthead ──────────────────────────────────── */
+
+.site-header {
+  height: 68px;
+  border-bottom: 1px solid var(--sf-line);
+  background: var(--sf-paper);
+}
+
+.site-header .desktop-nav a,
+.site-header .desktop-nav button {
+  font-size: var(--sf-small);
+  letter-spacing: 0;
+  color: var(--sf-ink-2);
+  text-transform: none;
+  transition: color var(--sf-fast) var(--sf-ease);
+}
+
+.site-header .desktop-nav a:hover { color: var(--sf-ink); }
+
+/* The active destination is marked with a rule, not a pill. */
+.site-header .desktop-nav a[aria-current='page'] {
+  color: var(--sf-ink);
+  box-shadow: inset 0 -1px 0 var(--sf-ink);
+}
+
+/* The announcement is one quiet line of ink, not a marquee. */
+.announcement { background: var(--sf-ink); }
+.announcement-track { animation: none !important; transform: none !important; }
+.announcement span,
+.announcement a { font-size: var(--sf-label); letter-spacing: 0; text-transform: none; }
+
+/* 44px minimum for every icon control. */
+.site-header .icon-button,
+.site-header button.icon-button {
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--sf-radius);
+}
+
+/* ── Product card: a clear three-line hierarchy ─────────────────────────── */
+/* Name, then price, then a quiet meta line. The name is the only element at reading size; the price is tabular; everything else recedes. */
+
+.product-card-info { display: grid; gap: var(--sf-s1); padding-top: var(--sf-s3); }
+
+.product-card-name {
+  font-size: var(--sf-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--sf-ink);
+  text-decoration: none;
+}
+
+.product-card-meta {
+  order: 3;
+  font-size: var(--sf-label);
+  color: var(--sf-ink-3);
+  letter-spacing: 0;
+}
+
+.product-price-row {
+  order: 2;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sf-s2);
+  margin: 0;
+}
+
+.product-price-row strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--sf-small);
+  font-weight: 500;
+  letter-spacing: .01em;
+  color: var(--sf-ink);
+}
+
+/* A reduced price is the one place a card is allowed the accent. */
+.product-card:has(del) .product-price-row strong { color: var(--sf-accent); }
+
+.product-price-row del {
+  font-family: var(--font-mono);
+  font-size: var(--sf-label);
+  color: var(--sf-ink-3);
+  text-decoration-thickness: 1px;
+}
+
+/* The sale badge is a word, not a pill. */
+.discount-badge,
+.product-badge {
+  border-radius: 0;
+  padding: 4px 6px;
+  background: var(--sf-paper);
+  color: var(--sf-ink);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.discount-badge { color: var(--sf-accent); }
+
+.color-dot-row { display: none; }
+
+/* ── Product detail: grouping over accumulation ─────────────────────────── */
+
+.product-detail-panel h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.04;
+  letter-spacing: -.018em;
+  margin: 0 0 var(--sf-s3);
+}
+
+.detail-price-row { align-items: baseline; gap: var(--sf-s2); }
+.detail-price-row strong { font-size: 22px; color: var(--sf-ink); }
+.detail-price-row del { font-size: var(--sf-small); color: var(--sf-ink-3); }
+.detail-price-row .detail-discount { color: var(--sf-accent); }
+
+.detail-section-label {
+  display: block;
+  margin-bottom: var(--sf-s2);
+  font-size: var(--sf-label);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sf-ink-3);
+}
+
+.add-to-bag-button,
+.buy-now-button { min-height: 50px; letter-spacing: 0; text-transform: none; font-size: var(--sf-small); }
+
+.size-options button,
+.size-option {
+  border-radius: var(--sf-radius);
+  min-width: 48px;
+  min-height: 44px;
+  font-size: var(--sf-small);
+  letter-spacing: 0;
+}
+
+/* ── Checkout: the step markers go ──────────────────────────────────────── */
+/* The card already reads in order; a big 01/02 above each heading was decoration. */
+
+.checkout-step { display: none; }
+
+/* ── Footer: an editorial colophon ──────────────────────────────────────── */
+
+.site-footer h3,
+.site-footer .footer-column h3 { color: var(--sf-footer-muted); font-size: var(--sf-label); letter-spacing: 0; text-transform: none; }
+
+.site-footer .footer-newsletter h3 { font-family: var(--font-display); font-size: 24px; color: var(--sf-paper); letter-spacing: -.015em; }
+
+/* ── Small screens ──────────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  .category-row { grid-template-columns: 32px minmax(0, 1fr) 56px; gap: var(--sf-s3); }
+  .category-row > svg { display: none; }
+  .category-row-thumb { width: 56px; height: 40px; }
+  .category-row-name { font-size: 24px; }
+  .site-header { height: 60px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-row,
+  .category-row-thumb img,
+  .category-row > svg { transition: none; }
 }
