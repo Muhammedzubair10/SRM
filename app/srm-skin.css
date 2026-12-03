@@ -1,11 +1,12 @@
-﻿/* Hallmark Â· v2.0.0 Â· SRM storefront Â· shape: editorial catalogue Â· theme: custom (paper and ink) Â· nav: edge-aligned wordmark, links left, actions right Â· footer: ink plate, four columns Â· hero: full-bleed plate with the headline on a paper band Â· signature: a hairline rule under every section head */
-/* Critique (self) Â· the hero band could carry one more piece of real material; the product cards are the strongest element and the least decorated Â· no waivers needed */
+/* Hallmark · v2.0.0 · SRM storefront · shape: editorial catalogue · theme: custom (paper and ink) · nav: edge-aligned wordmark, links left, actions right · footer: ink plate, four columns · hero: full-bleed plate with the headline on a paper band · signature: a hairline rule under every section head */
+/* Critique (self) · the hero band could carry one more piece of real material; the product cards are the strongest element and the least decorated · no waivers needed */
 
 :root {
   /* Paper and ink. Every colour in this file comes from here. */
   --sf-paper: #faf8f3;
   --sf-paper-2: #f1ece2;
-  --sf-card: var(--sf-on-accent)fff;
+  /* A card is a shade lighter than the paper, never pure white. */
+  --sf-card: #fffdf8;
   --sf-ink: #16130f;
   --sf-ink-2: #4e463c;
   --sf-ink-3: #7a7166;
@@ -16,12 +17,15 @@
   --sf-positive: #34623f;
   --sf-negative: #a33a2b;
   --sf-on-accent: #faf8f3;
-  --sf-footer-ink: var(--sf-footer-ink);
-  --sf-footer-muted: var(--sf-footer-muted);
-  --sf-drawer-ink: var(--sf-drawer-ink);
-  --sf-photo-meta: var(--sf-photo-meta);
-  --sf-photo-line: var(--sf-photo-line);
-  --sf-photo-dot: var(--sf-photo-dot);
+  /* Text on an ink surface. */
+  --sf-footer-ink: #e8e1d6;
+  --sf-footer-muted: #b3a99a;
+  --sf-drawer-ink: #efe8dc;
+  /* Meta text and rules that sit on top of a photograph. */
+  --sf-photo-meta: rgba(250, 248, 243, .8);
+  --sf-photo-line: rgba(250, 248, 243, .5);
+  --sf-photo-dot: rgba(250, 248, 243, .45);
+
 
   /* Geometry. */
   --sf-radius: 2px;
@@ -44,7 +48,7 @@
   --sf-label: 12px;
 }
 
-/* â”€â”€ Base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Base �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 html,
 body {
@@ -97,7 +101,7 @@ a { color: inherit; }
   outline-offset: 3px;
 }
 
-/* Labels are the body face, a step smaller, untracked â€” never tracked capitals. */
+/* Labels are the body face, a step smaller, untracked �€” never tracked capitals. */
 .eyebrow {
   display: block;
   margin: 0 0 12px;
@@ -132,7 +136,7 @@ a { color: inherit; }
   background: var(--sf-ink);
 }
 
-/* â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Actions �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .button,
 .btn {
@@ -193,7 +197,7 @@ a { color: inherit; }
 .button:hover svg,
 .btn:hover svg { transform: translateX(2px); }
 
-/* â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Header �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .site-header {
   height: 64px;
@@ -228,7 +232,7 @@ a { color: inherit; }
 .announcement a,
 .announcement button { color: var(--sf-paper); }
 
-/* â”€â”€ Hero: a full-bleed plate with the words on a paper band â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Hero: a full-bleed plate with the words on a paper band �€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .hero-section { background: var(--sf-ink); color: var(--sf-paper); }
 
@@ -370,7 +374,7 @@ a { color: inherit; }
 .hero-dots button span { background: var(--sf-photo-dot); }
 .hero-dots button.active span { background: var(--sf-paper); }
 
-/* â”€â”€ Sections â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Sections �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .home-main { counter-reset: section; background: var(--sf-paper); }
 
@@ -414,7 +418,7 @@ a { color: inherit; }
   font-family: var(--font-body);
 }
 
-/* â”€â”€ Product cards: a plate and a caption â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Product cards: a plate and a caption �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .product-card {
   background: transparent;
@@ -468,7 +472,7 @@ a { color: inherit; }
   .product-card:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 }
 
-/* â”€â”€ Collections and product detail â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Collections and product detail �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .collection-masthead {
   background: var(--sf-paper);
@@ -520,7 +524,7 @@ a { color: inherit; }
 .variant-option,
 .swatch-option { border-radius: var(--sf-radius); }
 
-/* â”€â”€ Footer: an ink plate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Footer: an ink plate �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .site-footer {
   background: var(--sf-ink);
@@ -549,7 +553,7 @@ a { color: inherit; }
 .site-footer a { color: var(--sf-footer-ink); }
 .site-footer a:hover { color: var(--sf-accent); }
 
-/* â”€â”€ Bag, checkout, account â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Bag, checkout, account �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .bag-page .bag-summary,
 .checkout-page .checkout-summary,
@@ -568,7 +572,7 @@ a { color: inherit; }
   letter-spacing: -.02em;
 }
 
-/* â”€â”€ Drawer and phone nav â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Drawer and phone nav �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .menu-drawer {
   background: var(--sf-ink);
@@ -594,7 +598,7 @@ a { color: inherit; }
 .mobile-bottom-nav button { color: var(--sf-ink); }
 .mobile-bottom-nav a[aria-current='page'] { color: var(--sf-accent); }
 
-/* â”€â”€ Account screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Account screen �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .auth-shell {
   display: grid;
@@ -857,7 +861,7 @@ a { color: inherit; }
 .spin { animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* â”€â”€ UPI panel: a printed payment slip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ UPI panel: a printed payment slip �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 .upi-panel {
   width: min(820px, 100%);
@@ -1034,7 +1038,7 @@ a { color: inherit; }
   color: var(--sf-ink);
 }
 
-/* â”€â”€ Reduced motion: keep the meaning, drop the movement â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Reduced motion: keep the meaning, drop the movement �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1050,7 +1054,7 @@ a { color: inherit; }
   .auth-card { animation: none; }
 }
 
-/* â”€â”€ Small screens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* �€�€ Small screens �€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€�€ */
 
 @media (max-width: 900px) {
   .hero-slide { height: 78svh; min-height: 480px; }
@@ -1082,7 +1086,7 @@ a { color: inherit; }
 /* Storefront sections get the same vertical rhythm as the hero band. */
 .home-main > section { padding-top: clamp(36px, 5vw, 64px); }
 .home-main > section:last-child { padding-bottom: clamp(36px, 5vw, 64px); }
-/* Hallmark floor 9: a label is the body face, a step smaller, untracked, and never in capitals — whatever ancestor it sits in. */
+/* Hallmark · v2.0.0 · SRM storefront · shape: editorial catalogue · theme: custom (paper and ink) · nav: edge-aligned wordmark, links left, actions right · footer: ink plate, four columns · hero: full-bleed plate with the headline on a paper band · signature: a hairline rule under every section head */
 .eyebrow {
   font-family: var(--font-body) !important;
   font-size: var(--sf-label) !important;
@@ -1396,31 +1400,26 @@ html.lenis body { height: auto; }
   gap: clamp(28px, 3.4vw, 48px);
 }
 
-.closer-head { display: grid; gap: 10px; }
-
-.closer-head .eyebrow { color: var(--sf-footer-muted); margin: 0; }
-
-.closer-head h2 {
-  margin: 0;
-  color: var(--sf-paper);
-  font-size: clamp(32px, 4.6vw, 64px);
-  line-height: .98;
-  letter-spacing: -.025em;
-  max-width: 16ch;
-}
-
-.closer-head h2 b {
-  font-weight: 400;
-  color: var(--sf-paper);
-  font-variant-numeric: tabular-nums;
-}
-
 .closer-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(20px, 3vw, 48px);
-  padding-top: clamp(20px, 2.6vw, 32px);
-  border-top: 1px solid rgba(232, 225, 214, .22);
+}
+
+/* The index leads: category names in the body face at reading size, two columns of them, divided by hairlines. */
+.closer-index .closer-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(16px, 2vw, 32px);
+}
+
+.closer-index .closer-links li { border-bottom: 1px solid rgba(232, 225, 214, .14); }
+
+.closer-index .closer-links a {
+  display: block;
+  padding: 10px 0;
+  font-size: 16px;
+  line-height: 1.3;
 }
 
 .closer-block h3 {
