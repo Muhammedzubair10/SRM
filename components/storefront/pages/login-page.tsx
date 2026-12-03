@@ -50,7 +50,7 @@ function ForgotPanel({ email, setEmail, busy, error, sent, onSubmit, onBack }: {
         </label>
         {error && <p className="form-error-banner" role="alert">{error}</p>}
         <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
-          {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : <>SEND RESET LINK <ArrowRight size={15} /></>}
+          {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : <>SEND RESET LINK <ArrowRight size={15} /></>}
         </button>
       </form>
       <button type="button" className="auth-back" onClick={onBack}>Back to sign in</button>
@@ -184,9 +184,9 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
         </div>
 
         <div className="auth-story-copy">
-          <span className="auth-eyebrow">MEMBERSâ€™ ACCOUNT</span>
+          <span className="auth-eyebrow">MEMBERS’ ACCOUNT</span>
           <h1>Your wardrobe,<br /><em>remembered.</em></h1>
-          <p>One account keeps your orders, saved pieces and delivery details together â€” on every device, every visit.</p>
+          <p>One account keeps your orders, saved pieces and delivery details together — on every device, every visit.</p>
         </div>
 
         <ul className="auth-perks">
@@ -201,7 +201,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
           {created ? (
             <div className="auth-done">
               <span className="auth-check"><Check size={22} /></span>
-              <span className="auth-eyebrow">YOUâ€™RE IN</span>
+              <span className="auth-eyebrow">YOU’RE IN</span>
               <h2>Welcome, {created}.</h2>
               <p>Your account is ready. Orders, saved pieces and delivery details will stay here.</p>
               <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>Start browsing <ArrowRight size={16} /></RouteLink>
@@ -250,13 +250,13 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
                 {error && <p className="form-error-banner" role="alert">{error}</p>}
 
                 <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
-                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : mode === 'signin' ? <>SIGN IN <ArrowRight size={15} /></> : <>CREATE ACCOUNT <ArrowRight size={15} /></>}
+                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : mode === 'signin' ? <>SIGN IN <ArrowRight size={15} /></> : <>CREATE ACCOUNT <ArrowRight size={15} /></>}
                 </button>
               </form>
 
               <div className="auth-divider"><span>or</span></div>
               <div className="auth-google" ref={googleHost} data-ready={googleReady} aria-busy={!googleReady} />
-              {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-inâ€¦</p>}
+              {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-in…</p>}
 
               <p className="auth-terms">
                 {/* A policy page only becomes a link once the owner has published it; until then the words stand as plain text rather

@@ -94,7 +94,7 @@ export function ResetPasswordPage({ token }: { token: string | null }) {
                 </label>
                 {error && <p className="form-error-banner" role="alert">{error}</p>}
                 <button className="btn btn-primary auth-submit" type="submit" disabled={busy || !token}>
-                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : <>SAVE PASSWORD <ArrowRight size={15} /></>}
+                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : <>SAVE PASSWORD <ArrowRight size={15} /></>}
                 </button>
               </form>
               <RouteLink href="/login" className="auth-back" onClick={transition}>Back to sign in</RouteLink>
