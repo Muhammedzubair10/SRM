@@ -1,7 +1,7 @@
 # SRM Moda — Phase 2 Report
 
-**Date:** 2026-12-03 · **State:** implemented, built and browser-verified on a **local production build**. **Not deployed** — Phase 2
-requires explicit authorisation before it reaches production.
+**Branch:** `main` · **Code under test:** `6784fca` · **State:** verified locally on a production build · **Deployed:** no
+*(the documentation commit that follows carries no application change)*
 
 Companions: [Phase 2 audit](./SRM_MODA_PHASE2_AUDIT.md) · [CSS cleanup](./SRM_MODA_CSS_CLEANUP.md) · [design system](./SRM_MODA_DESIGN_SYSTEM.md)
 
@@ -9,8 +9,7 @@ Companions: [Phase 2 audit](./SRM_MODA_PHASE2_AUDIT.md) · [CSS cleanup](./SRM_M
 
 ## 1. Masthead (the explicit request)
 
-The wordmark now sits at the left edge, the three shop routes are centred, and the actions are flush right — a three-column grid rather
-than the previous left cluster / logo / right cluster arrangement.
+Wordmark at the left edge, the three shop routes centred, actions flush right — a three-column grid.
 
 | Property | Value |
 |---|---|
@@ -19,138 +18,111 @@ than the previous left cluster / logo / right cluster arrangement.
 | Route type | `15px`, weight `600`, tracking `-0.005em`, sentence case |
 | Hover / current | a 1px rule grows from the left; the current route keeps it |
 | Touch targets | every route and icon control ≥44px |
-| Phone (<900px) | routes hidden, wordmark left, actions right; the bottom bar carries navigation |
+| Phone (<900px) | routes hidden; wordmark left, actions right; bottom bar carries navigation |
 
-Measured: `navFont 15px/600`, `navGap 48.96px` desktop · `26.1px` tablet · hidden on phone. Nav centre `713px` against a `720px`
-viewport centre — the 7px offset is the difference in width between the action cluster and the wordmark. It reads as centred.
+Measured: `15px/600`, gap `48.96px` desktop, `26.1px` tablet; nav centre `713px` against a `720px` viewport centre (the 7px is the
+action cluster being wider than the wordmark).
 
 ---
 
 ## 2. LuxeRail
 
-Rebuilt, not restyled. The old block was a self-driving carousel: an `SRM LUXE` stamp, two arrow buttons, a 3.6s auto-advance, drag
-handling, a triplicated track and a separate mobile grid — and every tile linked to the collection rather than to the product it showed.
+Rebuilt. The old block was a self-driving carousel: an `SRM LUXE` stamp, two arrows, a 3.6s auto-advance, drag handling, a triplicated
+track and a separate mobile grid — and every tile linked to the collection rather than to the product it showed.
 
-The new block is a **quiet editorial strip**:
+The new block is a quiet editorial strip: ruled heading *The Luxe edit* with one *See the edit* link; one row of 176px tiles (140px on
+phone) with name and price only; a **native scroll container** with `scroll-snap`, so wheel, trackpad, touch and keyboard all work and
+nothing moves under the pointer; each tile links to **its own product**.
 
-- ruled heading *The Luxe edit* with one *See the edit* link;
-- one row of 176px tiles (140px on phone), name and price only, no card, no shadow;
-- **native scroll container** with `scroll-snap`: wheel, trackpad, touch and keyboard all work, and nothing moves under the pointer;
-- each tile links to **its own product**, which is what a shopper expects from a tile with a photograph and a price;
-- no auto-advance, so no timer fights the pointer dot or Lenis.
-
-It is deliberately lighter than the two product grids below it, so the homepage reads hero → edit → category index → best sellers
-instead of three competing carousels.
+**Live check:** the strip currently yields **one** tile (`/products/stone-oversized-hoodie`) because the Luxe collection holds one
+product. The link destination is correct; the strip will fill as the collection grows.
 
 ---
 
 ## 3. Search overlay and search page
 
-- Panel squared (radius `2px`), `min(860px, 100%)`, on paper with a hairline.
-- The input is promoted to **display type** (`clamp(22px, 2.6vw, 30px)` Instrument Serif); the field's focus ring is a single ink rule
-  along the bottom rather than a browser outline.
-- Suggested searches are a ruled list of words, not pill chips.
-- The results page heading is display type at `clamp(32px, 4.4vw, 56px)`; the results reuse the standard product grid.
-- Empty state: a ruled block, a display heading, one sentence, one action — no illustration.
+- Panel squared (radius `2px`), `min(860px, 100%)`, paper with a hairline.
+- Input promoted to display type (`clamp(22px, 2.6vw, 30px)` Instrument Serif); focus is a single ink rule, not a browser outline.
+- Suggestions are a ruled word list, not pill chips.
+- Results page: display heading at `clamp(32px, 4.4vw, 56px)`; the standard product grid; ruled empty state with one action.
 
-**Verified live:** overlay opens (panel `860px`, input `30px`), Lenis stops (`html.lenis-stopped`), **Escape closes it** and Lenis
-resumes. Search field keyboard behaviour is unchanged.
+**Verified:** overlay opens (panel `860px`, input `30px`), `html.lenis-stopped` while open, **Escape closes it** and Lenis resumes.
 
 ---
 
-## 4. Bag and account
+## 4. Bag, account and checkout
 
-- The bag's card-inside-card is gone: line items sit on hairlines, the summary is a rule and a total, the checkout button is the one
-  filled element on the page.
+- Bag: card-in-card gone — line items on hairlines, one ink rule above the total, one filled action.
 - Quantity steppers are 44px squares inside a single hairline frame.
-- Empty bag: a ruled block with a display heading and one route back into the catalogue.
-- The account card is now a rule above a block rather than a box; the auth card keeps a surface but loses its shadow; inputs are 46px,
-  the submit button 48px.
+- Account: a rule above the block instead of a box; auth card keeps a surface but loses its shadow; inputs 46px, submit 48px.
+- Checkout: cards become ruled sections; summary is an ink rule above the total; `01`/`02` markers gone; the terms gate and the
+  disabled *Place order* are untouched.
 
-**Partially tested:** the empty bag and the empty account/login states were rendered and measured. Adding an item, changing a quantity
-and removing it were **not** exercised — that needs a customer session and a populated cart, and this pass did not want to write to the
-catalogue or the customer table.
+**Checkout status: not rendered.** It answers `307` to sign-in without a customer session and no test credential was available — see §9.
 
 ---
 
-## 5. Checkout and product detail
+## 5. Product detail
 
-- Checkout cards lose their boxes and become ruled sections; the summary is an ink rule above the total; the `01`/`02` markers are gone;
-  the terms gate and the disabled *Place order* behaviour are untouched.
-- Product detail is grouped: display title → price at 22px with the compare-at struck through → variant, size, stock → purchase. Offer
-  strip becomes an accent rule rather than a filled box; badges stop being pills; size targets are `48×44`; purchase buttons are 50px.
-
-**Partially tested:** `/checkout` returns `307` to sign-in when no customer session exists (correct behaviour, pre-existing), so its
-layout is styled and type-checked but **not visually verified with a signed-in customer**. Product detail was verified at three widths.
+Grouped: display title → price at 22px with the compare-at struck through → variant, size, stock → purchase. The offer strip is an accent
+rule rather than a filled box; badges stop being pills; sizes are `48×44`; purchase buttons are 50px. Gallery, thumbnails, arrows and
+zoom are untouched.
 
 ---
 
 ## 6. CSS cleanup
 
-`app/globals.css` **13,660 → 13,379 lines**; 42 rules removed, all proven unreachable by cross-checking every selector against every
-component source. `.hero-arrow` survived (an earlier version of the guard wrongly deleted it; the file was restored from backup and the
-predicate corrected). Full detail in [SRM_MODA_CSS_CLEANUP.md](./SRM_MODA_CSS_CLEANUP.md).
-
-No `!important` added. No `@media` block touched. Admin selectors untouched.
+`app/globals.css` **13,660 → 13,379 lines**; 42 rules removed, each proven unreachable by cross-checking every selector against every
+component source. `.hero-arrow` survived (an earlier guard wrongly deleted it; restored from backup, predicate corrected). No
+`!important` added; no `@media` touched; admin selectors untouched. Detail in [SRM_MODA_CSS_CLEANUP.md](./SRM_MODA_CSS_CLEANUP.md).
 
 ---
 
-## 7. Protected features — verified after the changes
+## 7. Protected features — verified after every change
 
-| Feature | Evidence (local build, 1440×900 and 390×844) |
+| Feature | Evidence (1440×900 and 390×844, local build) |
 |---|---|
-| Pointer dot | `.srm-cursor` present on every route; computed `mix-blend-mode: difference` |
-| Dot ring over a product | hovered a card → `transform: matrix(6.5, 0, 0, 6.5, 0, 0)`, `data-state="product"` |
-| Product hover wipe | hovered a card → `clip-path: inset(0px)` (fully open); alternate layer present on 8 home cards, 12 collection cards, 3 detail images |
-| Lenis | `html.lenis` on every route; `lenis-stopped` while the search overlay is open, removed on Escape |
-| Hero composition | `.hero-content` band intact; **2 `.hero-arrow` controls** preserved |
-| Collection masthead, 12-col staggered grid, ink closer | untouched this phase |
+| Pointer dot | `.srm-cursor` on every route; computed `mix-blend-mode: difference` |
+| Dot ring over a product | `transform: matrix(6.5, 0, 0, 6.5, 0, 0)`, `data-state="product"` |
+| Product hover wipe | hovered a card → `clip-path: inset(0px)`; alternates on 8 home cards, 12 collection cards, 3 detail images |
+| Lenis | `html.lenis` everywhere; `lenis-stopped` while the overlay is open, cleared on Escape |
+| Hero composition | paper band intact; **2 `.hero-arrow`** controls preserved |
+| Collection masthead, 12-col staggered grid, ink closer | untouched |
 | Palette, Instrument Serif + Outfit | untouched |
 
 ---
 
-## 8. Files modified
+## 8. Files modified in Phase 2
 
-| File | Change |
-|---|---|
-| `components/storefront/header.tsx` | Rewritten: wordmark left, routes centred, actions right; 15px/600 routes |
-| `components/storefront/luxe-rail.tsx` | Rewritten as the Luxe strip |
-| `components/storefront/mobile-bottom-nav.tsx` | Shop icon `Menu` → `LayoutGrid` (the drawer it opened no longer exists) |
-| `app/srm-skin.css` | Phase 2 layer: masthead, Luxe strip, search, bag, account, checkout, product detail |
-| `app/globals.css` | 42 unreachable rules removed |
-| `docs/SRM_MODA_PHASE2_AUDIT.md` | New |
-| `docs/SRM_MODA_CSS_CLEANUP.md` | New |
-| `docs/SRM_MODA_PHASE2_REPORT.md` | New (this file) |
+`components/storefront/header.tsx` (rewritten) · `components/storefront/luxe-rail.tsx` (rewritten) ·
+`components/storefront/mobile-bottom-nav.tsx` (Shop icon) · `app/srm-skin.css` (Phase 2 layer) · `app/globals.css` (42 rules removed) ·
+`docs/SRM_MODA_PHASE2_AUDIT.md`, `docs/SRM_MODA_CSS_CLEANUP.md`, `docs/SRM_MODA_PHASE2_REPORT.md`.
 
-No backend file, schema, migration, test or admin component was modified in this phase.
+No backend file, schema, migration, test or admin component was modified.
 
 ---
 
 ## 9. Verification matrix
 
-Routes actually visited on the local build. **D** = 1440×900, **T** = 768×1024, **M** = 390×844.
+Local production build (`next start`), routes visited. **D** 1440×900 · **T** 768×1024 · **M** 390×844.
 
 | Route | D | T | M | Overflow (M) | Notes |
 |---|---|---|---|---|---|
-| `/` | ✓ | ✓ | ✓ | 0 | hero, strip, 8 category rows, 8 cards, dot, lenis |
-| `/collections/all` | ✓ | ✓ | ✓ | 0 | 13 cards, 12 alternate images |
+| `/` | ✓ | ✓ | ✓ | 0 | hero, Luxe strip, 8 category rows, dot, lenis |
+| `/collections/all` | ✓ | ✓ | ✓ | 0 | 13 cards, 12 alternates |
 | `/collections/new-arrivals` | ✓ | ✓ | ✓ | 0 | — |
-| `/products/essential-black-tee` | ✓ | ✓ | ✓ | 0 | gallery intact |
+| `/collections/:slug` (all 8 categories) | ✓ | — | — | 0 | HTTP 200 for every slug |
+| `/products/essential-black-tee` | ✓ | ✓ | ✓ | 0 | gallery, sizes, add to bag |
 | `/search?q=tee` | ✓ | ✓ | ✓ | 0 | results grid |
-| `/bag` | ✓ | ✓ | ✓ | 0 | empty state |
+| `/bag` | ✓ | ✓ | ✓ | 0 | add → + → − → remove, empty state |
 | `/login` | ✓ | ✓ | ✓ | 0 | split layout |
 | `/reset-password` | ✓ | ✓ | ✓ | 0 | token guard message |
 | `/account` | ✓ | ✓ | ✓ | 0 | renders sign-in when signed out (expected) |
 | `/size-guide` | ✓ | ✓ | ✓ | 0 | — |
 | `/policies/returns` | ✓ | ✓ | ✓ | 0 | canonical policy route |
-| `/checkout` | ✗ | ✗ | ✗ | — | `307` to sign-in without a customer session |
+| `/checkout` | ✗ | ✗ | ✗ | — | `307` → sign-in; **not rendered** |
 
-Earlier in the session the same routes were also exercised against the deployed Phase 1 build; this table reports only the Phase 2 local
-build.
-
----
-
-## 10. Checks
+### Checks
 
 | Command | Result |
 |---|---|
@@ -159,46 +131,48 @@ build.
 | `vitest run` | **1062 passed**, 24 skipped (68 files) |
 | `next build` | success |
 
-No test was modified in Phase 2.
+No test was modified to pass.
 
 ---
 
-## 11. Functional regressions
+## 10. Functional regressions
 
-**None observed.** Two things are worth stating plainly rather than burying:
+**None observed.** Three differences from the previous version are deliberate and stated for a decision:
 
-1. **Luxe tile destination changed** from `/collections/srm-luxe` to `/products/<slug>`. This is a presentation decision — the tile
-   shows one product's photograph and price, so it should open that product. The *See the edit* link still goes to the collection. If you
-   prefer the old behaviour, it is a one-line revert.
-2. **Auto-advance removed.** The rail no longer scrolls itself every 3.6 seconds. That was motion without user intent, and it moved
-   content under the pointer dot. Manual scrolling is unchanged.
+1. **Luxe tile destination** changed from `/collections/srm-luxe` to `/products/<slug>` — a tile showing one product's photograph and
+   price should open that product. *See the edit* still points at the collection. One-line revert if you prefer the old behaviour.
+2. **Luxe auto-advance removed** — motion without user intent, and it moved content under the pointer dot. Manual scrolling is unchanged.
+3. **The mobile drawer is gone** (removed in the previous pass at your instruction). Every destination it offered still answers 200
+   without it; the bottom bar carries Home, Shop, Saved, Bag and You.
+
+### Pre-existing defect found (not caused by Phase 2)
+
+`/policies/terms` and `/policies/privacy` both return **404**. `components/storefront/footer.tsx` has an empty diff against the Phase 1
+commit, and `legal_pages` holds no usable row for those slugs. Fixing it means writing policy content — a business decision, not a
+styling one.
 
 ---
 
-## 12. Product photography that still needs a proper shoot
-
-The catalogue carries 12 products × 4 views. Reviewing the actual files in `public/images/products/` and the stored URLs:
+## 11. Product photography that still needs a proper shoot
 
 | Issue | Detail |
 |---|---|
-| Mixed framing | Some views are cropped closer than others; the collar sits at a different height between products, so the 3:4 plate shows more or less torso. |
-| Background mismatch | A few frames are warmer than the paper canvas `#FAF8F3`, which makes the image well read as a grey box next to them. |
-| Inconsistent model distance | Black and navy garments are shot slightly further back, which reads as a smaller garment at the same size. |
-| Detail shots | The zoomed fabric frames vary in magnification, so the "detail" image is not a consistent register. |
-| Single-image product | `logo-test-tee` has one image, so it has no hover wipe and looks different in the grid. |
+| Mixed framing | Collar height differs between products, so the 3:4 plate shows more or less torso. |
+| Background mismatch | A few frames are warmer than the paper canvas `#FAF8F3`, so the image well reads as a grey box beside them. |
+| Inconsistent model distance | Black and navy garments read smaller at the same size. |
+| Detail shots | Magnification varies, so "detail" is not a consistent register. |
+| Single-image product | `logo-test-tee` has one image: no hover wipe, and it looks different in the grid. |
 
-**Recommendation:** one shoot with a fixed camera height, one light temperature, a consistent crop (collar to hem, 12% margin), and the
-same garment-to-frame ratio across all 12 products. No product record, image URL or storage object was changed in this phase.
+Recommendation: one shoot, fixed camera height, one light temperature, consistent crop (collar to hem, 12% margin). No product record,
+image URL or storage object was changed.
 
 ---
 
-## 13. Remaining work
+## 12. Remaining work / decisions requested
 
-| Item | Status |
-|---|---|
-| Deploy Phase 2 | **Awaiting authorisation** |
-| Checkout visual verification with a signed-in customer | Not done — needs a customer session |
-| Bag interactions (add, quantity, remove) | Not exercised — needs a populated cart |
-| Splitting `globals.css` into storefront and admin sheets, then deleting by ownership | Not started; documented as the prerequisite for further pruning |
-| Product photography | Needs a shoot, not code |
-| `logo-test-tee` | Demo product; delete when no longer needed |
+1. **Checkout verification needs a test-customer credential.** Provide the password for an existing test account, or authorise creating a
+   throwaway customer in production Supabase (this gate forbade writes). Everything else about checkout is styled and type-checked.
+2. **Authorise the production deploy** of `6784fca`.
+3. **Luxe tile destination** — confirm `/products/<slug>` (current) or revert to the collection link.
+4. **Policy pages** — decide whether to write terms/privacy content or remove the links until they exist.
+5. Splitting `globals.css` into storefront and admin sheets, then deleting by ownership, remains the prerequisite for deeper pruning.
