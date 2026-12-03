@@ -149,6 +149,16 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
       return true;
     };
     if (start()) return () => { google()?.accounts.id.cancel(); };
+
+    // One script, however many times this effect runs: a second copy re-initialises the SDK and can fire the callback twice.
+    const existing = document.querySelector<HTMLScriptElement>('script[src*="accounts.google.com/gsi/client"]');
+    if (existing) {
+      const onLoad = () => { if (live) start(); };
+      existing.addEventListener('load', onLoad);
+      const poll = window.setInterval(() => { if (start() || !live) window.clearInterval(poll); }, 150);
+      return () => { live = false; window.clearInterval(poll); existing.removeEventListener('load', onLoad); google()?.accounts.id.cancel(); };
+    }
+
     const script = document.createElement('script');
     // `hl=en` keeps the button label English even when the visitor's browser is set to another language.
     script.src = 'https://accounts.google.com/gsi/client?hl=en';
