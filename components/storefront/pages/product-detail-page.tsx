@@ -245,10 +245,9 @@ export function ProductDetailPage({ product, related, initialReviews, canonicalU
           { id: 'care', title: 'CARE GUIDE', content: <p>Wash inside out with similar colours. Use a gentle cold wash, avoid bleach and tumble drying, and dry in shade to help preserve colour and shape.</p> },
         ].map(item => <div className={`product-accordion ${activeAccordion === item.id ? 'open' : ''}`} key={item.id}><button onClick={() => setActiveAccordion(current => current === item.id ? '' : item.id)}><span>{item.title}</span>{activeAccordion === item.id ? <Minus size={17} /> : <Plus size={17} />}</button>{activeAccordion === item.id && <div className="accordion-content">{item.content}</div>}</div>)}</div>
       </section>
-    </div>
-    <section className="reviews-section" id="product-reviews">
+    <section className="product-review-panel" id="product-reviews">
       <div className="reviews-heading">
-        <div><span className="eyebrow">The community says</span><h2>Reviews &amp; ratings</h2><p className="reviews-intro">Honest feedback helps you choose your fit with confidence.</p></div>
+        <div><span className="eyebrow">The community says</span><h2>Reviews &amp; ratings</h2></div>
         <div className="reviews-score"><strong>{averageRating}</strong><div><div className="stars-five">★★★★★</div><span>Based on {displayedReviewCount} reviews</span></div></div>
       </div>
       <div className="reviews-summary-bar">
@@ -260,7 +259,7 @@ export function ProductDetailPage({ product, related, initialReviews, canonicalU
         })}</div>
         <label>Sort by <select value={reviewSort} onChange={e => setReviewSort(e.target.value)}><option value="recent">Most recent</option><option value="high">Highest rating</option><option value="low">Lowest rating</option></select></label>
       </div>
-      <section className="review-submission-panel" aria-labelledby="review-submit-title">
+      <details className="review-submission-panel"><summary>Write a review</summary>
         <div className="review-submission-heading"><span className="eyebrow">Your experience matters</span><h3 id="review-submit-title">Leave a review</h3><p>Tell other customers about the fit, feel and finish.</p></div>
         <form className="review-submit-form" onSubmit={submitReview}>
           <label className="review-name-field">YOUR NAME<input value={reviewName} onChange={e => setReviewName(e.target.value)} maxLength={70} required placeholder="Enter your name" /></label>
@@ -270,9 +269,10 @@ export function ProductDetailPage({ product, related, initialReviews, canonicalU
           <div className="review-submit-bottom"><span>Reviews appear once our team has checked them.</span><button className="button button-dark" type="submit" disabled={submittingReview}>{submittingReview ? 'SUBMITTING…' : 'SUBMIT REVIEW'} <ArrowRight size={15} /></button></div>
           {reviewNotice && <p className="review-submit-notice" role="status">{reviewNotice}{needsLogin && <> <RouteLink href="/login" onClick={onTransition} className="text-link">SIGN IN</RouteLink></>}</p>}
         </form>
-      </section>
-      <div className="review-list">{!reviewCards.length && <p className="review-disclaimer">No reviews yet — be the first to share your thoughts.</p>}{reviewCards.map(review => <article key={review.id} className="review-card"><div className="review-card-top"><span className="reviewer-initial">{review.name.charAt(0)}</span><div><strong>{review.name}</strong><span>{review.verified ? 'Verified purchase' : 'Customer review'} · {new Date(review.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span></div><div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</div></div><h3>{review.title}</h3><p>{review.text}</p><span className="review-helpful"><CheckCircle2 size={13} />{review.verified ? 'Verified purchase' : 'Published review'}</span></article>)}</div>
+      </details>
+      <div className="review-list" role="region" aria-label="Customer reviews" tabIndex={0}>{!reviewCards.length && <p className="review-disclaimer">No reviews yet — be the first to share your thoughts.</p>}{reviewCards.map(review => <article key={review.id} className="review-card"><div className="review-card-top"><span className="reviewer-initial">{review.name.charAt(0)}</span><div><strong>{review.name}</strong><span>{review.verified ? 'Verified purchase' : 'Customer review'} · {new Date(review.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span></div><div className="review-stars" aria-label={`${review.rating} out of 5 stars`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</div></div><h3>{review.title}</h3><p>{review.text}</p><span className="review-helpful"><CheckCircle2 size={13} />{review.verified ? 'Verified purchase' : 'Published review'}</span></article>)}</div>
     </section>
+    </div>
     <section className="related-products-section"><SectionHeading eyebrow="Keep the rotation going" title="You may also like" description="A few pieces that work well with this one." href={`/collections/${slugify(product.category)}`} onTransition={onTransition} /><ProductGrid products={related} onToggleWishlist={onToggleWishlist} wishlist={wishlist} onTransition={onTransition} /></section>
   </main>
     {sizeGuide && typeof document !== 'undefined' && createPortal(<div className="modal-layer size-guide-layer" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setSizeGuide(false); }}><section className="size-guide-modal" role="dialog" aria-modal="true" aria-labelledby="size-guide-title"><div className="modal-head"><div><span className="eyebrow">Find your fit</span><h2 id="size-guide-title">Size guide</h2></div><button type="button" className="icon-button" onClick={() => setSizeGuide(false)} aria-label="Close size guide"><X /></button></div><p>Use these garment measurements as a guide. For a more relaxed silhouette, consider sizing up.</p><div className="size-guide-table-wrap">{isUsableGuide(product.sizeGuide) ? <SizeGuideTable guide={product.sizeGuide} /> : <table><thead><tr><th>Size</th><th>Chest</th><th>Shoulder</th><th>Length</th></tr></thead><tbody>{[['S', '36–38 in', '16.5 in', '27 in'], ['M', '38–40 in', '17.5 in', '28 in'], ['L', '40–42 in', '18.5 in', '29 in'], ['XL', '42–44 in', '19.5 in', '30 in'], ['XXL', '44–46 in', '20.5 in', '31 in']].map(row => <tr key={row[0]}><td>{row[0]}</td><td>{row[1]}</td><td>{row[2]}</td><td>{row[3]}</td></tr>)}</tbody></table>}</div><button type="button" className="button button-dark" onClick={() => setSizeGuide(false)}>GOT IT <Check size={15} /></button></section></div>, document.body)}

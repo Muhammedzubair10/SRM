@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Outfit } from 'next/font/google';
 import './globals.css';
 import './srm-skin.css';
@@ -32,6 +32,13 @@ export const metadata: Metadata = {
   applicationName: BRAND_NAME,
   // Staging and development must never be indexed.
   robots: env.isProduction ? { index: true, follow: true } : { index: false, follow: false },
+  /**
+   * Search Console ownership. Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the token Google shows in the verification dialog and the meta
+   * tag appears on the next deploy; nothing else is needed to claim the property.
+   */
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F2EDE4' };

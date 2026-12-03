@@ -1628,9 +1628,13 @@ html.lenis body { height: auto; }
   box-shadow: inset 0 -1px 0 var(--sf-ink);
 }
 
-/* The announcement is one quiet line of ink, not a marquee. */
+/* The announcement is one quiet line of ink that keeps moving. */
 .announcement { background: var(--sf-ink); }
-.announcement-track { animation: none !important; transform: none !important; }
+.announcement-track { animation: marquee 38s linear infinite; }
+.announcement:hover .announcement-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track { animation: none; transform: none; }
+}
 .announcement span,
 .announcement a { font-size: var(--sf-label); letter-spacing: 0; text-transform: none; }
 
@@ -2167,3 +2171,182 @@ html.lenis body { height: auto; }
 .product-detail-panel .tax-note,
 .product-detail-panel .stock-note,
 .fit-suggestion { font-size: var(--sf-label); color: var(--sf-ink-3); }
+
+/* ══ Release pass ═════════════════════════════════════════════════════════ */
+
+/* ── Glass masthead ─────────────────────────────────────────────────────── */
+/* The bar is a translucent layer over the page rather than an opaque strip: the photography passes under it as you scroll, softened. */
+
+.site-header {
+  background: color-mix(in srgb, var(--sf-paper) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid color-mix(in srgb, var(--sf-ink) 10%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, #fff 40%, transparent) inset;
+}
+
+/* Browsers without color-mix, or visitors who ask for less transparency, get the solid bar back. */
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .site-header { background: var(--sf-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: var(--sf-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The announcement sits above the glass, so it keeps its own ink plate. */
+.announcement { position: relative; z-index: 1; }
+
+/* ── Product page: reviews as a scrollable column ───────────────────────── */
+/* The right column used to end early and leave a tall gap beside the gallery. The reviews now fill that column, styled like a comment
+   thread: a fixed header, an internal scroller, and the form tucked behind a summary. */
+
+.product-layout { align-items: start; }
+
+.product-review-panel {
+  margin-top: var(--sf-s5);
+  padding-top: var(--sf-s4);
+  border-top: 1px solid var(--sf-line);
+  display: grid;
+  gap: var(--sf-s3);
+  min-width: 0;
+}
+
+.product-review-panel .reviews-heading {
+  display: grid;
+  gap: var(--sf-s1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.product-review-panel .reviews-heading h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -.015em;
+  line-height: 1.1;
+}
+
+.product-review-panel .reviews-heading .eyebrow { margin: 0; }
+
+.product-review-panel .reviews-score { display: flex; align-items: baseline; gap: var(--sf-s2); }
+.product-review-panel .reviews-score strong { font-family: var(--font-mono); font-size: 26px; font-variant-numeric: tabular-nums; }
+.product-review-panel .reviews-score .stars-five { font-size: 13px; color: var(--sf-accent); }
+.product-review-panel .reviews-score span { font-size: var(--sf-label); color: var(--sf-ink-3); }
+
+.product-review-panel .reviews-summary-bar {
+  display: grid;
+  gap: var(--sf-s2);
+  margin: 0;
+  padding: var(--sf-s3) 0;
+  border-top: 1px solid var(--sf-line-soft);
+  border-bottom: 1px solid var(--sf-line-soft);
+  background: transparent;
+}
+
+.product-review-panel .reviews-summary-bar > div:first-child { display: none; }
+.product-review-panel .review-rating-bars { display: grid; gap: 4px; }
+.product-review-panel .review-rating-bars > div { display: grid; grid-template-columns: 28px minmax(0, 1fr) 38px; align-items: center; gap: var(--sf-s2); }
+.product-review-panel .review-rating-bars span,
+.product-review-panel .review-rating-bars em { font-size: 11px; color: var(--sf-ink-3); font-style: normal; font-variant-numeric: tabular-nums; }
+.product-review-panel .review-rating-bars i { height: 3px; background: var(--sf-line-soft); display: block; }
+.product-review-panel .review-rating-bars b { display: block; height: 3px; background: var(--sf-ink); }
+
+.product-review-panel .reviews-summary-bar label { font-size: var(--sf-label); color: var(--sf-ink-3); display: flex; align-items: center; gap: var(--sf-s2); }
+.product-review-panel .reviews-summary-bar select { height: 36px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); background: var(--sf-card); font-size: var(--sf-small); padding: 0 var(--sf-s2); }
+
+/* The thread: scrolls inside its own frame, like a comment sheet. */
+.product-review-panel .review-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  padding-right: var(--sf-s2);
+  scrollbar-width: thin;
+}
+
+.product-review-panel .review-list:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 2px; }
+
+.product-review-panel .review-card {
+  border: 0;
+  border-bottom: 1px solid var(--sf-line-soft);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--sf-s3) 0;
+  scroll-snap-align: start;
+}
+
+.product-review-panel .review-card:last-child { border-bottom: 0; }
+.product-review-panel .review-card h3 { font-family: var(--font-body); font-size: var(--sf-small); font-weight: 500; margin: var(--sf-s1) 0; letter-spacing: 0; }
+.product-review-panel .review-card p { font-size: var(--sf-small); line-height: 1.6; color: var(--sf-ink-2); min-height: 0; }
+.product-review-panel .reviewer-initial { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sf-paper-2); font-size: 12px; }
+.product-review-panel .review-card-top strong { font-size: var(--sf-small); font-weight: 500; }
+.product-review-panel .review-card-top span:not(.reviewer-initial) { font-size: 11px; color: var(--sf-ink-3); }
+.product-review-panel .review-stars { color: var(--sf-accent); font-size: 12px; letter-spacing: 1px; }
+.product-review-panel .review-helpful { display: none; }
+.product-review-panel .review-disclaimer { font-size: var(--sf-small); color: var(--sf-ink-3); margin: 0; }
+
+/* The form is disclosure, not a wall of fields in a narrow column. */
+.product-review-panel .review-submission-panel {
+  border: 1px solid var(--sf-line);
+  border-radius: var(--sf-radius);
+  padding: var(--sf-s3);
+  background: var(--sf-card);
+}
+
+.product-review-panel .review-submission-panel > summary {
+  cursor: pointer;
+  font-size: var(--sf-small);
+  font-weight: 500;
+  color: var(--sf-ink);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.product-review-panel .review-submission-panel > summary::-webkit-details-marker { display: none; }
+.product-review-panel .review-submission-panel > summary::after { content: '+'; color: var(--sf-ink-3); }
+.product-review-panel .review-submission-panel[open] > summary::after { content: '−'; }
+.product-review-panel .review-submission-panel[open] > summary { margin-bottom: var(--sf-s3); }
+
+.product-review-panel .review-submission-heading h3,
+.product-review-panel .review-submission-heading p,
+.product-review-panel .review-submission-heading .eyebrow { display: none; }
+
+.product-review-panel .review-submit-form { display: grid; gap: var(--sf-s2); }
+.product-review-panel .review-submit-form input,
+.product-review-panel .review-submit-form textarea { min-height: 40px; border: 1px solid var(--sf-line); border-radius: var(--sf-radius); padding: 0 var(--sf-s2); font-size: var(--sf-small); background: var(--sf-card); }
+.product-review-panel .review-submit-form textarea { padding: var(--sf-s2); }
+.product-review-panel .review-submit-form label { font-size: 11px; color: var(--sf-ink-3); display: grid; gap: 4px; }
+.product-review-panel .review-star-picker button { min-width: 32px; min-height: 32px; }
+.product-review-panel .review-submit-bottom { display: grid; gap: var(--sf-s2); }
+.product-review-panel .review-submit-bottom span { font-size: 11px; color: var(--sf-ink-3); }
+
+/* The panel sits under the gallery, filling the space beside the delivery details. */
+
+@media (max-width: 900px) {
+  .product-review-panel { position: static; }
+  .product-review-panel .review-list { max-height: 320px; }
+}
+
+.product-layout > .product-gallery { grid-column: 1; grid-row: 1; }
+.product-layout > .product-detail-panel { grid-column: 2; grid-row: 1 / span 2; }
+.product-layout > .product-review-panel { grid-column: 1; grid-row: 2; margin-top: var(--sf-s4); }
+
+@media (max-width: 900px) {
+  .product-layout > .product-gallery,
+  .product-layout > .product-detail-panel,
+  .product-layout > .product-review-panel { grid-column: auto; grid-row: auto; }
+}
