@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,6 +7,7 @@ import { BrandMark } from '@/components/ui/brand-mark';
 import { RouteLink } from '@/components/ui/route-link';
 import { useUi } from '@/components/providers/app-providers';
 import { useCustomer } from '@/lib/hooks/use-customer';
+import { useStorefrontData } from '@/components/providers/storefront-data';
 import { api } from '@/lib/api/client';
 import { errorMessage, fieldMessage, isUnauthorized } from '@/lib/api/errors';
 import { emailProblem, normaliseEmail } from '@/lib/email-rules';
@@ -49,7 +50,7 @@ function ForgotPanel({ email, setEmail, busy, error, sent, onSubmit, onBack }: {
         </label>
         {error && <p className="form-error-banner" role="alert">{error}</p>}
         <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
-          {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : <>SEND RESET LINK <ArrowRight size={15} /></>}
+          {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : <>SEND RESET LINK <ArrowRight size={15} /></>}
         </button>
       </form>
       <button type="button" className="auth-back" onClick={onBack}>Back to sign in</button>
@@ -59,6 +60,10 @@ function ForgotPanel({ email, setEmail, busy, error, sent, onSubmit, onBack }: {
 
 export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
   const destination = returnTo ?? '/account';
+  // A policy page only becomes a link once the owner has published it.
+  const { legalPages } = useStorefrontData();
+  const termsPage = legalPages.find(page => page.slug === 'terms') ?? null;
+  const privacyPage = legalPages.find(page => page.slug === 'privacy') ?? null;
   const { transition: onTransition, notify } = useUi();
   const router = useRouter();
   const { customer, setCustomer } = useCustomer();
@@ -75,7 +80,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
   const googleHost = useRef<HTMLDivElement | null>(null);
   const inFlight = useRef(false);
 
-  // Already signed in → straight to the account area, after the server confirms the cached customer is still valid.
+  // Already signed in â†’ straight to the account area, after the server confirms the cached customer is still valid.
   useEffect(() => {
     if (!customer || created) return;
     let live = true;
@@ -142,7 +147,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     const start = () => {
       const sdk = google();
       if (!live || !sdk || !googleHost.current) return false;
-      // `locale` is what stops Google translating the button into the browser's language ("使用 Google 继续" on a Chinese-locale machine).
+      // `locale` is what stops Google translating the button into the browser's language ("ä½¿ç”¨ Google ç»§ç»­" on a Chinese-locale machine).
       sdk.accounts.id.initialize({ client_id: CLIENT_ID, locale: 'en', callback: (response: { credential?: string }) => { if (response.credential) void signInWithGoogle(response.credential); }, ux_mode: 'popup', auto_select: false });
       sdk.accounts.id.renderButton(googleHost.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: 320, locale: 'en' });
       setGoogleReady(true);
@@ -179,9 +184,9 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
         </div>
 
         <div className="auth-story-copy">
-          <span className="auth-eyebrow">MEMBERS’ ACCOUNT</span>
+          <span className="auth-eyebrow">MEMBERSâ€™ ACCOUNT</span>
           <h1>Your wardrobe,<br /><em>remembered.</em></h1>
-          <p>One account keeps your orders, saved pieces and delivery details together — on every device, every visit.</p>
+          <p>One account keeps your orders, saved pieces and delivery details together â€” on every device, every visit.</p>
         </div>
 
         <ul className="auth-perks">
@@ -196,7 +201,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
           {created ? (
             <div className="auth-done">
               <span className="auth-check"><Check size={22} /></span>
-              <span className="auth-eyebrow">YOU’RE IN</span>
+              <span className="auth-eyebrow">YOUâ€™RE IN</span>
               <h2>Welcome, {created}.</h2>
               <p>Your account is ready. Orders, saved pieces and delivery details will stay here.</p>
               <RouteLink href="/collections/all" className="btn btn-primary" onClick={onTransition}>Start browsing <ArrowRight size={16} /></RouteLink>
@@ -245,17 +250,20 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
                 {error && <p className="form-error-banner" role="alert">{error}</p>}
 
                 <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
-                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : mode === 'signin' ? <>SIGN IN <ArrowRight size={15} /></> : <>CREATE ACCOUNT <ArrowRight size={15} /></>}
+                  {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAITâ€¦</> : mode === 'signin' ? <>SIGN IN <ArrowRight size={15} /></> : <>CREATE ACCOUNT <ArrowRight size={15} /></>}
                 </button>
               </form>
 
               <div className="auth-divider"><span>or</span></div>
               <div className="auth-google" ref={googleHost} data-ready={googleReady} aria-busy={!googleReady} />
-              {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-in…</p>}
+              {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-inâ€¦</p>}
 
               <p className="auth-terms">
+                {/* A policy page only becomes a link once the owner has published it; until then the words stand as plain text rather
+                    than pointing at a 404. */}
                 {mode === 'signup' ? 'By creating an account you agree to our ' : 'By signing in you agree to our '}
-                <RouteLink href="/policies/terms" onClick={onTransition}>terms</RouteLink> and <RouteLink href="/policies/privacy" onClick={onTransition}>privacy policy</RouteLink>.
+                {termsPage ? <RouteLink href={`/policies/${termsPage.slug}`} onClick={onTransition}>terms</RouteLink> : 'terms'} and{' '}
+                {privacyPage ? <RouteLink href={`/policies/${privacyPage.slug}`} onClick={onTransition}>privacy policy</RouteLink> : 'privacy policy'}.
               </p>
             </>
           )}
