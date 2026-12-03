@@ -1304,3 +1304,176 @@ html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .product-card-image-alt { transition: none; }
 }
+
+/* ── Collection: a magazine index, not a catalogue dump ─────────────────── */
+
+/* The masthead is a pair: a very large title on the left, the sentence and the count on the right. The old layout stacked them in one
+   narrow column, which is what made every collection page look like the template it came from. */
+.collection-masthead { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
+
+.collection-title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(20px, 4vw, 64px);
+}
+
+.collection-title-row h1 {
+  font-size: clamp(44px, 7vw, 104px);
+  line-height: .9;
+  letter-spacing: -.03em;
+  margin: 0;
+  max-width: 12ch;
+}
+
+.collection-intro { display: grid; gap: 12px; padding-bottom: 8px; }
+
+.collection-intro p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: var(--sf-body);
+  line-height: 1.65;
+  color: var(--sf-ink-2);
+}
+
+.collection-count {
+  display: block;
+  padding-top: 12px;
+  border-top: 1px solid var(--sf-line);
+  font-family: var(--font-mono);
+  font-size: var(--sf-label);
+  letter-spacing: .04em;
+  color: var(--sf-ink-3);
+}
+
+.collection-masthead .breadcrumbs { margin-bottom: clamp(16px, 2vw, 26px); }
+
+/* The chips are a rule of links, not pills. */
+.collection-category-chips { margin-top: clamp(18px, 2.4vw, 30px); }
+
+/* The grid opens with one wide piece. Twelve columns, so the opener is half the page and the three that follow sit beside it. */
+.collection-products .product-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px) clamp(12px, 1.4vw, 20px);
+  padding-top: clamp(20px, 3vw, 40px);
+  padding-bottom: clamp(28px, 4vw, 56px);
+}
+
+.collection-products .product-card { grid-column: span 3; }
+
+.collection-products .product-card:first-child { grid-column: span 6; }
+
+/* The wide piece is a landscape crop, so the first row keeps one height. */
+.collection-products .product-card:first-child .product-card-media { aspect-ratio: 3 / 2; }
+
+.collection-products .product-card:first-child .product-card-name { font-size: 20px; }
+
+@media (max-width: 1100px) {
+  .collection-products .product-card { grid-column: span 4; }
+  .collection-products .product-card:first-child { grid-column: span 8; }
+}
+
+@media (max-width: 760px) {
+  .collection-title-row { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .collection-title-row h1 { font-size: clamp(36px, 11vw, 56px); max-width: none; }
+  .collection-products .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-products .product-card,
+  .collection-products .product-card:first-child { grid-column: span 1; }
+  .collection-products .product-card:first-child .product-card-media { aspect-ratio: 3 / 4; }
+  .collection-products .product-card:first-child .product-card-name { font-size: var(--sf-body); }
+}
+
+/* ── The closing band ───────────────────────────────────────────────────── */
+/* The end of a long grid used to be one line of copy and a lot of paper. It is now an ink plate with the shop's own facts on it. */
+
+.collection-closer {
+  margin: clamp(28px, 4vw, 56px) calc(var(--page-pad) * -1) 0;
+  padding: clamp(32px, 4.4vw, 64px) var(--page-pad) clamp(36px, 4.4vw, 60px);
+  background: var(--sf-ink);
+  color: var(--sf-footer-ink);
+  display: grid;
+  gap: clamp(28px, 3.4vw, 48px);
+}
+
+.closer-head { display: grid; gap: 10px; }
+
+.closer-head .eyebrow { color: var(--sf-footer-muted); margin: 0; }
+
+.closer-head h2 {
+  margin: 0;
+  color: var(--sf-paper);
+  font-size: clamp(32px, 4.6vw, 64px);
+  line-height: .98;
+  letter-spacing: -.025em;
+  max-width: 16ch;
+}
+
+.closer-head h2 b {
+  font-weight: 400;
+  color: var(--sf-paper);
+  font-variant-numeric: tabular-nums;
+}
+
+.closer-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  padding-top: clamp(20px, 2.6vw, 32px);
+  border-top: 1px solid rgba(232, 225, 214, .22);
+}
+
+.closer-block h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: var(--sf-label);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sf-footer-muted);
+}
+
+.closer-links,
+.closer-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+.closer-links a {
+  color: var(--sf-footer-ink);
+  text-decoration: none;
+  font-size: var(--sf-small);
+  transition: color var(--sf-fast) var(--sf-ease);
+}
+
+.closer-links a:hover { color: var(--sf-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.closer-notes li {
+  font-size: var(--sf-small);
+  line-height: 1.6;
+  color: var(--sf-footer-ink);
+}
+
+.closer-block p { margin: 0 0 8px; font-size: var(--sf-small); line-height: 1.6; color: var(--sf-footer-muted); }
+
+.closer-mail {
+  display: inline-block;
+  color: var(--sf-paper);
+  font-size: var(--sf-small);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.closer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--sf-footer-muted);
+  font-size: var(--sf-label);
+  text-decoration: none;
+  transition: color var(--sf-fast) var(--sf-ease);
+}
+
+.closer-back:hover { color: var(--sf-paper); }
+
+@media (max-width: 760px) {
+  .closer-columns { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}

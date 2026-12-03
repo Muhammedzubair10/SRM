@@ -142,14 +142,16 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     const start = () => {
       const sdk = google();
       if (!live || !sdk || !googleHost.current) return false;
-      sdk.accounts.id.initialize({ client_id: CLIENT_ID, callback: (response: { credential?: string }) => { if (response.credential) void signInWithGoogle(response.credential); }, ux_mode: 'popup', auto_select: false });
-      sdk.accounts.id.renderButton(googleHost.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: 320 });
+      // `locale` is what stops Google translating the button into the browser's language ("使用 Google 继续" on a Chinese-locale machine).
+      sdk.accounts.id.initialize({ client_id: CLIENT_ID, locale: 'en', callback: (response: { credential?: string }) => { if (response.credential) void signInWithGoogle(response.credential); }, ux_mode: 'popup', auto_select: false });
+      sdk.accounts.id.renderButton(googleHost.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', width: 320, locale: 'en' });
       setGoogleReady(true);
       return true;
     };
     if (start()) return () => { google()?.accounts.id.cancel(); };
     const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
+    // `hl=en` keeps the button label English even when the visitor's browser is set to another language.
+    script.src = 'https://accounts.google.com/gsi/client?hl=en';
     script.async = true;
     script.onload = () => { if (live) start(); };
     document.head.appendChild(script);

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -75,7 +75,7 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const isLuxePage = path === '/collections/srm-luxe';
     const targets = Array.from(document.querySelectorAll<HTMLElement>(
-      '.home-main > section:not(.hero-section), .collection-masthead, .collection-toolbar, .collection-products .product-card, .collection-endnote, .product-layout, .reviews-section, .related-products-section, .bag-page > *, .wishlist-page > *, .search-page > *'
+      '.home-main > section:not(.hero-section), .collection-masthead, .collection-toolbar, .collection-products .product-card, .collection-closer, .product-layout, .reviews-section, .related-products-section, .bag-page > *, .wishlist-page > *, .search-page > *'
     ));
     if (!targets.length) return;
     const observer = new IntersectionObserver(entries => {
