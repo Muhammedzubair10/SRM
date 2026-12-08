@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ExternalLink, Inbox, ShieldCheck, X } from 'lucide-react';
 import { useUi } from '@/components/providers/app-providers';
 import { AdminDataState } from '@/components/admin/data-state';
+import { NumberInput } from '@/components/admin/number-input';
 import { Pagination } from '@/components/admin/pagination';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
@@ -20,13 +21,15 @@ const FILTERS = [
 
 /**
  * Money, in three parts: the totals at the top, your UPI details in the middle, and the claims that need a bank check below. Nothing here
- * decides that a payment arrived — that is the bank statement plus one click.
+ * decides that a payment arrived â€” that is the bank statement plus one click.
  */
 export function AdminPayments() {
   const { notify } = useUi();
   const client = useQueryClient();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('pending_verification');
   const [page, setPage] = useState(1);
+  /** The amount the admin has read off the bank statement, per payment. Approving is refused until it matches the order. */
+  const [received, setReceived] = useState<Record<string, string>>({});
   const [pageSize, setPageSize] = useState(25);
 
   const query = useQuery({
@@ -35,14 +38,14 @@ export function AdminPayments() {
   });
 
   const decide = useMutation({
-    mutationFn: (input: { id: string; decision: 'approve' | 'reject' }) => api.admin.orders.verifyPayment(input.id, input.decision),
+    mutationFn: (input: { id: string; decision: 'approve' | 'reject'; amountReceived?: number }) => api.admin.orders.verifyPayment(input.id, input.decision, input.amountReceived),
     onSuccess: async (_result, input) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['admin', 'payments'] }),
         client.invalidateQueries({ queryKey: ['admin', 'orders'] }),
         client.invalidateQueries({ queryKey: ['admin', 'dashboard'] }),
       ]);
-      notify(input.decision === 'approve' ? 'Payment received — the order is confirmed.' : 'Marked as not received — the customer can pay again.');
+      notify(input.decision === 'approve' ? 'Payment received â€” the order is confirmed.' : 'Marked as not received â€” the customer can pay again.');
     },
     onError: failure => notify(errorMessage(failure)),
   });
@@ -110,15 +113,29 @@ export function AdminPayments() {
                   <div className="pay-item">
                     <div className="pay-item-main">
                       <strong>{item.orderNumber}</strong>
-                      <span>{item.customerName ?? 'Customer'}{item.customerEmail ? ` · ${item.customerEmail}` : ''}</span>
+                      <span>{item.customerName ?? 'Customer'}{item.customerEmail ? ` Â· ${item.customerEmail}` : ''}</span>
                       <span className="pay-ref">Ref <b>{item.utr ?? 'not given'}</b></span>
                     </div>
                     <div className="pay-item-amount">{money(item.amount)}</div>
                     <div className="pay-item-actions">
+                      {item.status === 'pending_verification' ? (
+                        <label className="pay-item-received">
+                          <span>Amount received (₹)</span>
+                          <NumberInput
+                            inputMode="decimal"
+                            min="0"
+                            step="0.01"
+                            value={received[item.paymentId] ?? String(item.amount)}
+                            onChange={event => setReceived(current => ({ ...current, [item.paymentId]: event.target.value }))}
+                            aria-label={`Amount received for ${item.orderNumber}`}
+                          />
+                          <small>Order total {money(item.amount)}</small>
+                        </label>
+                      ) : null}
                       {item.proofUrl && <a className="admin-quiet-btn" href={item.proofUrl} target="_blank" rel="noopener noreferrer"><ExternalLink size={14} /> Screenshot</a>}
                       {item.status === 'pending_verification' ? (
                         <>
-                          <button type="button" className="pay-yes" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.paymentId, decision: 'approve' })}><Check size={15} /> Money received</button>
+                          <button type="button" className="pay-yes" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.paymentId, decision: 'approve', amountReceived: Number(received[item.paymentId] ?? item.amount) })}><Check size={15} /> Money received</button>
                           <button type="button" className="pay-no" disabled={decide.isPending} onClick={() => decide.mutate({ id: item.paymentId, decision: 'reject' })}><X size={15} /> Not received</button>
                         </>
                       ) : (
@@ -126,7 +143,7 @@ export function AdminPayments() {
                       )}
                     </div>
                   </div>
-                  {item.submittedAt && <p className="pay-when">Submitted {new Date(item.submittedAt).toLocaleString('en-IN')}{item.note ? ` · ${item.note}` : ''}</p>}
+                  {item.submittedAt && <p className="pay-when">Submitted {new Date(item.submittedAt).toLocaleString('en-IN')}{item.note ? ` Â· ${item.note}` : ''}</p>}
                 </li>
               ))}
             </ul>
@@ -139,7 +156,7 @@ export function AdminPayments() {
           <ShieldCheck size={18} />
           <div>
             <strong>How to check one payment</strong>
-            <p>Open your bank or UPI app and find the amount and the reference number. Both match? Press <b>Money received</b> — the order is confirmed and the customer is emailed. Cannot find it? Press <b>Not received</b>; the customer is asked to pay again.</p>
+            <p>Open your bank or UPI app and find the amount and the reference number. Both match? Press <b>Money received</b> â€” the order is confirmed and the customer is emailed. Cannot find it? Press <b>Not received</b>; the customer is asked to pay again.</p>
           </div>
         </div>
       </div>

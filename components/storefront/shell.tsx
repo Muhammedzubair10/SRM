@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -6,7 +6,6 @@ import { SmoothScroll } from '@/components/storefront/smooth-scroll';
 import { CursorDot } from '@/components/storefront/cursor-dot';
 import { TransitionProvider } from '@/components/providers/app-providers';
 import { StorefrontDataProvider, type StorefrontData } from '@/components/providers/storefront-data';
-import { MovingLoader } from '@/components/ui/moving-loader';
 import { StoreHeader } from '@/components/storefront/header';
 import { MobileBottomNav } from '@/components/storefront/mobile-bottom-nav';
 import { SearchOverlay } from '@/components/storefront/search-overlay';
@@ -19,23 +18,18 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
   const { ids: wishlistIds } = useWishlist();
   const wishlistCount = wishlistIds.length;
   const [searchOpen, setSearchOpen] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const transition = useCallback(() => {
-    setTransitioning(true);
     if (transitionTimer.current) clearTimeout(transitionTimer.current);
-    transitionTimer.current = setTimeout(() => setTransitioning(false), 230);
   }, []);
 
   const lastPath = useRef(path);
   useEffect(() => {
     setSearchOpen(false);
     if (lastPath.current !== path) {
-      setTransitioning(true);
-      if (transitionTimer.current) clearTimeout(transitionTimer.current);
-      transitionTimer.current = setTimeout(() => setTransitioning(false), 230);
-    }
+        if (transitionTimer.current) clearTimeout(transitionTimer.current);
+      }
     lastPath.current = path;
   }, [path]);
   useEffect(() => () => { if (transitionTimer.current) clearTimeout(transitionTimer.current); }, []);
@@ -81,7 +75,6 @@ export function StorefrontShell({ data, children }: { data: StorefrontData; chil
           <div key={path} className={`route-screen ${path === '/collections/srm-luxe' ? 'route-screen-luxe' : ''}`}>{children}</div>
           <MobileBottomNav onTransition={transition} cartCount={bagCount} wishlistCount={wishlistCount} />
           <SearchOverlay open={searchOpen} close={() => setSearchOpen(false)} onTransition={transition} />
-          {transitioning && <MovingLoader />}
         </div>
       </TransitionProvider>
     </StorefrontDataProvider>

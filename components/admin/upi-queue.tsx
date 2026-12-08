@@ -18,7 +18,7 @@ export function UpiQueue() {
   const [open, setOpen] = useState<string | null>(null);
   const query = useQuery({ queryKey: ['admin', 'payments', 'pending'], queryFn: () => api.admin.orders.pendingPayments({ page: 1, pageSize: 25 }), refetchInterval: 60_000 });
   const decide = useMutation({
-    mutationFn: (input: { id: string; decision: 'approve' | 'reject'; note?: string }) => api.admin.orders.verifyPayment(input.id, input.decision, input.note),
+    mutationFn: (input: { id: string; decision: 'approve' | 'reject'; note?: string; amountReceived?: number }) => api.admin.orders.verifyPayment(input.id, input.decision, input.amountReceived, input.note),
     onSuccess: async (_result, input) => {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['admin', 'payments'] }),

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import QRCode from 'qrcode';
-import { AlertCircle, Check, Clock3, Copy, ShieldCheck, Upload } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Check, Clock3, Copy, ShieldCheck, Upload } from 'lucide-react';
 import { useUi } from '@/components/providers/app-providers';
 import { api } from '@/lib/api/client';
 import { errorMessage } from '@/lib/api/errors';
@@ -61,7 +61,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
     return () => { live = false; };
   }, [instructions?.intent, instructions?.qrImageUrl]);
 
-  if (query.isLoading) return <div className="upi-panel"><div className="loading-state" role="status"><Clock3 size={20} />Loading payment details…</div></div>;
+  if (query.isLoading) return <div className="upi-panel"><div className="loading-state" role="status"><Clock3 size={20} />Loading payment detailsâ€¦</div></div>;
   if (query.isError || !instructions) return null;
 
   if (instructions.status === 'pending_verification') {
@@ -70,7 +70,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
         <div className="upi-status-mark"><Clock3 size={20} /></div>
         <div>
           <span className="eyebrow">Payment verification pending</span>
-          <h2>Thanks — we’re checking that payment.</h2>
+          <h2>Thanks â€” weâ€™re checking that payment.</h2>
           <p>Reference <strong>{instructions.utr}</strong> is with us. We match it against the bank statement, usually within a few working hours, and email you the moment the order is confirmed.</p>
         </div>
       </section>
@@ -95,7 +95,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
     setBusy(true); setError('');
     try {
       await api.orders.submitUpi(orderId, { utr: utr.trim(), proofDataUrl: proof }, token || undefined);
-      notify('Reference submitted. We’ll confirm your payment shortly.');
+      notify('Reference submitted. Weâ€™ll confirm your payment shortly.');
       await Promise.all([client.invalidateQueries({ queryKey: ['order', orderId] }), client.invalidateQueries({ queryKey: ['order', orderId, 'upi'] })]);
       onSubmitted?.();
     } catch (failure) {
@@ -112,14 +112,14 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
   return (
     <section className="upi-panel" aria-labelledby="upi-heading">
       <div className="upi-head">
-        <span className="eyebrow">Step 2 · Pay by UPI</span>
+        <span className="eyebrow">Step 2 Â· Pay by UPI</span>
         <h2 id="upi-heading">Scan and pay {money(instructions.amount)}</h2>
         <p>Open any UPI app, scan this code and pay the exact amount. The code already carries your order number, so the payment is easy to match.</p>
       </div>
 
       <div className="upi-body">
         <div className="upi-qr">
-          {qr ? <img src={qr} alt="UPI payment QR code for this order" width={220} height={220} /> : <div className="upi-qr-empty" role="status">Drawing the code…</div>}
+          {qr ? <img src={qr} alt="UPI payment QR code for this order" width={220} height={220} /> : <div className="upi-qr-empty" role="status">Drawing the codeâ€¦</div>}
           <button type="button" className="upi-copy" onClick={() => copy(instructions.vpa, 'UPI ID')}>
             <Copy size={13} /> {instructions.vpa}
           </button>
@@ -127,16 +127,26 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
 
         <ol className="upi-steps">
           <li><span>1</span>Scan the code or pay to <strong>{instructions.vpa}</strong> ({instructions.payeeName}).</li>
-          <li><span>2</span>Pay exactly <strong>{money(instructions.amount)}</strong> — the amount is fixed in the code.</li>
-          <li><span>3</span>Copy the transaction reference (UTR / RRN) from the app’s confirmation screen.</li>
+          <li><span>2</span>Pay exactly <strong>{money(instructions.amount)}</strong> â€” the amount is fixed in the code.</li>
+          <li><span>3</span>Copy the transaction reference (UTR / RRN) from the appâ€™s confirmation screen.</li>
           <li><span>4</span>Paste it below, optionally attach the screenshot, and submit.</li>
         </ol>
       </div>
 
       <div className="upi-form">
         <label htmlFor="upi-utr">Transaction reference (UTR / RRN)</label>
-        <input id="upi-utr" value={utr} onChange={event => setUtr(event.target.value)} maxLength={40} inputMode="text" autoComplete="off" placeholder="e.g. 402318764512" aria-describedby="upi-utr-hint" />
-        <p id="upi-utr-hint" className="upi-hint">12 digits or letters, from your UPI app’s payment details. Not the last 4 digits of your card.</p>
+        <input
+          id="upi-utr"
+          value={utr}
+          onChange={event => setUtr(event.target.value.replace(/\D/g, '').slice(0, 12))}
+          maxLength={12}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="402318764512"
+          aria-describedby="upi-utr-hint"
+        />
+        <p id="upi-utr-hint" className="upi-hint">Exactly 12 digits, from the payment details in your UPI app. The 4-digit UPI PIN reference is not it.</p>
+        <p className="upi-warning"><AlertTriangle size={14} /> Pay the exact amount shown. A different amount cannot be confirmed, and we match every reference against the bank statement before the order is accepted.</p>
 
         <div className="upi-upload">
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => void pick(event.target.files?.[0])} />
@@ -149,7 +159,7 @@ export function UpiPayment({ orderId, token, onSubmitted }: { orderId: string; t
         {error && <p className="form-error-banner" role="alert">{error}</p>}
 
         <button type="button" className="btn btn-primary upi-submit" disabled={busy || utr.trim().length < 6} onClick={() => void submit()}>
-          {busy ? 'SUBMITTING…' : 'I HAVE PAID — SUBMIT REFERENCE'}
+          {busy ? 'SUBMITTINGâ€¦' : 'I HAVE PAID â€” SUBMIT REFERENCE'}
         </button>
 
         <div className="upi-assurance"><ShieldCheck size={15} /><span>Your order is reserved now; it is confirmed as soon as we match the payment.</span></div>

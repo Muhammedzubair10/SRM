@@ -520,20 +520,34 @@ route('GET', '/admin/customers', async ctx => {
  */
 route('POST', '/admin/payments/:id/verify', async ctx => {
   const admin = await requireAdmin(ctx, 'orders');
-  const { decision, note } = await ctx.body(adminVerifyPaymentSchema);
+  const { decision, amountReceived, note } = await ctx.body(adminVerifyPaymentSchema);
   if (!isUuid(ctx.params.id)) throw new HttpError(404, 'not_found', 'Payment not found.');
-  const { data: payment } = await db().from('payments').select('id, order_id, status, utr').eq('id', ctx.params.id).maybeSingle();
+  const { data: payment } = await db().from('payments').select('id, order_id, status, utr, amount').eq('id', ctx.params.id).maybeSingle();
   if (!payment) throw new HttpError(404, 'not_found', 'Payment not found.');
   if (payment.status !== 'pending_verification') throw new HttpError(409, 'not_pending', 'That payment is not awaiting verification.');
   const now = new Date().toISOString();
 
   if (decision === 'reject') {
-    must(await db().from('payments').update({ status: 'failed', verified_at: now, verified_by: admin.id, verification_note: note ?? null }).eq('id', payment.id), 'payment');
+    must(await db().from('payments').update({ status: 'failed', verified_at: now, verified_by: admin.id, verification_note: note ?? null, ...(amountReceived !== undefined && amountReceived !== null ? { amount_received: Number(amountReceived), amount_mismatch: Math.round(Number(amountReceived) * 100) !== Math.round(Number(payment.amount) * 100) } : {}) }).eq('id', payment.id), 'payment');
     must(await db().from('orders').update({ payment_status: 'pending' }).eq('id', payment.order_id), 'order');
     return { ok: true, status: 'failed' };
   }
 
-  must(await db().from('payments').update({ status: 'captured', verified_at: now, verified_by: admin.id, verification_note: note ?? null }).eq('id', payment.id), 'payment');
+  // A manual flow cannot confirm money it never saw: the admin must state the amount, and it must match the order.
+  if (amountReceived === undefined || amountReceived === null) {
+    throw new HttpError(422, 'amount_required', 'Enter the amount that actually reached the shop account before confirming.');
+  }
+  const expected = Number(payment.amount);
+  const received = Number(amountReceived);
+  if (!Number.isFinite(received) || received <= 0) throw new HttpError(422, 'amount_invalid', 'Enter the amount that actually reached the shop account.');
+  if (Math.round(received * 100) !== Math.round(expected * 100)) {
+    throw new HttpError(
+      422,
+      'amount_mismatch',
+      `The customer paid ₹${received.toFixed(2)} but this order is ₹${expected.toFixed(2)}. Reject the payment and ask them to pay the balance, or cancel the order.`,
+    );
+  }
+  must(await db().from('payments').update({ status: 'captured', amount_received: received, amount_mismatch: false, verified_at: now, verified_by: admin.id, verification_note: note ?? `UPI ₹${received.toFixed(2)} received` }).eq('id', payment.id), 'payment');
   const { error } = await db().rpc('confirm_upi_payment', { p_order: payment.order_id, p_actor: admin.id, p_note: note ?? 'UPI payment verified' });
   if (error) {
     console.error('[admin] confirm_upi_payment', error.message);

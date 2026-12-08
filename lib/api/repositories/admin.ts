@@ -134,8 +134,8 @@ export const adminRepository = (call: Caller) => ({
     updateReturn: (id: string, update: UpdateReturn) => call(`/admin/returns/${encodeURIComponent(id)}`, returnSchema, { method: 'PATCH', body: update }),
     /** Scan-and-pay queue: customer claims that still need a bank-statement check. */
     pendingPayments: (params?: ListParams) => call('/admin/payments', adminPendingPaymentsSchema, { query: paged(params) }),
-    verifyPayment: (id: string, decision: 'approve' | 'reject', note?: string) =>
-      call(`/admin/payments/${encodeURIComponent(id)}/verify`, adminVerifyPaymentResultSchema, { method: 'POST', body: { decision, note } }),
+    verifyPayment: (id: string, decision: 'approve' | 'reject', amountReceived?: number, note?: string) =>
+      call(`/admin/payments/${encodeURIComponent(id)}/verify`, adminVerifyPaymentResultSchema, { method: 'POST', body: { decision, ...(amountReceived === undefined ? {} : { amountReceived }), ...(note ? { note } : {}) } }),
   },
   customers: {
     list: (params?: ListParams) => call('/admin/customers', adminCustomerListSchema, { query: paged(params) }),

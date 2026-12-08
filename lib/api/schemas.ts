@@ -520,8 +520,18 @@ export const upiInstructionsSchema = z.object({
 export type UpiInstructions = z.infer<typeof upiInstructionsSchema>;
 
 /** A data URL keeps the upload on the same JSON/CSRF path as every other write; the server sniffs the real type. */
+/**
+ * A UPI reference (RRN / UTR) is exactly twelve digits. Anything else cannot be matched against a bank statement, so it is refused here
+ * rather than buried in a manual review queue.
+ */
+export const upiReferenceSchema = z
+  .string()
+  .trim()
+  .transform(value => value.replace(/\s+/g, ''))
+  .refine(value => /^\d{12}$/.test(value), 'A UPI reference is the 12-digit number on your payment confirmation.');
+
 export const upiProofSubmissionSchema = z.object({
-  utr: z.string().min(6).max(40),
+  utr: upiReferenceSchema,
   proofDataUrl: z.string().max(2_800_000).nullish(),
 });
 export const upiProofResultSchema = z.object({ status: paymentStatusSchema, utr: z.string(), submittedAt: isoDateTime.nullish() });
@@ -548,6 +558,8 @@ export const adminVerifyPaymentResultSchema = z.object({ ok: z.boolean(), status
 
 export const adminVerifyPaymentSchema = z.object({
   decision: z.enum(['approve', 'reject']),
+  /** The amount that actually reached the shop's account. Required to approve, so a short payment cannot be confirmed by accident. */
+  amountReceived: money.optional(),
   note: z.string().max(300).nullish(),
 });
 export const orderListSchema = paginated(orderSchema);
