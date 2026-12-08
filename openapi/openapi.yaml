@@ -46,6 +46,17 @@ tags:
   - name: Admin
 security: []
 paths:
+  /pincode/{pin}:
+    get:
+      tags: [Content]
+      operationId: lookupPincode
+      summary: Resolve a 6-digit pincode to its district and state through the India Post directory, cached for a day
+      parameters:
+        - { name: pin, in: path, required: true, schema: { type: string, pattern: '^[1-9][0-9]{5}$' } }
+      responses:
+        '200': { description: District and state, content: { application/json: { schema: { $ref: '#/components/schemas/PincodeLookup' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+        '502': { $ref: '#/components/responses/Error' }
   /health:
     get:
       tags: [Platform]
@@ -511,6 +522,16 @@ paths:
         '200': { description: Customer, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
         '401': { $ref: '#/components/responses/Error' }
 
+    patch:
+      tags: [Account]
+      operationId: updateMe
+      summary: Set the name on the signed-in account (finishes a Google sign-up)
+      security: [{ csrf: [] }, { customerSession: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/UpdateNameRequest' } } } }
+      responses:
+        '200': { description: The updated customer, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '422': { $ref: '#/components/responses/Error' }
   /newsletter/subscriptions:
     post:
       tags: [Marketing]
@@ -1335,6 +1356,19 @@ components:
         settings: { $ref: '#/components/schemas/StoreSettings' }
         heroSlides: { type: array, items: { $ref: '#/components/schemas/HeroSlide' }, description: Active slides only }
         categories: { type: array, items: { $ref: '#/components/schemas/Category' }, description: Active categories only }
+    PincodeLookup:
+      type: object
+      required: [pincode, district, state, areas]
+      properties:
+        pincode: { type: string }
+        district: { type: string, nullable: true }
+        state: { type: string, nullable: true }
+        areas: { type: array, items: { type: string } }
+    UpdateNameRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 120 }
     LegalPage:
       type: object
       required: [slug, title, body, updatedAt]

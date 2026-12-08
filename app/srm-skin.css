@@ -2350,3 +2350,54 @@ html.lenis body { height: auto; }
   .product-layout > .product-detail-panel,
   .product-layout > .product-review-panel { grid-column: auto; grid-row: auto; }
 }
+
+/* ── Pincode lookup and the district fields ─────────────────────────────── */
+
+.pin-hint,
+.field-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--sf-label);
+  line-height: 1.5;
+  color: var(--sf-ink-3);
+}
+
+.pin-hint.loading { color: var(--sf-ink-3); }
+.pin-hint.found { color: var(--sf-positive); }
+.pin-hint.failed { color: var(--sf-negative); }
+
+/* The pincode field shows its state on the field itself, not only in text under it. */
+.form-grid-two label:has(.pin-hint.loading) input { border-color: var(--sf-line); }
+.form-grid-two label:has(.pin-hint.found) input { border-color: var(--sf-positive); }
+
+/* ── UPI scan-and-pay steps: one column of numbered rows, never overlapping ── */
+
+.upi-steps { display: grid; gap: var(--sf-s3); margin: 0; padding: 0; list-style: none; }
+
+.upi-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-s3);
+  font-size: var(--sf-small);
+  line-height: 1.6;
+  color: var(--sf-ink-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.upi-steps li > span {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--sf-line);
+  border-radius: 50%;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-ink);
+  background: transparent;
+}
+
+.upi-steps li strong { font-weight: 500; color: var(--sf-ink); overflow-wrap: anywhere; }

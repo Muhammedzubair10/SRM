@@ -77,6 +77,9 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
   const [created, setCreated] = useState<string | null>(null);
   const [resetSent, setResetSent] = useState(false);
   const [googleReady, setGoogleReady] = useState(false);
+  /** Set when Google created the account: the customer still has to choose the name the shop will use. */
+  const [googlePending, setGooglePending] = useState<{ email: string; name: string } | null>(null);
+  const [googleName, setGoogleName] = useState('');
   const googleHost = useRef<HTMLDivElement | null>(null);
   const inFlight = useRef(false);
 
@@ -136,6 +139,15 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     try {
       const session = await api.auth.googleSignIn(credential);
       setCustomer(session.customer);
+      if (session.created) {
+        // New account: keep the customer here and ask for the name, rather than accepting Google's display name.
+        setGooglePending({ email: session.customer.email, name: session.customer.name ?? '' });
+        setGoogleName(session.customer.name ?? '');
+        setMode('signup');
+        setBusy(false);
+        inFlight.current = false;
+        return;
+      }
       finish(session.customer.name ?? null, false);
     } catch (failure) { setError(errorMessage(failure)); }
     finally { inFlight.current = false; setBusy(false); }
@@ -172,6 +184,27 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
     document.head.appendChild(script);
     return () => { live = false; google()?.accounts.id.cancel(); };
   }, [signInWithGoogle]);
+
+  /** Completes a Google sign-up once the customer has typed the name they want. */
+  const completeGoogle = useCallback(async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (inFlight.current) return;
+    const name = googleName.trim();
+    if (name.length < 2) { setError('Please enter the name we should use.'); return; }
+    inFlight.current = true; setBusy(true); setError('');
+    try {
+      const customer = await api.auth.updateName(name);
+      setCustomer(customer);
+      setGooglePending(null);
+      setCreated(name);
+      notify('Account created. Welcome to SRM.');
+      if (returnTo) router.replace(returnTo);
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      inFlight.current = false; setBusy(false);
+    }
+  }, [googleName, notify, returnTo, router, setCustomer]);
 
   const switchMode = (next: Mode) => { setMode(next); setError(''); };
 
@@ -218,6 +251,24 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
             />
           ) : (
             <>
+              {googlePending ? (
+                <>
+                  <h2>One last step</h2>
+                  <p className="auth-lede">Signed in with Google as <strong>{googlePending.email}</strong>. Choose the name we should use on your account.</p>
+                  <form className="auth-form" onSubmit={completeGoogle} noValidate>
+                    <label className="auth-field">
+                      <span>Your name</span>
+                      <input value={googleName} onChange={event => setGoogleName(event.target.value)} autoComplete="name" maxLength={120} placeholder="e.g. Asha Rao" autoFocus />
+                    </label>
+                    {error && <p className="form-error-banner" role="alert">{error}</p>}
+                    <button className="btn btn-primary auth-submit" type="submit" disabled={busy}>
+                      {busy ? <><Loader2 size={15} className="spin" /> PLEASE WAIT…</> : <>Create account <ArrowRight size={15} /></>}
+                    </button>
+                    <button type="button" className="auth-back" onClick={() => { setGooglePending(null); setError(''); }}>Use a different account</button>
+                  </form>
+                </>
+              ) : (
+              <>
               <div className="auth-tabs" role="tablist" aria-label="Account">
                 <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => switchMode('signin')}>Sign in</button>
                 <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => switchMode('signup')}>Create account</button>
@@ -257,6 +308,7 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
               <div className="auth-divider"><span>or</span></div>
               <div className="auth-google" ref={googleHost} data-ready={googleReady} aria-busy={!googleReady} />
               {!googleReady && CLIENT_ID && <p className="auth-hint" role="status">Loading Google sign-in…</p>}
+              {googleReady && <p className="auth-hint">If the Google window stays blank, close it and use the form above.</p>}
 
               <p className="auth-terms">
                 {/* A policy page only becomes a link once the owner has published it; until then the words stand as plain text rather
@@ -265,6 +317,8 @@ export function LoginPage({ returnTo = null }: { returnTo?: string | null }) {
                 {termsPage ? <RouteLink href={`/policies/${termsPage.slug}`} onClick={onTransition}>terms</RouteLink> : 'terms'} and{' '}
                 {privacyPage ? <RouteLink href={`/policies/${privacyPage.slug}`} onClick={onTransition}>privacy policy</RouteLink> : 'privacy policy'}.
               </p>
+              </>
+              )}
             </>
           )}
         </div>

@@ -1,8 +1,8 @@
-﻿/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
+/* eslint-disable @typescript-eslint/no-explicit-any -- database rows are validated by the API schemas at the HTTP boundary */
 import 'server-only';
 import {
   addCartItemSchema, applyCouponSchema, createOrderRequestSchema, createReviewRequestSchema, leadRequestSchema, newsletterRequestSchema, otpRequestSchema,
-  cancelOrderRequestSchema, createReturnRequestSchema, forgotPasswordSchema, googleSignInSchema, loginSchema, resetPasswordSchema, signupSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, upiProofSubmissionSchema, verifyPaymentRequestSchema,
+  cancelOrderRequestSchema, createReturnRequestSchema, forgotPasswordSchema, googleSignInSchema, loginSchema, resetPasswordSchema, signupSchema, otpVerifySchema, pincodeSchema, savedAddressInputSchema, updateCartItemSchema, updateNameSchema, upiProofSubmissionSchema, verifyPaymentRequestSchema,
 } from '@/lib/api/schemas';
 import { CUSTOMER_SESSION_SECONDS, currentCustomer, requireCustomer } from '@/lib/backend/auth';
 import {
@@ -177,6 +177,39 @@ route('GET', '/serviceability', async ({ url }) => {
 });
 
 // --- content ---
+
+
+// ───────────── pincode → district and state ─────────────
+
+type PincodeAnswer = { pincode: string; district: string | null; state: string | null; areas: string[] };
+const pincodeCache = new Map<string, { at: number; value: PincodeAnswer }>();
+
+/**
+ * Resolves a pincode to its district and state, so checkout can fill them in instead of making the customer hunt for them.
+ *
+ * The upstream directory is fetched server-side (the browser would be blocked by CORS) and cached for a day. If it is unreachable the
+ * route says so plainly and the form lets the customer type the district by hand.
+ */
+route('GET', '/pincode/:pin', async ({ params }) => {
+  const pin = String(params.pin ?? '');
+  if (!/^[1-9]\d{5}$/.test(pin)) throw new HttpError(422, 'validation_failed', 'Enter a valid 6-digit pincode.');
+  const cached = pincodeCache.get(pin);
+  if (cached && Date.now() - cached.at < 86_400_000) return cached.value;
+
+  const upstream = await fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: AbortSignal.timeout(6000) })
+    .catch(() => null);
+  if (!upstream?.ok) throw new HttpError(502, 'lookup_failed', 'We could not look that pincode up. Type your district and state instead.');
+  const payload = (await upstream.json().catch(() => null)) as Array<{ Status?: string; PostOffice?: Array<{ Name?: string; District?: string; State?: string }> }> | null;
+  const offices = payload?.[0]?.PostOffice ?? [];
+  const value: PincodeAnswer = {
+    pincode: pin,
+    district: offices[0]?.District?.trim() || null,
+    state: offices[0]?.State?.trim() || null,
+    areas: [...new Set(offices.map(office => office.Name?.trim() ?? '').filter(Boolean))].slice(0, 6),
+  };
+  pincodeCache.set(pin, { at: Date.now(), value });
+  return value;
+});
 
 route('GET', '/content/storefront', async () => {
   const [settings, slides, categories] = await Promise.all([
@@ -630,7 +663,7 @@ route('POST', '/auth/google', async ctx => {
   const identity = await verifyGoogleIdToken(credential);
   const { customer, existing } = await startCustomerSession(ctx, identity.email, identity.name);
   logOtp('verified', { newCustomer: !existing, method: 'google' });
-  return { customer };
+  return { customer, created: !existing };
 });
 
 
@@ -700,6 +733,14 @@ route('POST', '/auth/logout', async ctx => {
   return null;
 });
 route('GET', '/me', async ctx => requireCustomer(ctx));
+
+/** Sets the name on the signed-in account. Used to finish a Google sign-up, where the shop asks for a username. */
+route('PATCH', '/me', async ctx => {
+  const customer = await requireCustomer(ctx);
+  const { name } = await ctx.body(updateNameSchema);
+  must(await db().from('customers').update({ name }).eq('id', customer.id), 'customer');
+  return { ...customer, name };
+});
 
 route('GET', '/me/wishlist', async ctx => {
   const customer = await requireCustomer(ctx);

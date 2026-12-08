@@ -262,6 +262,15 @@ export type StorefrontContent = z.infer<typeof storefrontContentSchema>;
 export const legalPageSchema = z.object({ slug: z.string(), title: z.string().max(160), body: z.string().max(100_000), updatedAt: isoDateTime });
 export type LegalPage = z.infer<typeof legalPageSchema>;
 
+/** What a 6-digit pincode resolves to. `areas` is a short list of localities, for a hint under the field. */
+export const pincodeLookupSchema = z.object({
+  pincode: z.string(),
+  district: z.string().nullable(),
+  state: z.string().nullable(),
+  areas: z.array(z.string()),
+});
+export type PincodeLookup = z.infer<typeof pincodeLookupSchema>;
+
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ reviews â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export const reviewSchema = z.object({
@@ -349,7 +358,9 @@ export const adminCustomerSummarySchema = z.object({
 });
 export type AdminCustomerSummary = z.infer<typeof adminCustomerSummarySchema>;
 
-export const sessionSchema = z.object({ customer: customerSchema });
+export const sessionSchema = z.object({ customer: customerSchema, /** True when this sign-in created the account, so the UI can ask for a name. */ created: z.boolean().optional() });
+/** Completes a Google sign-up: the customer picks the name the shop should use. */
+export const updateNameSchema = z.object({ name: z.string().trim().min(2, 'Please enter your name').max(120) });
 export type OtpRequestResponse = z.infer<typeof otpRequestResponseSchema>;
 
 // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ cart / pricing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

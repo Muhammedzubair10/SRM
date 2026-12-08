@@ -1,4 +1,4 @@
-﻿import fs from 'node:fs';
+import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -77,9 +77,9 @@ describe('frontend repositories ⇄ OpenAPI', () => {
       api.catalog.listProducts({ q: 'x' }), api.catalog.getProduct('slug'), api.catalog.related('slug'), api.catalog.listCategories(), api.catalog.listCollections(), api.catalog.availability(['v1']), api.catalog.serviceability('560001'),
       api.cart.get(), api.cart.addItem('v1', 1), api.cart.updateItem('l1', 2), api.cart.removeItem('l1'), api.cart.applyCoupon('X'), api.cart.removeCoupon(),
       api.orders.create(input, 'idem-key-12345'), api.orders.get('o1', 't'), api.orders.verifyPayment('p1', {}), api.orders.listMine(),
-      api.auth.signup({ name: 'Asha', email: 'a@b.co', password: 'supersecret' }), api.auth.forgotPassword('a@gmail.com'), api.auth.resetPassword({ token: 'x'.repeat(24), password: 'password1' }), api.auth.login({ email: 'a@b.co', password: 'supersecret' }), api.auth.googleSignIn('x'.repeat(40)), api.auth.requestOtp('shopper@example.com'), api.auth.verifyOtp({ requestId: '00000000-0000-4000-8000-000000000000', email: 'shopper@example.com', code: '482913' }), api.auth.logout(), api.auth.me(),
+      api.auth.signup({ name: 'Asha', email: 'a@b.co', password: 'supersecret' }), api.auth.forgotPassword('a@gmail.com'), api.auth.resetPassword({ token: 'x'.repeat(24), password: 'password1' }), api.auth.login({ email: 'a@b.co', password: 'supersecret' }), api.auth.googleSignIn('x'.repeat(40)), api.auth.requestOtp('shopper@example.com'), api.auth.verifyOtp({ requestId: '00000000-0000-4000-8000-000000000000', email: 'shopper@example.com', code: '482913' }), api.auth.logout(), api.auth.me(), api.auth.updateName('Asha Rao'),
       api.reviews.list('slug'), api.reviews.create('slug', { rating: 5, title: 't', body: 'long enough', authorName: 'a' }),
-      api.content.storefront(), api.content.page('terms'), api.content.subscribeNewsletter('a@b.co'), api.content.submitLead({ name: 'n', email: 'a@b.co', phone: '1234567', type: 't', quantity: 'q', message: '' }),
+      api.content.storefront(), api.content.page('terms'), api.content.pincode('560001'), api.content.subscribeNewsletter('a@b.co'), api.content.submitLead({ name: 'n', email: 'a@b.co', phone: '1234567', type: 't', quantity: 'q', message: '' }),
       api.admin.auth.login('a@b.co', 'x'), api.admin.auth.verifyMfa('123456'), api.admin.auth.logout(), api.admin.auth.me(), api.admin.dashboard(),
       api.admin.products.list(), api.admin.products.create(product), api.admin.products.update('p1', product), api.admin.products.remove('p1'), api.admin.products.bulkFlag('luxe', false),
       api.admin.categories.list(), api.admin.categories.create({ name: 'n', image: '/a', active: true }), api.admin.categories.remove('c1'), api.admin.categories.update('c1', { name: 'n', image: '/a', active: true }),

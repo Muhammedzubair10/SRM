@@ -16,6 +16,8 @@ export const authRepository = (call: Caller) => ({
   verifyOtp: (input: { requestId: string; email: string; code: string }) => call('/auth/otp/verify', sessionSchema, { method: 'POST', body: input }),
   logout: () => call('/auth/logout', null, { method: 'POST' }),
   /** Rejects with a 401 ApiError when nobody is signed in. */
+  /** Sets the name on the signed-in account (used to finish a Google sign-up). */
+  updateName: (name: string) => call('/me', customerSchema, { method: 'PATCH', body: { name } }),
   me: (signal?: AbortSignal, options: { forwardCookies?: boolean } = {}) => call('/me', customerSchema, { signal, retries: 0, forwardCookies: options.forwardCookies, revalidate: false }),
   addresses: {
     list: () => call('/me/addresses', savedAddressListSchema, { retries: 0 }),

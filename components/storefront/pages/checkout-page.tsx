@@ -18,7 +18,7 @@ import { createOrderRequestSchema, type PaymentMethod } from '@/lib/api/schemas'
 import { confirmationPath, planPaymentNext } from '@/lib/payments';
 import { openRazorpay } from '@/lib/razorpay-client';
 import { DELIVERY_FIELD_ORDER, normalizePhone, validateDelivery, validateDeliveryField, type DeliveryField } from '@/lib/checkout-validation';
-import { STATES, districtsFor } from '@/lib/india-locations';
+import { ALL_DISTRICTS, STATES, districtsFor } from '@/lib/india-locations';
 
 const METHOD_FOR_OPTION: Record<string, PaymentMethod> = { UPI: 'upi', Card: 'card', 'Cash on delivery': 'cod' };
 const FIELD_LABELS: Record<string, string> = {
@@ -50,8 +50,36 @@ export function CheckoutPage() {
   const [address, setAddress] = useState({ name: '', phone: '', email: '', pin: '', line1: '', city: '', state: '' });
   const [payment, setPayment] = useState(() => availableOptions[0]?.name ?? (paymentMethods.includes('upi') ? 'UPI' : 'Cash on delivery'));
   const [accepted, setAccepted] = useState(false);
-  const [customState, setCustomState] = useState(false);
+  const [pinStatus, setPinStatus] = useState<'idle' | 'loading' | 'found' | 'failed'>('idle');
+  const [pinHint, setPinHint] = useState('');
   const [touched, setTouched] = useState<Partial<Record<DeliveryField, boolean>>>({});
+
+  /** Resolves the pincode to a district and state, then fills them in. Failure is not an error: the customer types them. */
+  useEffect(() => {
+    const pin = address.pin;
+    if (!/^[1-9]\d{5}$/.test(pin)) { setPinStatus('idle'); setPinHint(''); return; }
+    let live = true;
+    setPinStatus('loading');
+    setPinHint('Looking that pincode up…');
+    api.content.pincode(pin)
+      .then((answer) => {
+        if (!live) return;
+        if (!answer.district && !answer.state) { setPinStatus('failed'); setPinHint('We could not find that pincode. Type your district and state.'); return; }
+        setAddress(current => ({
+          ...current,
+          city: answer.district && !current.city.trim() ? answer.district : current.city || answer.district || '',
+          state: answer.state && !current.state.trim() ? answer.state : current.state || answer.state || '',
+        }));
+        setPinStatus('found');
+        setPinHint(answer.areas.length ? `${answer.district ?? ''}${answer.state ? ', ' + answer.state : ''} — ${answer.areas.slice(0, 3).join(', ')}` : 'District and state filled from the pincode.');
+      })
+      .catch(() => {
+        if (!live) return;
+        setPinStatus('failed');
+        setPinHint('We could not look that pincode up. Type your district and state.');
+      });
+    return () => { live = false; };
+  }, [address.pin]);
   const [showAllErrors, setShowAllErrors] = useState(false);
   const fieldError = (field: DeliveryField) => (touched[field] || showAllErrors ? validateDeliveryField(field, address[field]) : '');
   const setField = (field: DeliveryField, value: string) => setAddress(current => ({ ...current, [field]: value }));
@@ -149,7 +177,7 @@ export function CheckoutPage() {
     }
   };
   if (authLoading || !customer) return <main className="checkout-page"><div className="loading-state" role="status">Loading checkout…</div></main>;
-  return <><main className="checkout-page"><div className="checkout-title"><div className="breadcrumbs"><RouteLink href="/bag" onClick={onTransition}>Bag</RouteLink><span>/</span><span>Checkout</span></div><span className="eyebrow">Almost yours</span><h1>Let's get it<br /><em>to your door.</em></h1></div>{isLoading ? <div className="loading-state" role="status">Loading your bag…</div> : isError ? <div className="error-state" role="alert"><p>{errorMessage(error)}</p><button className="button button-dark" onClick={() => refetch()}>TRY AGAIN</button></div> : !lines.length ? <div className="empty-checkout"><ShoppingBag size={30} /><h2>Your bag is empty</h2><RouteLink href="/collections/all" onClick={onTransition} className="button button-dark">EXPLORE THE COLLECTION <ArrowRight size={16} /></RouteLink></div> : <form className="checkout-layout" onSubmit={submit} noValidate><div className="checkout-form-column"><section className="checkout-card"><span className="checkout-step">01</span><div className="checkout-card-heading"><h2>Delivery details</h2><p>Where should we send your order?</p></div><div className="form-grid-two"><label>Full name<input required autoComplete="name" maxLength={120} placeholder="Name on delivery" data-checkout-field="name" {...inputProps('name')} />{errorText('name')}</label><label>Mobile number<span className="phone-field"><span>+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="10-digit number" data-checkout-field="phone" {...inputProps('phone')} onChange={event => setAddress(current => ({ ...current, phone: event.target.value.replace(/\D/g, '').slice(0, 10) }))} /></span>{errorText('phone')}</label><label>Email address<input required type="email" autoComplete="email" maxLength={254} placeholder="For order updates" data-checkout-field="email" {...inputProps('email')} />{errorText('email')}</label><label>Pincode<input required inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="6-digit pincode" data-checkout-field="pin" {...inputProps('pin')} />{errorText('pin')}</label></div><label>Address<input required autoComplete="address-line1" maxLength={200} placeholder="House / flat, street, landmark" data-checkout-field="line1" {...inputProps('line1')} />{errorText('line1')}</label><div className="form-grid-two"><label>District / city<input required list="district-options" autoComplete="address-level2" maxLength={80} placeholder="Type or pick a district" data-checkout-field="city" {...inputProps('city')} /><datalist id="district-options">{districtsFor(address.state).map(name => <option key={name} value={name} />)}</datalist>{errorText('city')}</label><label>State<select required data-checkout-field="state" value={customState ? 'Other' : address.state} onChange={event => { const value = event.target.value; if (value === 'Other') { setCustomState(true); setAddress(current => ({ ...current, state: '' })); } else { setCustomState(false); setAddress(current => ({ ...current, state: value })); } }}><option value="">Select a state</option>{STATES.map(name => <option key={name} value={name}>{name}</option>)}<option value="Other">Other (type it)</option></select>{customState && <input className="state-other" required maxLength={80} placeholder="Type the state" value={address.state} onChange={event => setAddress(current => ({ ...current, state: event.target.value }))} aria-label="State, typed" />}{errorText('state')}</label></div></section><section className="checkout-card"><span className="checkout-step">02</span><div className="checkout-card-heading"><h2>Payment method</h2><p>Select a payment option.</p></div>
+  return <><main className="checkout-page"><div className="checkout-title"><div className="breadcrumbs"><RouteLink href="/bag" onClick={onTransition}>Bag</RouteLink><span>/</span><span>Checkout</span></div><span className="eyebrow">Almost yours</span><h1>Let's get it<br /><em>to your door.</em></h1></div>{isLoading ? <div className="loading-state" role="status">Loading your bag…</div> : isError ? <div className="error-state" role="alert"><p>{errorMessage(error)}</p><button className="button button-dark" onClick={() => refetch()}>TRY AGAIN</button></div> : !lines.length ? <div className="empty-checkout"><ShoppingBag size={30} /><h2>Your bag is empty</h2><RouteLink href="/collections/all" onClick={onTransition} className="button button-dark">EXPLORE THE COLLECTION <ArrowRight size={16} /></RouteLink></div> : <form className="checkout-layout" onSubmit={submit} noValidate><div className="checkout-form-column"><section className="checkout-card"><span className="checkout-step">01</span><div className="checkout-card-heading"><h2>Delivery details</h2><p>Where should we send your order?</p></div><div className="form-grid-two"><label>Full name<input required autoComplete="name" maxLength={120} placeholder="Name on delivery" data-checkout-field="name" {...inputProps('name')} />{errorText('name')}</label><label>Mobile number<span className="phone-field"><span>+91</span><input required type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="10-digit number" data-checkout-field="phone" {...inputProps('phone')} onChange={event => setAddress(current => ({ ...current, phone: event.target.value.replace(/\D/g, '').slice(0, 10) }))} /></span>{errorText('phone')}</label><label>Email address<input required type="email" autoComplete="email" maxLength={254} placeholder="For order updates" data-checkout-field="email" {...inputProps('email')} />{errorText('email')}</label><label>Pincode<input required inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="6-digit pincode" data-checkout-field="pin" {...inputProps('pin')} />{pinHint && <small className={`field-hint pin-hint ${pinStatus}`} role="status">{pinHint}</small>}{errorText('pin')}</label></div><label>Address<input required autoComplete="address-line1" maxLength={200} placeholder="House / flat, street, landmark" data-checkout-field="line1" {...inputProps('line1')} />{errorText('line1')}</label><div className="form-grid-two"><label>District / city<input required list="district-options" autoComplete="address-level2" maxLength={80} placeholder="Start typing a district" data-checkout-field="city" {...inputProps('city')} /><datalist id="district-options">{(address.state ? districtsFor(address.state) : ALL_DISTRICTS).map(name => <option key={name} value={name} />)}</datalist>{errorText('city')}</label><label>State<input required list="state-options" autoComplete="address-level1" maxLength={80} placeholder="Start typing a state" data-checkout-field="state" {...inputProps('state')} /><datalist id="state-options">{STATES.map(name => <option key={name} value={name} />)}</datalist>{errorText('state')}</label></div></section><section className="checkout-card"><span className="checkout-step">02</span><div className="checkout-card-heading"><h2>Payment method</h2><p>Select a payment option.</p></div>
               {isConflict ? (
                 <div className="payment-conflict-banner" role="alert">
                   <div className="conflict-badge">
